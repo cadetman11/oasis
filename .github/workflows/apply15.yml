@@ -1,0 +1,43 @@
+name: apply15
+on:
+  workflow_dispatch:
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify tar
+        run: |
+          curl -fsSL --retry 3 --retry-all-errors -A 'Mozilla/5.0' -o /tmp/round13.tar.gz 'https://tmpfiles.org/dl/1797498789.46f0ae6c169e83ea/w2AUG6V03aNY/round13.tar.gz'
+          echo "6b9baeb490ae0068c443901e567d9b30c463d5a64e3c3b086943dbf75e6f6bf7  /tmp/round13.tar.gz" | sha256sum -c -
+      - name: Apply and test
+        run: |
+          tar -xzf /tmp/round13.tar.gz -C .
+          node --check app/main.js
+          node --check app/server-address.js
+          node --check app/ui/app.js
+          node --check site/site.js
+          node --check site/app/app.js
+          node --check tests/ui/server-address-check.js
+          node --check tests/ui/site-sweep.js
+          node tests/run-tests.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/apply15.yml
+          git add -A
+          git commit -m "Round 13: server address settings, real release notes, DEPLOY checklist, bug sweep"
+          git push
+          ls .github/workflows
+      - name: Refresh project zip on release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git archive --format=zip --prefix=Oasis-by-Caravan-Games/ -o /tmp/Oasis-by-Caravan-Games.zip HEAD
+          gh release upload v3.0.0 /tmp/Oasis-by-Caravan-Games.zip --clobber
