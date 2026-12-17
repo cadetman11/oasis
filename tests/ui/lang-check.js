@@ -42,7 +42,7 @@ const mock = `
     version: '3.0.0', update: { version: '', busy: false }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
     note: '', people: [{ name: 'maria', avatar: '', online: true }], found: null, chatWith: '', chat: null,
     games: [...studio, ...storeGames], store, downloads: [{ id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 }], speedLimitKB: 0,
-    settings: { language: 'en', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: true, guest: false }, changelog: [],
+    settings: { language: 'en', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: true, guest: false, installDir: '', defaultGamesDir: '/home/lincoln/.local/share/oasis/games' }, changelog: [],
     biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcut: 'CommandOrControl+Shift+O' },
     keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: { jerusalem: [{ type: 'install', version: '1.4.2', notes: 'Downloaded the full game.', at: 1796900000 }] }, logs: { file: '/tmp/oasis.log' },
   };
@@ -58,6 +58,9 @@ const mock = `
       if (what === 'getReviews') return stateOut(reviews);
       if (what === 'getPosts') return stateOut(posts);
       if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; return stateOut(); }
+      if (what === 'storage') { const dir = st.settings.installDir || '/home/lincoln/.local/share/oasis/games'; return { total: 6322000000, games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', bytes: 842000000, note: '', folder: dir + '/jerusalem' }, { id: 'store-openttd', name: 'OpenTTD', kind: 'store', bytes: 1280000000, note: '', folder: dir + '/store-openttd' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', bytes: 4200000000, note: '', folder: dir + '/store-0ad' }, { id: 'store-xonotic', name: 'Xonotic', kind: 'store', bytes: null, note: 'flatpak', folder: '' } ], folder: dir, defaultFolder: '/home/lincoln/.local/share/oasis/games', custom: !!st.settings.installDir }; }
+      if (what === 'updatesList') return { games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', have: '1.4.2', latest: '1.5.0' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', have: '0 A.D. 0.0.26 (64-bit)', latest: '0 A.D. 0.27 (64-bit)' } ] };
+      if (what === 'chooseInstallDir') { st.settings = { ...st.settings, installDir: '/home/lincoln/Games/Oasis' }; return { dir: st.settings.installDir }; }
       if (what === 'log') return stateOut({ log: 'log' });
       return stateOut({ said: '' });
     },
@@ -104,10 +107,16 @@ const check = () => {
     if (bad) { problems += bad; console.log('  ' + lang + ' ' + screen + ': ' + [...res.out, ...res.raw.map(k => 'RAWKEY ' + k)].join(' | ')); }
   };
   for (const code of langs) {
-    await page.click('.navbtn >> nth=6'); await page.waitForTimeout(250);
+    await page.click('.navbtn >> nth=8'); await page.waitForTimeout(250);
     await page.selectOption('#setLang', code); await page.waitForTimeout(650);
     report(code, 'settings', await page.evaluate(check));
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-settings.png') });
+    await page.click('.navbtn >> nth=4'); await page.waitForTimeout(550);
+    report(code, 'updates', await page.evaluate(check));
+    if (OUT) await page.screenshot({ path: path.join(OUT, code + '-updates.png') });
+    await page.click('.navbtn >> nth=5'); await page.waitForTimeout(650);
+    report(code, 'storage', await page.evaluate(check));
+    if (OUT) await page.screenshot({ path: path.join(OUT, code + '-storage.png') });
     await page.click('.navbtn >> nth=0'); await page.waitForTimeout(400);
     report(code, 'home', await page.evaluate(check));
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-home.png') });
@@ -121,7 +130,7 @@ const check = () => {
     await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
     report(code, 'store-detail', await page.evaluate(check));
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-store-detail.png') });
-    await page.click('.navbtn >> nth=6'); await page.waitForTimeout(300);
+    await page.click('.navbtn >> nth=8'); await page.waitForTimeout(300);
     await page.click('button:has-text("' + (strings[code]['settings.signOut'] || 'Sign out') + '")'); await page.waitForTimeout(400);
     await page.selectOption('#doorLang', code); await page.waitForTimeout(650);
     report(code, 'signin', await page.evaluate(check));

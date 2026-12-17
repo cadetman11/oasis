@@ -1,7 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="flightgear banner art">
+<defs>
+    <radialGradient id="coverLight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.46"/><stop offset="0.42" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="coverMist" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="coverFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10202a" stop-opacity="0"/><stop offset="0.55" stop-color="#10202a" stop-opacity="0.4"/><stop offset="1" stop-color="#10202a" stop-opacity="0.74"/></linearGradient>
+    <linearGradient id="coverHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe4f5" stop-opacity="0"/><stop offset="0.5" stop-color="#cfe4f5" stop-opacity="0.3"/><stop offset="1" stop-color="#cfe4f5" stop-opacity="0"/></linearGradient>
+    <radialGradient id="coverShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity="0.62"/><stop offset="0.58" stop-color="#000" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="emblemGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <filter id="coverDrop" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="17" stdDeviation="12" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5a9a"/><stop offset="0.55" stop-color="#6ab0e8"/><stop offset="0.82" stop-color="#cfe4f5"/><stop offset="1" stop-color="#f2d9b0"/></linearGradient><rect width="1280" height="720" fill="url(#sky)"/><circle cx="998.4000000000001" cy="216" r="244.8" fill="url(#s10)"/><defs><radialGradient id="s10" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8dc" stop-opacity="0.85"/><stop offset="0.4" stop-color="#ffe2a0" stop-opacity="0.3"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient></defs><circle cx="998.4000000000001" cy="216" r="46.800000000000004" fill="#fff8dc"/><g fill="#fff" opacity=".85"><ellipse cx="230.39999999999998" cy="446.4" rx="256" ry="36"/><ellipse cx="384" cy="403.20000000000005" rx="179.20000000000002" ry="28.8"/><ellipse cx="921.5999999999999" cy="532.8" rx="307.2" ry="43.199999999999996"/></g><path d="M0 532.8 L204.8 403.20000000000005 L384 503.99999999999994 L588.8000000000001 388.8 L793.6 532.8 L1024 446.4 L1280 547.2 L1280 720 L0 720 Z" fill="#2f5a3a" opacity=".8"/><path d="M0 604.8 Q384 547.2 768 619.2 T1280 590.4 L1280 720 L0 720 Z" fill="#1f3a26"/>
-<radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="1280" height="720" fill="url(#vg)"/>
-<g transform="translate(900 380) scale(1.42)"><g>
+<circle cx="947.2" cy="115.2" r="446.4" fill="url(#coverLight)"/>
+  <rect x="0" y="345.59999999999997" width="1280" height="115.2" fill="url(#coverHaze)"/>
+  <ellipse cx="256" cy="403.20000000000005" rx="384" ry="36" fill="url(#coverMist)"/>
+  <ellipse cx="998.4000000000001" cy="302.4" rx="307.2" ry="28.8" fill="url(#coverMist)" opacity=".7"/>
+  <rect x="0" y="446.4" width="1280" height="273.6" fill="url(#coverFloor)"/>
+<circle cx="900" cy="388" r="322" fill="url(#emblemGlow)"/>
+<ellipse cx="900" cy="660" rx="306" ry="50" fill="url(#coverShadow)"/>
+<g transform="translate(900 380) scale(1.42)" filter="url(#coverDrop)"><g>
     <g transform="rotate(-18)">
       <g stroke="#10202a" stroke-width="4" stroke-linejoin="round">
         <path d="M-170 8 Q-90 -18 40 -14 L170 2 L40 22 Q-90 22 -170 8 Z" fill="#e8eef2"/>
@@ -19,4 +34,5 @@
     <g transform="translate(132 88)" fill="none" stroke="#ffffff" stroke-width="4" opacity=".85"><circle r="24"/><path d="M0 -34 L0 -22 M0 22 L0 34 M-34 0 L-22 0 M22 0 L34 0 M0 0 L12 -14"/></g>
     <g fill="#fff" opacity=".7"><ellipse cx="150" cy="-116" rx="40" ry="10"/><ellipse cx="176" cy="-132" rx="26" ry="8"/></g>
   </g></g>
+<radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="1280" height="720" fill="url(#vg)"/>
 </svg>

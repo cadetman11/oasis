@@ -699,3 +699,45 @@ body.big .libgrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr))
 }
 .libgrid .tile .foot { flex-wrap: wrap; gap: 4px 6px; }
 .libgrid .tile .foot .badge { white-space: nowrap; font-size: 9px; padding: 2px 6px; letter-spacing: .04em; }
+
+/* ---------- round 8: storage, updates, achievements, honest empty art ---------- */
+.pathline { display: block; margin-top: 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.storagefolder { margin-bottom: 14px; }
+.storagetotal { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.storagetotal .bigsize { font-family: 'Fraunces', Georgia, serif; font-size: 34px; line-height: 1.1; color: var(--heading); }
+.storagelist { padding-top: 4px; padding-bottom: 4px; }
+.storagerow { align-items: center; gap: 12px; flex-wrap: wrap; }
+.storagerow .grow { flex: 1 1 220px; min-width: 0; }
+.storageacts { flex: none; }
+.storagerow .pathline { margin-top: 2px; }
+.updatelist { padding-top: 4px; padding-bottom: 4px; }
+.updaterow .libthumb { width: 42px; height: 56px; }
+.updaterow .grow { flex: 1 1 220px; min-width: 0; }
+.updatenone p { max-width: 70ch; }
+.achsection .subhead { margin-top: 22px; }
+.achpanel { display: flex; flex-direction: column; gap: 10px; }
+.achhead { margin-bottom: 2px; }
+.achhead .badge { gap: 6px; }
+.achrow { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.achrow:first-of-type { border-top: none; padding-top: 2px; }
+.achline { gap: 8px; align-items: center; flex-wrap: wrap; }
+.achline b { color: var(--heading); font-size: 13.5px; font-weight: 600; }
+.achline .small { margin-inline-start: auto; white-space: nowrap; }
+.achbar { height: 5px; }
+.achrow.on .achbar i { background: var(--good); }
+.noshots { margin: 4px 0 6px; }
+.storageacts .btn, .storageacts button { white-space: nowrap; }
+@media (max-width: 760px) {
+  .storagerow { gap: 8px; }
+  .storageacts { width: 100%; justify-content: flex-end; }
+  .achline .small { margin-inline-start: 0; }
+}
+
+/* ---------- round 8: readable light text on art in every direction ---------- */
+.shophero .in h2, .shophero .in p { text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+.shophero .shade { background: linear-gradient(90deg, rgba(11, 8, 6, .93) 0%, rgba(11, 8, 6, .7) 46%, rgba(11, 8, 6, .14) 100%); }
+[dir="rtl"] .shophero .shade { background: linear-gradient(270deg, rgba(11, 8, 6, .93) 0%, rgba(11, 8, 6, .7) 46%, rgba(11, 8, 6, .14) 100%); }
+.shophero h2, .detailhero h1, .herotext h1, .flagship-card h2, .tile .body b, .librow b, .libmain b, .listrow b, .dljob .dlhead b { unicode-bidi: plaintext; }
+@media (max-width: 760px) {
+  [dir="rtl"] .shophero .shade { background: linear-gradient(180deg, rgba(11, 8, 6, .3) 0%, rgba(11, 8, 6, .93) 68%); }
+}

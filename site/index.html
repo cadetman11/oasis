@@ -62,6 +62,7 @@
       </div>
       <label class="search"><span class="sr">Search the store</span><input id="storeSearch" type="search" placeholder="Search games, genres, tags" autocomplete="off"></label>
     </div>
+    <div id="storeFeature" class="store-feature" hidden></div>
     <div id="storeFilters" class="chips" role="group" aria-label="Filter by tag"></div>
     <div id="storeGrid" class="grid" aria-live="polite"><p class="empty">Loading the store...</p></div>
     <p id="storeNote" class="note" role="status"></p>
@@ -127,6 +128,7 @@
     <button class="btn ghost icon" id="dlgClose" aria-label="Close">Close</button>
   </div>
   <div class="dialog-body">
+    <img id="dlgBanner" class="dlg-banner" alt="" hidden>
     <div id="dlgShots" class="shots"></div>
     <p id="dlgDesc" class="desc"></p>
     <div id="dlgTags" class="chips"></div>

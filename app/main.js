@@ -59,7 +59,7 @@ let profile = null;        // from the Oasis server: bio, avatar, background, eq
 let library = {};          // id -> { game, at } for downloaded web games and old programs
 let storeLib = {};         // id -> { addedAt, state, file, kind, run, version }
 let external = [];         // added external games
-let settings = { language: '', speedLimitKB: 0, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, offline: false, lastVersion: '', welcomeDone: false, guest: false };
+let settings = { language: '', speedLimitKB: 0, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, offline: false, lastVersion: '', welcomeDone: false, guest: false, installDir: '' };
 let legacyCatalog = null;  // the old server list, kept from the last install
 let found = null, chatWith = '', chat = null;
 let scanFound = null, scanning = false;
@@ -82,9 +82,33 @@ function plainError(e, fallback) {
   return fallback;
 }
 
-const gameFolder = id => file('games', id);
+const defaultGamesDir = () => file('games');
+const installBase = () => ((settings.installDir && path.isAbsolute(settings.installDir)) ? settings.installDir : defaultGamesDir());
+/* Each game keeps the folder it was installed into, so changing the install folder never hides old games. */
+function gameFolder(id) {
+  const rec = (library[id] && library[id].dir) || (storeLib[id] && storeLib[id].dir);
+  if (rec) return rec;
+  const base = installBase();
+  if (base !== defaultGamesDir() && fs.existsSync(path.join(base, id))) return path.join(base, id);
+  return path.join(defaultGamesDir(), id);
+}
 const backupFolder = id => file('backups', id);
 const pendingDir = () => file('downloads');
+function ensureWritableDir(dir) {
+  if (!dir || typeof dir !== 'string' || !path.isAbsolute(dir)) return false;
+  try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); return true; } catch { return false; }
+}
+async function dirSize(folder) {
+  let total = 0, entries = [];
+  try { entries = await fs.promises.readdir(folder, { withFileTypes: true }); } catch { return 0; }
+  for (const e of entries) {
+    const p = path.join(folder, e.name);
+    if (e.isSymbolicLink()) continue;
+    if (e.isDirectory()) total += await dirSize(p);
+    else if (e.isFile()) { try { total += (await fs.promises.stat(p)).size; } catch { /* file vanished */ } }
+  }
+  return total;
+}
 
 /* ---------- accounts and the Oasis server ---------- */
 async function post(base, route, body, token = '') {
@@ -285,7 +309,7 @@ function state(note) {
     storeScores: {},
     downloads: jobs.map(j => ({ id: j.id, gameId: j.gameId, name: j.name, state: j.state, received: j.received, total: j.total, speed: j.state === 'downloading' ? j.speed : 0, error: j.error, kind: j.kind, addedAt: j.addedAt })),
     speedLimitKB: downloads?.speedLimitKB || 0,
-    settings: { ...settings, systemLanguage: system.pickLanguage([app.getLocale(), process.env.LANG, process.env.LC_ALL].filter(Boolean)) },
+    settings: { ...settings, systemLanguage: system.pickLanguage([app.getLocale(), process.env.LANG, process.env.LC_ALL].filter(Boolean)), defaultGamesDir: defaultGamesDir() },
     locale: app.getLocale(),
     biometric: { ...bioAvail, enabled: !!settings.biometricEnabled, confirm: !!settings.biometricConfirm, remember: (account?.key ? account.name : read('lastaccount.json', null)?.name) || '' },
     overlay: overlay.status(), keyboard: keyLayout, scan: scanFound ? { results: scanFound } : null, scanning,
@@ -472,7 +496,7 @@ async function install(id) {
     if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });
     fs.renameSync(fresh, folder);
     if (game.kind !== 'program') saveSiteState(id, synced);
-    library[id] = { game: { ...game, waiting: false }, at: Date.now() };
+    library[id] = { game: { ...game, waiting: false }, at: Date.now(), dir: folder };
     write('library.json', library);
     await record(id);
     if (synced) addPatch(id, { type: 'install', version: synced.version || '', notes: `Downloaded ${synced.mode === 'incremental' ? `${synced.downloaded} changed files (${synced.reused} kept)` : 'the full game'}.` });
@@ -633,7 +657,7 @@ async function storeInstall(id, details = {}) {
     tell();
     try {
       const res = await installers.flatpakInstall(d.ref);
-      storeLib[id] = { ...storeLib[id], state: 'installed', run: res.run, version: game.slug, addedAt: storeLib[id].addedAt || Date.now() };
+      storeLib[id] = { ...storeLib[id], state: 'installed', run: res.run, version: game.slug, label: d.label || '', addedAt: storeLib[id].addedAt || Date.now() };
       write('storelib.json', storeLib);
       downloadEvent(id, 'linux');
       tell();
@@ -669,7 +693,8 @@ async function handleDownloadDone(job) {
     if (fs.existsSync(folder)) keepBackup(id, folder);
     const run = await installers.prepareArchive(job, folder, game, logger.info);
     if (!run) throw new Error('Nothing to start in that download.');
-    storeLib[id] = { ...sl, state: 'installed', file: job.file, kind: job.kind, name: game.name, run, addedAt: sl.addedAt || Date.now() };
+    const dlLabel = (game.downloads && game.downloads[games.SYSTEM] && game.downloads[games.SYSTEM].label) || '';
+    storeLib[id] = { ...sl, state: 'installed', file: job.file, kind: job.kind, name: game.name, run, dir: folder, label: dlLabel, addedAt: sl.addedAt || Date.now() };
     write('storelib.json', storeLib);
     try { await record(id); } catch { /* folders with many files: best effort */ }
     addPatch(id, { type: 'install', version: game.slug, notes: `Installed ${game.name} from the Oasis store.` });
@@ -939,6 +964,11 @@ function updateSettings(patch = {}) {
   if ('offline' in patch) next.offline = !!patch.offline;
   if ('welcomeDone' in patch) next.welcomeDone = !!patch.welcomeDone;
   if ('guest' in patch) next.guest = !!patch.guest;
+  if ('installDir' in patch) {
+    if (patch.installDir === '') next.installDir = '';
+    else if (ensureWritableDir(patch.installDir)) next.installDir = patch.installDir;
+    else return { errorKey: 'storage.folderFailed' };
+  }
   settings = next;
   write('settings.json', settings);
   overlay.applySettings({ enabled: settings.overlay, safeMode: settings.overlaySafe });
@@ -1053,6 +1083,58 @@ const actions = {
   downloadCancel: ({ id }) => { downloads.cancel(id); if (storeLib[id] && ['downloading', 'queued', 'paused'].includes(storeLib[id].state)) { storeLib[id].state = 'added'; write('storelib.json', storeLib); } return {}; },
   downloadRemove: ({ id, gameId }) => { downloads.remove(id); if (gameId && storeLib[gameId] && storeLib[gameId].state === 'error') { storeLib[gameId].state = 'added'; write('storelib.json', storeLib); } return {}; },
   downloadsClear: () => { downloads.clearFinished(); return {}; },
+  // storage and updates
+  storage: async () => {
+    const list = [];
+    let total = 0;
+    for (const g of allGames()) {
+      if (g.kind === 'external' || g.kind === 'upcoming') continue;
+      const sl = storeLib[g.id];
+      const installed = g.kind === 'store' ? !!(sl && sl.run) : !!library[g.id];
+      if (!installed) continue;
+      const folder = gameFolder(g.id);
+      let bytes = null, note = '';
+      if (sl && sl.run && sl.run.type === 'flatpak') note = 'flatpak';
+      else if (sl && sl.run && sl.run.type === 'app' && !fs.existsSync(folder)) note = 'app';
+      else if (fs.existsSync(folder)) { bytes = await dirSize(folder); total += bytes; }
+      else note = 'missing';
+      list.push({ id: g.id, name: g.name, kind: g.kind, bytes, note, folder: note ? '' : folder });
+    }
+    list.sort((a, b) => (b.bytes == null ? -1 : b.bytes) - (a.bytes == null ? -1 : a.bytes) || String(a.name).localeCompare(String(b.name)));
+    return { total, games: list, folder: installBase(), defaultFolder: defaultGamesDir(), custom: installBase() !== defaultGamesDir() };
+  },
+  updatesList: async () => {
+    const out = [];
+    for (const g of allGames()) {
+      try {
+        if (g.kind === 'web' && g.url && library[g.id]) {
+          const prev = read(siteRecord(g.id), null);
+          const have = prev && prev.version ? String(prev.version) : '';
+          if (!have) continue;
+          const reply = await net.fetch(new URL('site-manifest.json', g.url).href, { cache: 'no-store' });
+          if (!reply.ok) continue;
+          const manifest = await reply.json();
+          const latest = manifest && typeof manifest.version === 'string' ? manifest.version : '';
+          if (latest && updates.newer(latest, have)) out.push({ id: g.id, name: g.name, kind: g.kind, have, latest });
+        } else if (g.kind === 'store') {
+          const sl = storeLib[g.id];
+          if (!sl || sl.state !== 'installed' || (sl.run && sl.run.type === 'flatpak')) continue;
+          const d = g.downloads && g.downloads[games.SYSTEM];
+          if (!d || d.status !== 'verified' || !sl.label || !d.label) continue;
+          if (sl.label !== d.label) out.push({ id: g.id, name: g.name, kind: 'store', have: sl.label, latest: d.label });
+        }
+      } catch { /* no connection or no manifest: not listed */ }
+    }
+    return { games: out };
+  },
+  chooseInstallDir: async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Choose an install folder', properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths || !r.filePaths[0]) return {};
+    const dir = r.filePaths[0];
+    if (!ensureWritableDir(dir)) return { errorKey: 'storage.folderFailed' };
+    settings.installDir = dir; write('settings.json', settings); tell();
+    return { dir };
+  },
   // community
   getReviews: async ({ game }) => { const r = await api('/api/oasis/games/' + encodeURIComponent(game) + '/reviews'); return r.status === 200 ? r.data : { error: 'Reviews cannot be loaded now.', reviews: [], score: 0, count: 0 }; },
   postReview: async ({ game, stars, text }) => { const r = await authed('/api/oasis/games/' + encodeURIComponent(game) + '/reviews', { body: { stars, text } }); return r.ok === false ? r : (r.error ? r : r); },

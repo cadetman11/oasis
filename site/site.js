@@ -150,19 +150,38 @@ function matches(g) {
   if (!q) return true;
   return [g.name, g.developer, g.shortDescription, g.description, ...(g.tags || [])].join(' ').toLowerCase().includes(q);
 }
+function renderFeature() {
+  const box = $('storeFeature');
+  if (!box) return;
+  const active = store.filter === 'All' && !store.query.trim();
+  const g = active ? store.games.find(x => x.bannerUrl && x.coverUrl) : null;
+  if (!g) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  box.replaceChildren(el('button', { class: 'feature', type: 'button', onclick: () => openGame(g.id), 'aria-label': 'Open ' + g.name },
+    el('img', { class: 'feature-banner', src: g.bannerUrl, alt: '', loading: 'lazy' }),
+    el('span', { class: 'feature-shade' }),
+    el('span', { class: 'feature-txt' },
+      el('img', { class: 'feature-cover', src: g.coverUrl, alt: '', loading: 'lazy' }),
+      el('span', { class: 'feature-copy' },
+        el('span', { class: 'tag', text: 'Featured free game' }),
+        el('b', { text: g.name }),
+        el('small', { text: g.shortDescription || '' })),
+      el('span', { class: 'feature-cta', text: 'Open details' }))));
+}
 function renderStore() {
   const grid = $('storeGrid');
+  renderFeature();
   const list = store.games.filter(matches);
   if (!store.games.length) { grid.replaceChildren(el('p', { class: 'empty', text: $('storeNote').textContent || 'The store list is not ready yet.' })); return; }
   $('storeNote').textContent = list.length ? `${list.length} game${list.length === 1 ? '' : 's'} shown. Games are free. Each keeps its own licence and credits.` : 'No games match that search.';
   grid.replaceChildren(...list.map(g => {
-    const shot = g.screenshotUrls?.[0] ? el('img', { src: g.screenshotUrls[0], alt: '', loading: 'lazy' }) : null;
+    const cover = g.coverUrl || g.iconUrl;
+    const shot = cover ? el('img', { src: cover, alt: '', loading: 'lazy' }) : null;
     const ready = ['mac', 'win', 'linux', 'web'].filter(k => g.downloads && g.downloads[k] && g.downloads[k].status && g.downloads[k].status !== 'pending');
     const marks = [['mac', 'M', 'macOS'], ['win', 'W', 'Windows'], ['linux', 'L', 'Linux'], ['web', 'Web', 'Web']];
     return el('button', { class: 'game-card', type: 'button', 'aria-label': 'Open ' + g.name, onclick: () => openGame(g.id) },
-      el('div', { class: 'shot' }, shot, el('span', { class: 'free-tag', text: 'Free' })),
+      el('div', { class: 'shot cover' }, shot, el('span', { class: 'free-tag', text: 'Free' })),
       el('div', { class: 'card-body' },
-        el('img', { class: 'card-icon', src: g.iconUrl, alt: '', loading: 'lazy' }),
         el('span', { class: 'card-txt' }, el('b', { text: g.name }), el('small', { text: g.dev }))
       ),
       el('p', { class: 'card-desc', text: g.shortDescription || '' }),
@@ -188,7 +207,8 @@ function openGame(id) {
   const g = store.games.find(x => x.id === id);
   if (!g) return;
   dlgGame = g; store.current = id;
-  $('dlgIcon').src = g.iconUrl; $('dlgName').textContent = g.name; $('dlgDev').textContent = g.dev + ' · ' + (g.license || 'Open source');
+  $('dlgIcon').src = g.coverUrl || g.iconUrl; $('dlgName').textContent = g.name; $('dlgDev').textContent = g.dev + ' · ' + (g.license || 'Open source');
+  $('dlgBanner').src = g.bannerUrl || ''; $('dlgBanner').hidden = !g.bannerUrl;
   $('dlgShots').replaceChildren(...(g.screenshotUrls || []).map(s => el('img', { src: s, alt: g.name + ' screenshot', loading: 'lazy' })));
   $('dlgDesc').textContent = g.description || g.shortDescription || '';
   $('dlgTags').replaceChildren(...(g.tags || []).map(t => el('span', { class: 'chip', text: t })));

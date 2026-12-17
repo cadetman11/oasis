@@ -72,6 +72,52 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.ok(banner.length > 3000 && text.length > 1500, name + ' art detail');
     }
   });
+  await test('round 8: covers have light, shadow and gradient depth; website and phone app use covers and banners', () => {
+    const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'store/games.json'), 'utf8'));
+    for (const g of cat.games) {
+      for (const field of ['cover', 'banner']) {
+        const text = fs.readFileSync(path.join(ROOT, 'store', g[field]), 'utf8');
+        assert.ok(text.includes('<linearGradient') && text.includes('<radialGradient'), g.slug + ' ' + field + ' has gradients');
+        assert.ok(text.includes('feDropShadow') && text.includes('url(#coverShadow)'), g.slug + ' ' + field + ' has soft shadow');
+        assert.ok(text.includes('url(#coverLight)') && text.includes('url(#coverFloor)'), g.slug + ' ' + field + ' has light and ground');
+      }
+    }
+    for (const name of ['jerusalem', 'age-of-sail']) {
+      assert.ok(fs.existsSync(path.join(ROOT, 'site/art/covers', name + '.svg')), name + ' cover for the website and phone app');
+      assert.ok(fs.readFileSync(path.join(ROOT, 'site/art/covers', name + '.svg'), 'utf8').includes('feDropShadow'), name + ' site cover has depth');
+      assert.ok(fs.readFileSync(path.join(ROOT, 'site/art', name + '.svg'), 'utf8').includes('viewBox="0 0 1280 720"'), name + ' keeps its Caravan banner on the website');
+    }
+    const siteJs = fs.readFileSync(path.join(ROOT, 'site/site.js'), 'utf8');
+    assert.ok(/renderFeature[\s\S]*bannerUrl[\s\S]*coverUrl/.test(siteJs), 'website home feature uses banner and cover');
+    assert.ok(/const cover = g\.coverUrl \|\| g\.iconUrl/.test(siteJs), 'website store cards use covers');
+    assert.ok(siteJs.includes("$('dlgBanner').src = g.bannerUrl"), 'website game dialog shows the banner');
+    const siteHtml = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
+    assert.ok(siteHtml.includes('art/jerusalem.svg') && siteHtml.includes('art/age-of-sail.svg'), 'Caravan pages keep their own banners');
+    const pwa = fs.readFileSync(path.join(ROOT, 'site/app/app.js'), 'utf8');
+    assert.ok(pwa.includes('coverUrl') && pwa.includes('bannerUrl') && pwa.includes('cover-grid'), 'phone app store uses covers and banners');
+    assert.ok(pwa.includes("bannerUrl: '../art/jerusalem.svg'"), 'phone app keeps the Caravan banner');
+    assert.ok(!/screenshotUrls: \['\.\.\/art\/jerusalem\.svg'\]/.test(pwa), 'phone app does not pass Caravan art off as screenshots');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v4"), 'phone app cache name is bumped');
+    const vm = require('vm');
+    for (const rel of ['site/site.js', 'site/app/app.js', 'app/ui/app.js', 'app/main.js']) {
+      new vm.Script(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
+    }
+  });
+  await test('round 8: launcher has storage, install folder and updates actions; game pages show achievements and honest screenshots', () => {
+    const main = fs.readFileSync(path.join(ROOT, 'app/main.js'), 'utf8');
+    assert.ok(/storage: async \(\) => \{[\s\S]*dirSize\(folder\)/.test(main), 'storage action measures game folders');
+    assert.ok(/updatesList: async \(\) => \{[\s\S]*site-manifest\.json/.test(main), 'updates action checks web game manifests');
+    assert.ok(main.includes('chooseInstallDir: async () =>') && main.includes("'openDirectory', 'createDirectory'"), 'install folder chooser uses the native folder dialog');
+    assert.ok(main.includes("if ('installDir' in patch)") && main.includes('ensureWritableDir'), 'install folder is checked and saved in settings');
+    assert.ok(main.includes('dir: folder'), 'installed games remember their folder');
+    const ui = fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8');
+    assert.ok(ui.includes("['updates', 'i-update', 'nav.updates'], ['storage', 'i-drive', 'nav.storage']"), 'navigation has Updates and Storage');
+    assert.ok(ui.includes('function viewUpdates()') && ui.includes('function viewStorage()'), 'views exist');
+    assert.ok(ui.includes('function achievementsPanel(g)') && ui.includes("t('game.noScreenshots')") && ui.includes("t('game.noAchievements')"), 'game pages show achievements and honest empty states');
+    assert.ok(ui.includes("act('browse', { id: g.id })") && ui.includes("act('uninstall', { id: g.id })"), 'storage rows have open folder and uninstall');
+    const shots = fs.readFileSync(path.join(ROOT, 'tests/ui/shoot.js'), 'utf8');
+    assert.ok(shots.includes('manyGames') && shots.includes('storage') && shots.includes('updatesList'), 'visual check covers the new views');
+  });
   await test('translation files: 11 languages, same keys, same placeholders', () => {
     const dir = path.join(ROOT, 'app/ui/i18n');
     const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'));

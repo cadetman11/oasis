@@ -202,3 +202,23 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
 - Checks: 32 tests pass; 86 shoot screenshots (normal 1280, small 940x620, large 1920x1080) with
   no errors; lang-check 11 languages 0 problems.
 - Not run: Electron window, installers on real Windows/Mac, physical controller, Render deploy.
+
+## Round 8 website/PWA art, storage, updates, achievements (Dec 17)
+
+- Website: store cards use coverUrl, feature banner on home store section uses bannerUrl+coverUrl,
+  dialog shows bannerUrl and cover; Caravan pages keep art/jerusalem.svg and art/age-of-sail.svg.
+  Phone PWA: 2-column cover cards, featured banner, covers in library rows and detail; Caravan
+  covers in site/art/covers; PWA cache v4.
+- Art depth: generator adds light glow, haze, floor shadow, mist, emblem glow and feDropShadow;
+  44 SVGs regenerated; contact sheet checked.
+- Backend: storage action (dirSize per installed game), updatesList (store label change + web
+  site-manifest version), chooseInstallDir (native dialog, writable check), installDir setting,
+  per-game dir recorded at install. Uninstall/browse use the recorded folder.
+- UI: Updates and Storage nav pages, install folder panel in Settings, achievements panel with
+  progress on game and store detail pages, honest "no screenshots/achievements yet" text.
+- RTL/contrast: direction-aware shopfront shade, text-shadow on hero text, unicode-bidi plaintext
+  for game names; ar/he shots at small and large sizes checked.
+- i18n: 33 keys x 11 (359 each). Checks: 34 tests pass; shoot 99 shots no errors; lang-check 11
+  languages 0 problems; site-shot desktop+phone no errors.
+- Not run: Electron window, real folder dialog, installers on real Windows/Mac, physical
+  controller, Render deploy.

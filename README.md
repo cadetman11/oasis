@@ -283,3 +283,42 @@ Rockstar Launcher and Nintendo eShop:
 - **Checks:** `node tests/run-tests.js` 32 passed, 0 failed; `tests/ui/lang-check.js` 11 languages
   0 problems; shoot 86 shots, no console errors. Not run: Electron window, installers on real
   Windows/Mac, physical controller.
+
+## Round 8: art on the website and phone app, storage, updates, achievements (round 8)
+
+- **Website and phone app art:** the website store cards, the website featured store banner and
+  the store dialog now use each game's cover and wide banner (`coverUrl`, `bannerUrl`) from the
+  store API. Caravan pages keep their own banners (`site/art/jerusalem.svg`, `age-of-sail.svg`);
+  their new covers live in `site/art/covers/` (written by `tools/make-cover-art.js`). The phone
+  app store is a 2-column cover grid with a featured banner, library rows and details use covers,
+  and Caravan titles keep their banners. PWA cache bumped to `oasis-pwa-v4`.
+- **Cover depth:** `tools/make-cover-art.js` adds soft light from one side, a haze band, a floor
+  shadow gradient, soft mist, a glow behind the emblem and a drop shadow on the emblem
+  (`feDropShadow`) to every cover and banner. Contact sheets `/tmp/covers8.png` and
+  `/tmp/banners8.png` checked.
+- **Storage view:** new Storage page shows disk use per installed game and in total, measured by
+  walking each game folder, with Browse files and Uninstall buttons. Flatpak games and games
+  installed by their own installer say so and are not counted. Installed games remember their
+  folder (`dir` in `storelib.json` / `library.json`).
+- **Install folder:** Settings and Storage show the install folder. Change folder uses the
+  native folder dialog (`chooseInstallDir`), checks that the folder can be written to, and saves
+  `installDir`. New installs go there; existing games stay in their folders. Use default folder
+  clears it. Works on Mac, Windows and Linux through Electron's dialog.
+- **Updates page:** lists installed store games whose download label differs from the installed
+  label, and web games whose `site-manifest.json` version is newer (compared with
+  `updates.newer`). Update button starts the download. Games from other stores are not checked
+  and the page says so.
+- **Achievements and screenshots:** game pages and store detail pages show a screenshot gallery
+  with real screenshots, or "This game has no screenshots yet." when there are none. The
+  achievements panel shows play-time progress bars and unlocked state for Caravan titles and
+  Oasis games; external and upcoming games say they have no achievements yet.
+- **Text on art:** stronger hero shade, text shadows, a direction-aware shopfront shade for
+  Arabic and Hebrew, and `unicode-bidi: plaintext` on game names so "0 A.D." reads correctly in
+  right-to-left pages. Website phone store uses two cover columns and hides the redundant
+  "Open details" label.
+- **i18n:** 33 new keys x 11 languages (359 keys each).
+- **Checks:** `node tests/run-tests.js` 34 passed, 0 failed (new tests cover art depth, website
+  and phone app art wiring, JS syntax, storage/install folder/updates actions); shoot 99 shots
+  with no errors; lang-check 11 languages 0 problems; website and phone app screenshots via
+  `tests/ui/site-shot.js` with no errors. Not run: Electron window, native folder dialog on a
+  real desktop, installers on real Windows/Mac, physical controller, Render deploy.

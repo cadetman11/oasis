@@ -48,7 +48,7 @@ const mock = `
     note: '', people: [{ name: 'maria', avatar: '', online: true }, { name: 'tom', avatar: '', online: false }], found: null, chatWith: '', chat: null,
     games: [], store, downloads: [], speedLimitKB: 0,
     changelog: [{ version: '3.0.0', date: '2026-12-17', title: 'Oasis 3.0.0', changes: ['Welcome flow on first launch', 'Saved views on Home', 'Overlay panels fixed', 'Incremental game updates'] }],
-    settings: { language: '', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: !fresh, guest: false },
+    settings: { language: '', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: !fresh, guest: false, installDir: '', defaultGamesDir: '/home/lincoln/.local/share/oasis/games' },
     biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcutOk: true, shortcut: 'CommandOrControl+Shift+O' },
     keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: { jerusalem: [{ type: 'install', version: '1.4.2', notes: 'Downloaded the full game.', at: 1796900000 }, { type: 'update', version: '1.4.2', notes: 'Updated to 1.4.2: 12 files changed.', at: 1796950000 }] }, logs: { file: '/tmp/oasis.log' },
   };
@@ -114,6 +114,9 @@ const mock = `
       if (what === 'storeInstall') return stateOut({ said: 'The download is in the queue.' });
       if (what === 'scan') { st.scan = { results: [{ id: 'ext-a', name: 'SuperTuxKart', source: 'standalone', needsSteam: false, art: '/store/art/supertuxkart/icon.png' }, { id: 'ext-b', name: 'Endless Sky', source: 'steam', needsSteam: true, appid: '404410', art: '/store/art/endless-sky/icon.png' }, { id: 'ext-c', name: 'Veloren', source: 'itch', art: '/store/art/veloren/icon.png' }] }; return stateOut({ said: 'Scan finished.' }); }
       if (what === 'addFound') { const add = d.ids === 'all' ? st.scan.results : st.scan.results.filter(r => d.ids.includes(r.id)); st.games = [...st.games, ...add.map(r => ({ id: r.id, kind: 'external', name: r.name, source: r.source, art: r.art, installed: true, added: true, controllerSupport: 'unknown', steamDeck: 'unknown', tags: [r.source], blurb: '', description: '', builtIn: false }))]; return stateOut({ said: add.length + ' games added to your library.' }); }
+      if (what === 'storage') { const dir = st.settings.installDir || '/home/lincoln/.local/share/oasis/games'; return { total: 6322000000, games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', bytes: 842000000, note: '', folder: dir + '/jerusalem' }, { id: 'store-openttd', name: 'OpenTTD', kind: 'store', bytes: 1280000000, note: '', folder: dir + '/store-openttd' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', bytes: 4200000000, note: '', folder: dir + '/store-0ad' }, { id: 'store-xonotic', name: 'Xonotic', kind: 'store', bytes: null, note: 'flatpak', folder: '' } ], folder: dir, defaultFolder: '/home/lincoln/.local/share/oasis/games', custom: !!st.settings.installDir }; }
+      if (what === 'updatesList') return { games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', have: '1.4.2', latest: '1.5.0' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', have: '0 A.D. 0.0.26 (64-bit)', latest: '0 A.D. 0.27 (64-bit)' } ] };
+      if (what === 'chooseInstallDir') { st.settings = { ...st.settings, installDir: '/home/lincoln/Games/Oasis' }; return { dir: st.settings.installDir }; }
       if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; if ('speedLimitKB' in d) st.speedLimitKB = Number(d.speedLimitKB) || 0; return stateOut(); }
       if (what === 'enableBiometric') { st.biometric = { ...st.biometric, enabled: d.on }; return stateOut({ said: 'Fingerprint ' + (d.on ? 'is on.' : 'is off.') }); }
       if (what === 'setProfile') { if (d.equipped) st.account = { ...st.account, equipped: d.equipped }; if (d.background) st.account = { ...st.account, background: d.background }; if (d.bio != null) st.account = { ...st.account, bio: d.bio }; return stateOut({ said: 'Profile saved.' }); }
@@ -169,10 +172,10 @@ const mock = `
   await page.selectOption('#setLang', 'ar'); await page.waitForTimeout(600);
   await page.click('.navbtn >> nth=0'); await page.waitForTimeout(500);
   console.log('shot', '13-home-arabic-rtl.png'); await page.screenshot({ path: path.join(OUT, '13-home-arabic-rtl.png') });
-  await page.click('.navbtn >> nth=6'); await page.waitForTimeout(300);
+  await page.click('.navbtn >> nth=8'); await page.waitForTimeout(300);
   await page.selectOption('#setLang', 'en'); await page.waitForTimeout(500);
   await page.click('.navbtn >> nth=2'); await page.waitForTimeout(300);
-  await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
+  await page.click('.navbtn >> nth=9'); await page.waitForTimeout(500);
   console.log('shot', '14-big-picture.png'); await page.screenshot({ path: path.join(OUT, '14-big-picture.png') });
   await page.click('.bigbar > button:last-child'); await page.waitForTimeout(350);
   await page.click('.navbtn:has-text("Friends")'); await page.waitForTimeout(350);
@@ -186,9 +189,9 @@ const mock = `
   await page.click('.navbtn >> nth=1'); await page.waitForTimeout(350);
   await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
   console.log('shot', '17-store-hebrew-rtl.png'); await page.screenshot({ path: path.join(OUT, '17-store-hebrew-rtl.png') });
-  await page.click('.navbtn >> nth=6'); await page.waitForTimeout(300);
+  await page.click('.navbtn >> nth=8'); await page.waitForTimeout(300);
   await page.selectOption('#setLang', 'en'); await page.waitForTimeout(600);
-  await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
+  await page.click('.navbtn >> nth=9'); await page.waitForTimeout(500);
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250);
   console.log('shot', '18-big-focus.png'); await page.screenshot({ path: path.join(OUT, '18-big-focus.png') });
   // big picture: shoulder tabs, spatial focus, store detail
@@ -472,6 +475,58 @@ const mock = `
     await p2.click('.navbtn:has-text("Settings")'); await p2.waitForTimeout(400);
     console.log('shot', name.replace('.png', '-settings.png')); await p2.screenshot({ path: path.join(OUT, name.replace('.png', '-settings.png')) });
     await c2.close();
+  }
+  // round 8: updates, storage, install folder, achievements and screenshots, art text in ar/he
+  const eCtx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const ep = await eCtx.newPage(); ep.setDefaultTimeout(8000);
+  ep.on('pageerror', e => { errors.push('R8 PAGEERROR ' + e.message); console.log('R8 PAGEERROR', e.message); });
+  ep.on('console', m => { if (m.type() === 'error') { errors.push('R8 CONSOLE ' + m.text().slice(0, 200)); console.log('R8 CONSOLE', m.text().slice(0, 300)); } });
+  await ep.addInitScript({ content: mock });
+  await ep.goto('http://127.0.0.1:8890/app/ui/index.html'); await ep.waitForTimeout(500);
+  await ep.fill('#name', 'lincoln'); await ep.fill('#password', 'caravan123'); await ep.click('#signButton');
+  await ep.waitForSelector('#shell:not([hidden])'); await ep.waitForTimeout(500);
+  await ep.click('.navbtn:has-text("Updates")'); await ep.waitForTimeout(650);
+  console.log('UPDATES rows:', await ep.locator('.updaterow').count(), '|', (await ep.locator('.updaterow .grow .small').allInnerTexts()).join(' | '));
+  console.log('shot', '94-updates.png'); await ep.screenshot({ path: path.join(OUT, '94-updates.png') });
+  await ep.click('.navbtn:has-text("Storage")'); await ep.waitForTimeout(750);
+  console.log('STORAGE total:', await ep.locator('.storagetotal .bigsize').innerText(), 'rows:', await ep.locator('.storagerow').count(), 'action buttons:', await ep.locator('.storageacts button').count());
+  console.log('shot', '95-storage.png'); await ep.screenshot({ path: path.join(OUT, '95-storage.png') });
+  await ep.click('.navbtn:has-text("Settings")'); await ep.waitForTimeout(450);
+  await ep.locator('.panel:has-text("Install folder")').first().scrollIntoViewIfNeeded(); await ep.waitForTimeout(250);
+  console.log('shot', '96-settings-folder.png'); await ep.screenshot({ path: path.join(OUT, '96-settings-folder.png') });
+  await ep.locator('button:has-text("Change folder")').click(); await ep.waitForTimeout(500);
+  console.log('SETTINGS install folder:', await ep.locator('.panel:has-text("Install folder") code.pathline').first().innerText(), 'reset button:', await ep.locator('button:has-text("Use default folder")').count());
+  console.log('shot', '97-settings-folder-custom.png'); await ep.screenshot({ path: path.join(OUT, '97-settings-folder-custom.png') });
+  await ep.locator('button:has-text("Use default folder")').click(); await ep.waitForTimeout(350);
+  await ep.click('.navbtn:has-text("Home")'); await ep.waitForTimeout(450);
+  await ep.click('.flagship-card'); await ep.waitForTimeout(650);
+  console.log('GAME screenshots empty text:', await ep.locator('.noshots').innerText(), '| achievements:', await ep.locator('.achhead .badge').innerText(), 'rows:', await ep.locator('.achrow').count(), 'unlocked:', await ep.locator('.achrow.on').count());
+  await ep.locator('.achsection').scrollIntoViewIfNeeded(); await ep.waitForTimeout(350);
+  console.log('shot', '98-game-achievements-jerusalem.png'); await ep.screenshot({ path: path.join(OUT, '98-game-achievements-jerusalem.png') });
+  await ep.click('.navbtn:has-text("Library")'); await ep.waitForTimeout(600);
+  await ep.locator('.libgrid .tile:has-text("OpenTTD")').first().click(); await ep.waitForTimeout(800);
+  console.log('STORE detail screenshots:', await ep.locator('.shots img').count(), 'achievements:', await ep.locator('.achhead .badge').innerText(), 'rows:', await ep.locator('.achrow').count(), 'unlocked:', await ep.locator('.achrow.on').count());
+  await ep.locator('.achsection').scrollIntoViewIfNeeded(); await ep.waitForTimeout(350);
+  console.log('shot', '99-store-detail-gallery-achievements.png'); await ep.screenshot({ path: path.join(OUT, '99-store-detail-gallery-achievements.png') });
+  await eCtx.close();
+  for (const code of ['ar', 'he']) {
+    const idCode = code === 'ar' ? '93' : '94';
+    for (const [w, h, size] of [[940, 620, 'small'], [1920, 1080, 'large']]) {
+      const lCtx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const lp = await lCtx.newPage(); lp.setDefaultTimeout(8000);
+      lp.on('pageerror', e => { errors.push('R8 ' + code + ' ' + size + ' PAGEERROR ' + e.message); console.log('R8 PAGEERROR', e.message); });
+      await lp.addInitScript({ content: mock });
+      await lp.goto('http://127.0.0.1:8890/app/ui/index.html'); await lp.waitForTimeout(500);
+      await lp.fill('#name', 'lincoln'); await lp.fill('#password', 'caravan123'); await lp.click('#signButton');
+      await lp.waitForSelector('#shell:not([hidden])'); await lp.waitForTimeout(500);
+      await lp.click('.navbtn >> nth=8'); await lp.waitForTimeout(300);
+      await lp.selectOption('#setLang', code); await lp.waitForTimeout(700);
+      await lp.click('.navbtn >> nth=1'); await lp.waitForTimeout(750);
+      console.log('shot', idCode + '-' + code + '-' + size + '-store.png'); await lp.screenshot({ path: path.join(OUT, idCode + '-' + code + '-' + size + '-store.png') });
+      await lp.locator('.shophero .in button.main').click(); await lp.waitForTimeout(800);
+      console.log('shot', idCode + '-' + code + '-' + size + '-store-detail.png'); await lp.screenshot({ path: path.join(OUT, idCode + '-' + code + '-' + size + '-store-detail.png') });
+      await lCtx.close();
+    }
   }
   console.log('screens done. errors:', errors.length ? errors : 'none');
   await browser.close(); server.close();

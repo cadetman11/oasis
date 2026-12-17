@@ -452,24 +452,54 @@ GAMES.push({
   </g>`,
 });
 
+/* ---------- soft light, haze, ground shadow: depth shared by every cover and banner ---------- */
+function depthDefs(w, h, p) {
+  const blur = Math.max(5, Math.round(h * .016));
+  return `<defs>
+    ${rad('coverLight', [[0, p.light, .46], [.42, p.light, .18], [1, p.light, 0]])}
+    ${rad('coverMist', [[0, '#ffffff', .24], [1, '#ffffff', 0]])}
+    ${lin('coverFloor', [[0, p.ink, 0], [.55, p.ink, .4], [1, p.ink, .74]])}
+    ${lin('coverHaze', [[0, p.c, 0], [.5, p.c, .3], [1, p.c, 0]])}
+    ${rad('coverShadow', [[0, '#000', .62], [.58, '#000', .3], [1, '#000', 0]])}
+    ${rad('emblemGlow', [[0, p.light, .24], [.6, p.light, .08], [1, p.light, 0]])}
+    <filter id="coverDrop" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="${Math.round(h * .024)}" stdDeviation="${blur}" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>`;
+}
+function depthLayer(w, h, wide) {
+  const lx = w * .74, ly = h * (wide ? .16 : .18), lr = h * .62;
+  return `<circle cx="${lx}" cy="${ly}" r="${lr}" fill="url(#coverLight)"/>
+  <rect x="0" y="${h * .48}" width="${w}" height="${h * .16}" fill="url(#coverHaze)"/>
+  <ellipse cx="${w * .2}" cy="${h * .56}" rx="${w * .3}" ry="${h * .05}" fill="url(#coverMist)"/>
+  <ellipse cx="${w * .78}" cy="${h * .42}" rx="${w * .24}" ry="${h * .04}" fill="url(#coverMist)" opacity=".7"/>
+  <rect x="0" y="${h * .62}" width="${w}" height="${h * .38}" fill="url(#coverFloor)"/>`;
+}
+
 /* ---------- write the files ---------- */
 let made = 0;
 for (const g of GAMES) {
   const p = g.pal;
   const outDir = path.join(ROOT, g.dir, ...(g.dir === 'store' ? ['art', g.slug] : []));
   fs.mkdirSync(outDir, { recursive: true });
+  const big = g.slug === 'jerusalem' || g.slug === 'age-of-sail';
   const cover = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${g.slug} cover art">
+${depthDefs(600, 800, p)}
 ${g.back(600, 800)}
+${depthLayer(600, 800, false)}
+<circle cx="300" cy="372" r="252" fill="url(#emblemGlow)"/>
+<ellipse cx="300" cy="604" rx="228" ry="40" fill="url(#coverShadow)"/>
+<g transform="translate(300 360) scale(${big ? 1.12 : 1.05})" filter="url(#coverDrop)">${g.emblem(p)}</g>
 ${vignette(600, 800)}
-<ellipse cx="300" cy="700" rx="210" ry="34" fill="#000" opacity=".38"/>
-<g transform="translate(300 360) scale(${g.slug === 'jerusalem' || g.slug === 'age-of-sail' ? 1.12 : 1.05})">${g.emblem(p)}</g>
 ${frame(600, 800, p.light)}
 </svg>
 `;
   const banner = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${g.slug} banner art">
+${depthDefs(1280, 720, p)}
 ${g.back(1280, 720)}
+${depthLayer(1280, 720, true)}
+<circle cx="900" cy="388" r="322" fill="url(#emblemGlow)"/>
+<ellipse cx="900" cy="660" rx="306" ry="50" fill="url(#coverShadow)"/>
+<g transform="translate(900 380) scale(1.42)" filter="url(#coverDrop)">${g.emblem(p)}</g>
 ${vignette(1280, 720)}
-<g transform="translate(900 380) scale(1.42)">${g.emblem(p)}</g>
 </svg>
 `;
   if (g.dir === 'store') {
@@ -478,7 +508,11 @@ ${vignette(1280, 720)}
     made += 2;
   } else {
     fs.writeFileSync(path.join(outDir, g.slug + '.svg'), cover);
-    made += 1;
+    // the website and the phone app use the same Caravan covers
+    const siteDir = path.join(ROOT, 'site', 'art', 'covers');
+    fs.mkdirSync(siteDir, { recursive: true });
+    fs.writeFileSync(path.join(siteDir, g.slug + '.svg'), cover);
+    made += 2;
   }
 }
 console.log('wrote', made, 'svg art files');

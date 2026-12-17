@@ -120,21 +120,20 @@ function viewLibrary() {
   box.push(el('p', { class: 'hint', text: 'Games you added on this phone. Install and play them with Oasis on your computer.' }));
   const items = [];
   for (const id of ['jerusalem', 'age-of-sail']) {
-    const g = id === 'jerusalem' ? { id, name: 'Road to Jerusalem', dev: 'Caravan Games', art: '../art/jerusalem.svg', icon: '../art/jerusalem.svg', note: 'Flagship title' } : { id, name: 'Age of Sail', dev: 'Caravan Games', art: '../art/age-of-sail.svg', icon: '../art/age-of-sail.svg', note: 'Flagship title' };
+    const g = id === 'jerusalem' ? { id, name: 'Road to Jerusalem', dev: 'Caravan Games', art: '../art/jerusalem.svg', cover: '../art/covers/jerusalem.svg', icon: '../art/covers/jerusalem.svg', note: 'Flagship title' } : { id, name: 'Age of Sail', dev: 'Caravan Games', art: '../art/age-of-sail.svg', cover: '../art/covers/age-of-sail.svg', icon: '../art/covers/age-of-sail.svg', note: 'Flagship title' };
     if (!S.library.some(x => x.id === id)) S.library.unshift(g);
   }
   for (const g of S.library) {
     const game = S.games.find(x => x.id === g.id);
-    const fallback = g.id === 'age-of-sail' ? '../art/age-of-sail.svg' : g.id === 'jerusalem' ? '../art/jerusalem.svg' : '';
-    if (!g.icon) g.icon = (game && game.iconUrl) || fallback;
+    const fallback = g.id === 'age-of-sail' ? '../art/covers/age-of-sail.svg' : g.id === 'jerusalem' ? '../art/covers/jerusalem.svg' : '';
+    if (!g.cover) g.cover = (game && game.coverUrl) || g.icon || fallback;
   }
   saveLibrary();
   for (const g of S.library) {
     const game = S.games.find(x => x.id === g.id);
-    const art = g.art || (game ? game.screenshotUrls?.[0] : '');
-    const icon = g.icon || (game ? game.iconUrl : '../art/jerusalem.svg');
+    const cover = (game && game.coverUrl) || g.cover || (g.id === 'age-of-sail' ? '../art/covers/age-of-sail.svg' : g.id === 'jerusalem' ? '../art/covers/jerusalem.svg' : g.icon);
     items.push(el('button', { class: 'game-row', type: 'button', onclick: () => openDetail(g.id) },
-      el('img', { class: 'icon', src: icon, alt: '' }),
+      el('img', { class: 'coverthumb', src: cover, alt: '', loading: 'lazy' }),
       el('span', { class: 'txt' }, el('b', { text: g.name }), el('small', { text: g.dev + (myPlaytime(g.id) ? ' · ' + playtimeText(myPlaytime(g.id)) + ' played' : g.note ? ' · ' + g.note : '') }))));
   }
   box.push(...(items.length ? items : [el('p', { class: 'empty', text: 'Your library is empty. Add games from the Store tab.' })]));
@@ -157,17 +156,14 @@ function viewStore() {
   box.push(el('div', { class: 'store-count' }, el('p', { class: 'hint', text: list.length + (list.length === 1 ? ' game shown.' : ' games shown.') }), el('span', { class: 'free-pill', text: 'Free' })));
   if (!S.games.length) box.push(el('p', { class: 'empty', text: 'Loading the store...' }));
   if (S.games.length && !list.length) box.push(el('p', { class: 'empty', text: 'No games match that search.' }));
-  const readyPlats = g => ['mac', 'win', 'linux', 'web'].filter(k => g.downloads && g.downloads[k] && g.downloads[k].status && g.downloads[k].status !== 'pending');
-  const marks = [['mac', 'M', 'macOS'], ['win', 'W', 'Windows'], ['linux', 'L', 'Linux'], ['web', 'Web', 'Web']];
-  for (const g of list) {
-    const ready = readyPlats(g);
-    box.push(el('button', { class: 'game-row', type: 'button', onclick: () => openDetail(g.id) },
-      el('img', { class: 'icon', src: g.iconUrl, alt: '', loading: 'lazy' }),
-      el('span', { class: 'txt' }, el('b', { text: g.name }),
-        el('small', { class: 'dev', text: g.dev }),
-        el('span', { class: 'plats', 'aria-label': 'Platforms ' + (ready.join(', ') || 'pending') }, ...marks.map(([k, s, label]) => el('span', { class: 'plat' + (ready.includes(k) ? ' on' : ''), title: label, text: s })))),
-      el('span', { class: 'btn small' + (inLibrary(g.id) ? ' done' : ''), text: inLibrary(g.id) ? 'In library' : 'Add' })));
-  }
+  const feature = (S.tabFilter === 'All' && !q) ? list.find(g => g.bannerUrl && g.coverUrl) : null;
+  if (feature) box.push(el('button', { class: 'feature-card', type: 'button', onclick: () => openDetail(feature.id), 'aria-label': 'Open ' + feature.name },
+    el('img', { src: feature.bannerUrl, alt: '', loading: 'lazy' }),
+    el('span', { class: 'over' }, el('span', { class: 'free-pill', text: 'Free' }), el('b', { text: feature.name }), el('small', { text: feature.shortDescription || '' }))));
+  box.push(el('div', { class: 'cover-grid' }, ...list.map(g => el('button', { class: 'cover-card', type: 'button', onclick: () => openDetail(g.id) },
+    el('span', { class: 'coverwrap' }, el('img', { src: g.coverUrl || g.iconUrl, alt: '', loading: 'lazy' }), el('span', { class: 'free-pill', text: 'Free' }), inLibrary(g.id) ? el('span', { class: 'libtag', text: 'In library' }) : null),
+    el('b', { text: g.name }),
+    el('small', { text: g.dev })))));
   return box;
 }
 
@@ -293,19 +289,21 @@ function viewProfile() {
 /* ---------- game detail ---------- */
 async function openDetail(id) {
   await loadStore();
-  const studio = { id: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', description: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Play it online or offline in the Oasis launcher.', tags: ['Adventure', 'Action', 'Caravan Games'], projectUrl: 'https://road-to-jerusalem.onrender.com/', iconUrl: '../art/jerusalem.svg', screenshotUrls: ['../art/jerusalem.svg'], downloads: {}, license: 'Caravan Games' };
-  const sail = { id: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', description: 'Command a tall ship on golden waters. Age of Sail is a Caravan Games flagship title coming to Oasis.', tags: ['Adventure', 'Caravan Games'], projectUrl: 'https://caravan-game.onrender.com/', iconUrl: '../art/age-of-sail.svg', screenshotUrls: ['../art/age-of-sail.svg'], downloads: {}, license: 'Caravan Games' };
+  const studio = { id: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', description: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Play it online or offline in the Oasis launcher.', tags: ['Adventure', 'Action', 'Caravan Games'], projectUrl: 'https://road-to-jerusalem.onrender.com/', iconUrl: '../art/covers/jerusalem.svg', coverUrl: '../art/covers/jerusalem.svg', bannerUrl: '../art/jerusalem.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' };
+  const sail = { id: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', description: 'Command a tall ship on golden waters. Age of Sail is a Caravan Games flagship title coming to Oasis.', tags: ['Adventure', 'Caravan Games'], projectUrl: 'https://caravan-game.onrender.com/', iconUrl: '../art/covers/age-of-sail.svg', coverUrl: '../art/covers/age-of-sail.svg', bannerUrl: '../art/age-of-sail.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' };
   const g = id === 'jerusalem' ? studio : id === 'age-of-sail' ? sail : S.games.find(x => x.id === id);
   if (!g) return;
   S.detail = g;
   const saved = S.library.find(x => x.id === g.id);
   const body = $('detailBody');
   body.replaceChildren();
-  body.append(el('h2', { text: g.name }), el('p', { class: 'hint', text: g.developer + ' · ' + (g.license || '') }));
+  if (g.bannerUrl) body.append(el('img', { class: 'detail-banner', src: g.bannerUrl, alt: '', loading: 'lazy' }));
+  body.append(el('div', { class: 'detail-head' }, g.coverUrl ? el('img', { class: 'detail-cover', src: g.coverUrl, alt: '', loading: 'lazy' }) : null,
+    el('div', {}, el('h2', { text: g.name }), el('p', { class: 'hint', text: g.developer + ' · ' + (g.license || '') }))));
   if (g.screenshotUrls?.length) body.append(el('div', { class: 'shots' }, ...g.screenshotUrls.map(s => el('img', { src: s, alt: g.name + ' screenshot', loading: 'lazy' }))));
   const addBtn = el('button', { class: 'btn primary block', type: 'button', text: saved ? 'Remove from library' : 'Add to library', onclick: () => {
     if (inLibrary(g.id)) { S.library = S.library.filter(x => x.id !== g.id); saveLibrary(); toast('Removed from your library'); }
-    else { S.library.push({ id: g.id, name: g.name, dev: g.developer, icon: g.iconUrl, art: g.screenshotUrls?.[0] || '' }); saveLibrary(); toast(g.name + ' added to your library'); }
+    else { S.library.push({ id: g.id, name: g.name, dev: g.developer, icon: g.iconUrl, cover: g.coverUrl || g.iconUrl, art: g.bannerUrl || g.screenshotUrls?.[0] || '' }); saveLibrary(); toast(g.name + ' added to your library'); }
     openDetail(g.id); render();
   } });
   body.append(el('p', {}, addBtn));
