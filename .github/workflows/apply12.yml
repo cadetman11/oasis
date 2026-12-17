@@ -17,9 +17,9 @@ jobs:
           set -e
           exec > >(tee /tmp/apply.log) 2>&1
           echo 'downloading'
-          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o /tmp/round10.tar.gz 'https://tmpfiles.org/dl/1797492394.322aeb099c5a5a88/wGAtGoKMsCnV/round10.tar.gz'
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o /tmp/round10.tar.gz 'https://tmpfiles.org/dl/1797492566.3b12868f7d3ac786/wEATGQKGqWyQ/round10.tar.gz'
           ls -l /tmp/round10.tar.gz
-          echo 'f94a173a87d150ccc597f6890f5a68207bdf73523f0169d35c252e3f9e69cc09  /tmp/round10.tar.gz' | sha256sum -c -
+          echo '0549a9ae08d59a3838f2e44540753c1e82039849363ede574e7776815f4a1063  /tmp/round10.tar.gz' | sha256sum -c -
           tar -xzf /tmp/round10.tar.gz -C .
           node --check server/server.js
           node --check app/catalog.js
@@ -47,6 +47,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git rm .github/workflows/apply12.yml
+          git rm -f apply-log.txt 2>/dev/null || true
           git add -A
           git commit -m 'Round 10: store languages, localized errors, real-server social, website account pages'
           git push
