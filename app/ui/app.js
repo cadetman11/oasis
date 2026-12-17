@@ -892,7 +892,7 @@ function viewGame() {
   // One big Play or Install button, platform marks, score and play time stay in the first screen.
   const canPlay = g.installed || g.kind === 'web' || g.kind === 'external';
   const bigBtn = upcoming
-    ? [h('span', { class: 'badge warn big-badge' }, icon('clock'), t('game.inDevelopment')), h('a', { class: 'btnlink main big focusable', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, icon('external'), t('game.studioSite'))]
+    ? [h('span', { class: 'badge warn big-badge' }, icon('clock'), t('game.inDevelopment')), h('a', { class: 'btnlink main big focusable', href: 'https://github.com/cadetman11/oasis', target: '_blank', rel: 'noopener' }, icon('external'), t('game.studioSite'))]
     : [h('button', { class: 'main big focusable', type: 'button', disabled: !!g.busy && !g.open, onclick: () => act(g.open ? 'stop' : 'play', { id: g.id }) }, icon(g.open ? 'x' : 'play'), g.open ? t('game.stop') : canPlay ? t('game.play') : t('game.install'))];
   const platforms = g.kind === 'store' ? storePlatforms(g) : h('span', { class: 'plats' }, platMark('mac', true), platMark('win', true), platMark('linux', true));
   const sb = scoreBadge(g.id);
@@ -945,7 +945,7 @@ function viewGame() {
       h('h3', null, upcoming ? t('game.inDevelopment') : studio),
       h('p', { class: 'small' }, upcoming ? g.blurb : t('store.credit', { dev: studio })),
       h('div', { class: 'row', style: 'margin-top:10px' },
-        h('a', { class: 'small', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, t('game.studioSite')))));
+        h('a', { class: 'small', href: 'https://github.com/cadetman11/oasis', target: '_blank', rel: 'noopener' }, t('game.studioSite')))));
   wrap.append(h('div', { class: 'detailcol' }, desc, side));
   if (g.kind === 'store') wrap.append(h('button', { class: 'text', type: 'button', onclick: () => openStore(g.id) }, t('store.openStorePage')));
   return wrap;
@@ -1321,7 +1321,6 @@ function viewSettings() {
       h('p', null, t('settings.aboutLine', { v: state.version })),
       h('p', { class: 'small', style: 'margin-top:4px' }, t('settings.aboutText')),
       h('div', { class: 'row', style: 'margin-top:8px' },
-        h('a', { class: 'small', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, 'caravan-game.onrender.com'),
         h('a', { class: 'small', href: 'https://github.com/cadetman11/oasis', target: '_blank', rel: 'noopener' }, 'github.com/cadetman11/oasis'),
         h('button', { class: 'sm', type: 'button', onclick: async () => { const r = await bridge.do('log', {}); showLog(t('settings.logTitle'), r?.log || ''); } }, t('settings.showLog'))))));
   return wrap;

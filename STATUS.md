@@ -9,7 +9,7 @@ Oasis by Caravan Games is a desktop launcher (Electron), a public website and ph
 - **Server:** accounts with hashed passwords and sessions, library, friends, profiles with avatars, reviews (write, edit, delete, helpful), discussion (post, reply), reports that hide an item after three different players, owner-only admin endpoints, rate limits. Errors return a short code plus the player's language, with English fallback.
 - **Website and phone app:** shared accounts with the launcher, 11 languages with right-to-left layout, profile with avatar/library/friends/my reviews, game pages with reviews and discussion (post, reply, report, hide), offline and error messages in the player's language.
 - **Release:** GitHub Actions builds Mac, Windows and Linux launchers and refreshes the project zip on release `v3.0.0`. The project zip `Oasis-by-Caravan-Games.zip` is in the repository and attached to the release.
-- **Checks that pass here:** `node tests/run-tests.js` (41 checks), launcher `shoot.js` and `lang-check.js`, website/phone `site-lang-check.js`, `site-auth-check.js`, `site-round10-check.js` and `site-shot.js`.
+- **Checks that pass here:** `node tests/run-tests.js` (41 checks), launcher `shoot.js`, `lang-check.js`, `final-shots.js` and `launcher-e2e.js` (real server, real GitHub release, real Teeworlds download), website/phone `site-lang-check.js`, `site-auth-check.js`, `site-round10-check.js`, `site-shot.js` and `e2e-journey.js` (full new-player journey on a fresh server).
 
 ## Needs real-hardware testing
 

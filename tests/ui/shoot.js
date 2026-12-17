@@ -152,12 +152,36 @@ const mock = `
   page.on('pageerror', e => { errors.push('PAGEERROR ' + e.message); console.log('PAGEERROR', e.message); }); page.on('crash', () => console.log('PAGE CRASHED'));
   page.on('console', m => { if (m.type() === 'error') { errors.push('CONSOLE ' + m.text().slice(0, 200)); console.log('CONSOLE', m.text().slice(0, 300)); } });
   await page.addInitScript({ content: mock });
+  const tBoot = Date.now();
   await page.goto('http://127.0.0.1:8890/app/ui/index.html');
+  await page.waitForSelector('#name');
+  console.log('SPEED launcher startup to door ms', Date.now() - tBoot);
   await page.waitForTimeout(700);
   console.log('shot', '01-door.png'); await page.screenshot({ path: path.join(OUT, '01-door.png') });
+  const tShell = Date.now();
   await page.fill('#name', 'lincoln'); await page.fill('#password', 'caravan123'); await page.click('#signButton');
-  await page.waitForSelector('#shell:not([hidden])'); await page.waitForTimeout(500);
+  await page.waitForSelector('#shell:not([hidden])');
+  console.log('SPEED launcher sign in to home ms', Date.now() - tShell);
+  await page.waitForTimeout(500);
   console.log('shot', '02-home.png'); await page.screenshot({ path: path.join(OUT, '02-home.png') });
+  // Round 12 speed: store list load and store search timing
+  const sp = await page.evaluate(() => {
+    const nav = [...document.querySelectorAll('.navbtn')].find(b => b.textContent.includes('Store'));
+    const t0 = performance.now(); nav.click();
+    const storeMs = Math.round(performance.now() - t0);
+    const tiles = document.querySelectorAll('.shoprow .tile').length;
+    const count = document.getElementById('storeCount')?.textContent || '';
+    const input = document.getElementById('storeSearch');
+    const t1 = performance.now(); input.value = 'tux'; input.dispatchEvent(new Event('input', { bubbles: true }));
+    const searchMs = Math.round(performance.now() - t1);
+    const resultCount = document.getElementById('storeCount')?.textContent || '';
+    const resultTiles = document.querySelectorAll('.shoprow .tile').length;
+    input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true }));
+    return { storeMs, tiles, count, searchMs, resultCount, resultTiles };
+  });
+  console.log('SPEED store list ms', sp.storeMs, 'tiles', sp.tiles, 'count', sp.count.trim(), ' | store search tux ms', sp.searchMs, 'count', sp.resultCount.trim(), 'tiles', sp.resultTiles);
+  await page.waitForTimeout(200);
+  await page.click('.navbtn:has-text("Home")'); await page.waitForTimeout(250);
   await page.click('.flagship-card'); await page.waitForTimeout(300);
   console.log('shot', '03-road-to-jerusalem.png'); await page.screenshot({ path: path.join(OUT, '03-road-to-jerusalem.png') });
   await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(300);

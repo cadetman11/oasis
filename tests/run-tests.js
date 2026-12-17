@@ -97,7 +97,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(pwa.includes('coverUrl') && pwa.includes('bannerUrl') && pwa.includes('cover-grid'), 'phone app store uses covers and banners');
     assert.ok(pwa.includes("bannerUrl: '../art/jerusalem.svg'"), 'phone app keeps the Caravan banner');
     assert.ok(!/screenshotUrls: \['\.\.\/art\/jerusalem\.svg'\]/.test(pwa), 'phone app does not pass Caravan art off as screenshots');
-    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v7"), 'phone app cache name is bumped');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v8"), 'phone app cache name is bumped');
     const vm = require('vm');
     for (const rel of ['site/site.js', 'site/app/app.js', 'app/ui/app.js', 'app/main.js']) {
       new vm.Script(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
@@ -1003,6 +1003,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.strictEqual(u.assetFor(rel.assets, 'win32', 'x64').name, 'Oasis-Setup.exe');
       assert.strictEqual(u.assetFor(rel.assets, 'darwin', 'arm64').name, 'Oasis-Setup.dmg');
       assert.strictEqual(u.assetFor(rel.assets, 'linux', 'x64').name, 'Oasis-Linux.zip');
+      const gh = u.releaseInfo({ tag_name: 'v3.0.0', assets: [
+        { name: 'Oasis-Linux.zip', url: 'https://api.github.com/repos/cadetman11/oasis/releases/assets/1', browser_download_url: 'https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Linux.zip', size: 10, digest: 'sha256:' + 'a'.repeat(64) },
+        { name: 'Other.zip', url: 'https://api.github.com/repos/cadetman11/oasis/releases/assets/2', browser_download_url: 'https://example.com/Other.zip', size: 10 },
+      ] });
+      assert.strictEqual(gh.assets.length, 1, 'real GitHub release file links are kept');
+      assert.strictEqual(gh.assets[0].url, 'https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Linux.zip');
       const folder = tmp('r9update');
       const got = await u.downloadRelease(fetchStub, u.assetFor(rel.assets, 'linux', 'x64'), folder);
       assert.strictEqual(got.verified, 'sha256');

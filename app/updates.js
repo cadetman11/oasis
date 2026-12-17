@@ -100,9 +100,18 @@ function assetUrlOk(url) { return ASSET_URL.test(url) || (RELEASES_FROM !== RELE
 function releaseInfo(data) {
   const version = String(data?.tag_name || '').replace(/^v/, '');
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('The release list could not be read.');
+  // GitHub sends the API address in url and the real file link in browser_download_url.
+  // Use the file link when it is allowed, and the test address only for a named test server.
   const assets = (Array.isArray(data.assets) ? data.assets : [])
-    .filter(a => a && typeof a.name === 'string' && /^[\w.-]+$/.test(a.name) && assetUrlOk(a.url || a.browser_download_url || ''))
-    .map(a => ({ name: a.name, url: String(a.url || a.browser_download_url), browserUrl: String(a.browser_download_url || a.url), size: Number(a.size) || 0, digest: typeof a.digest === 'string' ? a.digest : '' }));
+    .map(a => {
+      if (!a || typeof a.name !== 'string' || !/^[\w.-]+$/.test(a.name)) return null;
+      const browser = String(a.browser_download_url || '');
+      const api = String(a.url || '');
+      const url = assetUrlOk(browser) ? browser : assetUrlOk(api) ? api : '';
+      if (!url) return null;
+      return { name: a.name, url, browserUrl: assetUrlOk(browser) ? browser : url, size: Number(a.size) || 0, digest: typeof a.digest === 'string' ? a.digest : '' };
+    })
+    .filter(Boolean);
   return { version, name: String(data.name || data.tag_name || version).slice(0, 120), notes: String(data.body || '').slice(0, 20000), url: String(data.html_url || ''), publishedAt: String(data.published_at || ''), assets };
 }
 
