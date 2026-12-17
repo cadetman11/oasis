@@ -1,0 +1,49 @@
+name: Apply Round 9
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download round 9 files
+        run: |
+          set -e
+          curl -fsSL --retry 4 --retry-all-errors --max-time 120 -o /tmp/round9.tar.gz 'https://tmpfiles.org/dl/1797489942.a39a39d04f53c363/wAAcGd6IbkQd/round9.tar.gz'
+          echo "81325be9d185a029db79d0d343aa5f4ee5ab1a93f69ff88696c8e7c029ce7e4d  /tmp/round9.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/round9.tar.gz -C .
+
+      - name: Check syntax and tests
+        run: |
+          set -e
+          for f in server/server.js app/updates.js app/achievement-hook.js app/games.js app/main.js app/ui/app.js site/site.js site/app/app.js tests/run-tests.js tests/ui/shoot.js tests/ui/lang-check.js tests/ui/site-lang-check.js tests/ui/site-auth-check.js; do node --check "$f"; done
+          node tests/run-tests.js
+
+      - name: Commit files
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Round 9: website and phone app in 11 languages, shared accounts, launcher update from GitHub, achievement hook and milestones"
+          git rm .github/workflows/apply11.yml
+          git commit -m "Remove apply workflow after round 9"
+          git push origin HEAD:main
+
+      - name: Refresh project zip on release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          rm -f Oasis-by-Caravan-Games.zip
+          git archive --format=zip --prefix=Oasis-by-Caravan-Games/ -o Oasis-by-Caravan-Games.zip HEAD
+          gh release upload v3.0.0 Oasis-by-Caravan-Games.zip --clobber
