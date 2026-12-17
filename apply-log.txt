@@ -1,0 +1,73 @@
+downloading
+-rw-r--r-- 1 runner runner 261140 Dec 17 07:23 /tmp/round10.tar.gz
+/tmp/round10.tar.gz: OK
+
+Catalogue
+  ok   20 store games with licences, credits, art, full descriptions and download info
+  ok   round 7: every store game and Caravan title has a hand-drawn SVG cover and wide banner
+  ok   round 8: covers have light, shadow and gradient depth; website and phone app use covers and banners
+  ok   round 8: launcher has storage, install folder and updates actions; game pages show achievements and honest screenshots
+  ok   translation files: 11 languages, same keys, same placeholders
+  ok   every text key used by the launcher exists in English
+
+Language and keyboard
+  ok   system language picks the right Oasis language
+  ok   keyboard layout detection returns a layout
+
+Data migration
+  ok   old Caravan Games data is copied to the Oasis folder once
+
+Downloads
+  ok   download, pause and resume from the same byte
+  ok   speed limit slows the download
+  ok   cancel removes the partial file
+
+Road to Jerusalem incremental sync (existing behaviour)
+  ok   site-manifest.json sync downloads only changed files and falls back on a bad hash
+
+Installers
+  ok   findExecutable picks the game program in archives
+  ok   zip archive is extracted and prepared
+  ok   installer files on the wrong computer give a clear error
+
+Launcher updates and rollback
+  ok   check, install, saved, started and rollback
+
+Library scan
+  ok   Steam, GOG and itch.io games are found with launch details
+
+Oasis server
+  ok   register, sign in, wrong password, duplicate name
+  ok   profile, unlocks, equipped items and play time
+  ok   friends, search and mutual chat
+  ok   reviews: post, score, report, hide
+  ok   discussions: posts, replies, report, hide
+  ok   store, download counts and owner-only studio uploads
+  ok   old launcher protocol still signs in
+  ok   server serves the website, PWA, store art and blocks path escapes
+  ok   passwords are hashed with unique salts and sessions end on sign out
+  ok   sign-in is rate limited after 10 wrong tries and resets after a good sign-in
+  ok   reports are kept one per person and three different players hide an item
+  ok   admin endpoints need the owner account and drafts stay private
+  ok   static server blocks bad paths, hidden files and symlink escapes
+  FAIL round 10: store text, tags and Caravan descriptions are translated in 11 languages with English fallback
+       ENOENT: no such file or directory, open '/home/runner/work/oasis/oasis/store/i18n/en.json'
+  ok   round 10: server errors carry a code and the player language, with English fallback
+  ok   round 10: reviews edit, helpful, delete, my reviews and owner-only actions on the real server
+
+Round 6: incremental update, verify and rollback
+  ok   a game update downloads only changed files, verifies them, and rollback restores the old version
+
+Round 6: downloads queue, pause all, resume all, speed limit, clear finished
+  ok   queue runs in order, pause all and resume all keep the order, speed limit throttles, clear finished works
+
+Round 6: smart collections
+  ok   collections group by tag, play time, controller, installed and source, with counts and saved views
+
+Round 9: languages on the website and phone app, shared accounts, launcher update and achievement hook
+  ok   website and phone app have 11 languages, key and placeholder parity, and share launcher keys
+  ok   server keeps account language and library, and signs out
+  ok   launcher update reads real GitHub release notes, picks the file for the system, and verifies the download
+  ok   achievement hook takes reports from a game over the local address, keeps labels honest, and is documented
+
+40 passed, 1 failed
