@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             target: mac
             electron: darwin-arm64
             python: python3
@@ -38,9 +38,14 @@ jobs:
         run: |
           set -e
           mkdir -p vendor/${{ matrix.electron }}
-          curl -fsSL -o vendor/${{ matrix.electron }}/electron-v33.4.11-${{ matrix.electron }}.zip \
+          curl -fsSL --retry 5 --retry-all-errors -o vendor/${{ matrix.electron }}/electron-v33.4.11-${{ matrix.electron }}.zip \
             https://github.com/electron/electron/releases/download/v33.4.11/electron-v33.4.11-${{ matrix.electron }}.zip
           ls -la vendor/${{ matrix.electron }}
+
+      - name: Install NSIS (Windows setup maker)
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: choco install nsis -y --no-progress
 
       - name: Build
         shell: bash
@@ -53,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oasis-${{ matrix.target }}
-          path: ${{ matrix.files }}
+          path: dist/
           if-no-files-found: error
 
       - name: Attach to the release
