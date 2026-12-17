@@ -18,7 +18,7 @@ jobs:
       - name: Download and unpack
         run: |
           set -e
-          curl -fsSL -X POST -o /tmp/oasis.zip "${{ inputs.url }}"
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors --retry-delay 3 -X POST -o /tmp/oasis.zip "${{ inputs.url }}"
           unzip -q /tmp/oasis.zip -d /tmp/oasis
           rm -rf /tmp/oasis/Oasis-by-Caravan-Games/.git /tmp/oasis/Oasis-by-Caravan-Games/.github
           cp -a /tmp/oasis/Oasis-by-Caravan-Games/. .
