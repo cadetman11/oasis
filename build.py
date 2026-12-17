@@ -63,9 +63,9 @@ def mac(icns, work):
             path = os.path.join(out, extra)
             shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
     resources = os.path.join(bundle, 'Contents', 'Resources')
-    shutil.copytree(STORE, os.path.join(resources, 'app', 'store'))
     os.remove(os.path.join(resources, 'default_app.asar'))
     shutil.copytree(APP, os.path.join(resources, 'app'))
+    shutil.copytree(STORE, os.path.join(resources, 'app', 'store'))
     shutil.copy(icns, os.path.join(resources, 'electron.icns'))
     info = os.path.join(bundle, 'Contents', 'Info.plist')
     with open(info, 'rb') as f:
