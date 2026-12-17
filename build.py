@@ -10,6 +10,7 @@ import plistlib
 import shutil
 import struct
 import subprocess
+import time
 import sys
 import tempfile
 import zipfile
@@ -77,8 +78,18 @@ def mac(icns, work):
         plistlib.dump(plist, f)
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', bundle], check=True, capture_output=True)
     os.symlink('/Applications', os.path.join(out, 'Applications'))   # to drag the launcher onto
-    subprocess.run(['hdiutil', 'create', '-volname', 'Oasis by Caravan Games', '-srcfolder', out, '-ov', '-format', 'ULMO',
-                    os.path.join(DIST, 'Oasis-Setup.dmg')], check=True, capture_output=True)
+    dmg = os.path.join(DIST, 'Oasis-Setup.dmg')
+    for attempt in range(1, 4):   # hdiutil sometimes fails once on a busy runner; try again
+        if os.path.exists(dmg):
+            os.remove(dmg)
+        r = subprocess.run(['hdiutil', 'create', '-volname', 'Oasis by Caravan Games', '-srcfolder', out, '-ov', '-format', 'ULMO', dmg],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            break
+        print('hdiutil attempt', attempt, 'failed:', r.stderr.strip())
+        time.sleep(5)
+    else:
+        raise SystemExit('hdiutil create failed after 3 attempts')
 
 
 def english_only(tree):
