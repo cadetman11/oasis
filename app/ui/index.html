@@ -29,19 +29,24 @@
 
 <section id="door" hidden>
   <form id="signForm" class="door-card">
-    <img class="door-logo" src="art/caravan-logo.png" alt="">
-    <p class="studio" data-i18n="app.studio">CARAVAN GAMES</p>
-    <h1 data-i18n="app.name">Oasis by Caravan Games</h1>
-    <p class="tag" data-i18n="sign.tagline">Your games, your friends and a store of free games. One sign-in.</p>
-    <label class="field"><span data-i18n="sign.name">Name</span><input id="name" maxlength="16" autocomplete="username" required></label>
-    <label class="field"><span data-i18n="sign.password">Password</span><input id="password" type="password" maxlength="64" autocomplete="current-password"></label>
-    <label class="field" id="freshRow" hidden><span data-i18n="sign.newPassword">New password, 8 or more</span><input id="fresh" type="password" maxlength="64" autocomplete="new-password"></label>
-    <button class="main big" id="signButton" data-i18n="sign.in">Sign in</button>
-    <button type="button" id="bioSignIn" class="ghost" hidden></button>
-    <p id="doorNote" role="status"></p>
-    <p class="small" data-i18n="sign.hint">New here? Pick a name and a password of 8 characters or more that you do not use anywhere else.</p>
-    <label class="inline"><span data-i18n="settings.language">Language</span><select id="doorLang"></select></label>
-    <a class="small link" href="https://caravan-game.onrender.com" target="_blank" rel="noopener" data-i18n="sign.website">Same account on caravan-game.onrender.com</a>
+    <div class="door-brand">
+      <img class="door-logo" src="art/caravan-logo.png" alt="">
+      <p class="studio" data-i18n="app.studio">CARAVAN GAMES</p>
+      <h1 data-i18n="app.name">Oasis by Caravan Games</h1>
+      <p class="tag" data-i18n="sign.tagline">Your games, your friends and a store of free games. One sign-in.</p>
+    </div>
+    <div class="door-form">
+      <p class="studio door-kicker" data-i18n="sign.in">Sign in</p>
+      <label class="field"><span data-i18n="sign.name">Name</span><input id="name" maxlength="16" autocomplete="username" required></label>
+      <label class="field"><span data-i18n="sign.password">Password</span><input id="password" type="password" maxlength="64" autocomplete="current-password"></label>
+      <label class="field" id="freshRow" hidden><span data-i18n="sign.newPassword">New password, 8 or more</span><input id="fresh" type="password" maxlength="64" autocomplete="new-password"></label>
+      <button class="main big" id="signButton" data-i18n="sign.in">Sign in</button>
+      <button type="button" id="bioSignIn" class="ghost" hidden></button>
+      <p id="doorNote" role="status"></p>
+      <p class="small" data-i18n="sign.hint">New here? Pick a name and a password of 8 characters or more that you do not use anywhere else.</p>
+      <label class="inline"><span data-i18n="settings.language">Language</span><select id="doorLang"></select></label>
+      <a class="small link" href="https://caravan-game.onrender.com" target="_blank" rel="noopener" data-i18n="sign.website">Same account on caravan-game.onrender.com</a>
+    </div>
   </form>
 </section>
 

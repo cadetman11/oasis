@@ -55,6 +55,14 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
 - Render: `render.yaml` is ready — service `caravan-game`, runtime node, plan free, start `node server/server.js`, health check `/`, `OASIS_DATA=/opt/render/project/src/server/data`, `OASIS_OWNER=lincoln`. The server reads `PORT` and listens on `0.0.0.0`. On 17 Dec 2026 `https://caravan-game.onrender.com` answered `404` with `x-render-routing: no-server`, so the name is free for the new service. Exact one-time steps are in `DEPLOY.md`. Not deployed: this workspace has no Render login or API key.
 - The installers were not run on real Windows or Mac computers here: no such machine is available in this workspace.
 
+## Launcher UI redesign (17 December 2026)
+
+- New look for the launcher window, overlay window and crash window: warm ink (espresso) surfaces, Caravan gold for actions, lantern red for accents, small radii, thin rules, no blue gradients.
+- Self-hosted fonts (OFL): Fraunces (display), IBM Plex Sans (interface), IBM Plex Mono (numbers and logs) in `app/ui/fonts/` (232 KB total, Latin and Latin-ext). The website and PWA load the same fonts from `site/fonts/` and `site/app/fonts/`; the old red and yellow website colours and the camel logo stay.
+- Sign-in window: two panels — brand panel with the camel logo and title, form panel with fields, Sign in button, language and website link.
+- Home: one large featured hero (Road to Jerusalem) with a side card for Age of Sail, then Jump back in, Free in the Oasis store and Library rows. Store search is a normal-width field; settings checkboxes drawn in the theme; uppercase micro-labels; RTL letter-spacing fix.
+- Checked in headless Chromium with the mock bridge: `tests/ui/shoot.js` all 14 screens, no console errors; `tests/ui/site-shot.js` website, PWA and game dialog, no errors. Not seen in the real Electron window (no display in this VM).
+
 ## What was verified here
 
 - `node tests/run-tests.js`: **22 passed, 0 failed** — catalogue/licences/art, 11 language files, system language,

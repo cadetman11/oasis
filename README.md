@@ -24,6 +24,10 @@ Ready-made builds are on the [Oasis releases page](https://github.com/cadetman11
 
 The builds are not signed with a paid developer certificate, so the computer warns once. The website and the account server are in the same project; `render.yaml` deploys them to Render.
 
+## Look and fonts
+
+The launcher, website and phone app share one look: warm espresso ink surfaces, Caravan gold for actions and highlights, and a lantern-red accent. The old Caravan Games camel logo is unchanged. Fonts are self-hosted (SIL Open Font License) in `app/ui/fonts/`, `site/fonts/` and `site/app/fonts/`: Fraunces for titles, IBM Plex Sans for text and IBM Plex Mono for numbers.
+
 `STATUS.md` says what is done, what is partial and what was not run.
 
 ## Run the server on a Mac
