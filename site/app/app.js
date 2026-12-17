@@ -337,6 +337,42 @@ function reviewBox(gameId) {
   refresh();
   return wrap;
 }
+function discussionBox(gameId) {
+  const wrap = el('div', { class: 'form' });
+  const list = el('div');
+  let parent = null;
+  const replying = el('p', { class: 'hint' });
+  const text = el('textarea', { rows: '2', maxlength: '600', placeholder: t('community.placeholder'), dir: 'auto' });
+  const refresh = async () => {
+    const r = await api('/api/oasis/games/' + encodeURIComponent(gameId) + '/posts');
+    list.replaceChildren();
+    if (!r.ok) { list.append(el('p', { class: 'hint', text: r.error || t('error.generic') })); return; }
+    if (!r.posts || !r.posts.length) { list.append(el('p', { class: 'hint', text: t('community.none') })); return; }
+    for (const p of [...r.posts].sort((a, b) => b.at - a.at)) {
+      const acts = el('div', { class: 'acts' }, el('span', { class: 'hint', text: new Date(p.at * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) }));
+      if (S.account) {
+        acts.append(el('button', { type: 'button', text: t('community.reply'), onclick: () => { parent = p.id; replying.textContent = t('community.replying') + ': ' + p.by; text.focus(); } }));
+        if (p.canHide) acts.append(el('button', { type: 'button', text: t('web.hide'), onclick: async () => { const x = await api('/api/oasis/posts/' + p.id + '/hide', { method: 'POST' }); if (x.ok) { toast(t('web.reviewHidden')); refresh(); } else toast(x.error); } }));
+        if (!p.mine) acts.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('community.reportWhy')) || ''; const x = await api('/api/oasis/posts/' + p.id + '/report', { method: 'POST', body: { reason } }); toast(x.ok ? t('web.thanksReport') : x.error); } }));
+      }
+      list.append(el('div', { class: 'review' },
+        el('div', { class: 'top' }, el('b', { text: p.by + (p.mine ? ' ' + t('web.you') : '') }), el('span', { class: 'hint', text: new Date(p.at * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) })),
+        el('p', { text: p.text, dir: 'auto' }), acts));
+    }
+  };
+  const form = el('form', { class: 'form', hidden: !S.account, onsubmit: async e => {
+    e.preventDefault();
+    const body = { text: text.value };
+    if (parent) body.parent = parent;
+    const r = await api('/api/oasis/games/' + encodeURIComponent(gameId) + '/posts', { method: 'POST', body });
+    if (!r.ok) return toast(r.error || t('error.generic'));
+    text.value = ''; parent = null; replying.textContent = ''; refresh();
+  } }, el('label', {}, t('tabs.discussion'), text), replying, el('button', { class: 'btn primary', type: 'submit', text: t('community.post') }));
+  if (!S.account) wrap.append(el('p', { class: 'hint' }, t('web.signInReview') + ' ', el('button', { class: 'btn small', type: 'button', text: t('sign.in'), onclick: () => openAuth('signin') })));
+  wrap.append(form, list);
+  refresh();
+  return wrap;
+}
 function viewReviews() {
   const box = [el('h2', { text: t('tabs.reviews') }), el('p', { class: 'hint', text: t('web.reviewsHint') })];
   if (!S.games.length) return [...box, el('p', { class: 'empty', text: t('web.loadingStore') })];
@@ -443,6 +479,8 @@ async function openDetail(id) {
   }
   body.append(el('h3', { text: t('tabs.reviews') }));
   body.append(reviewBox(g.id));
+  body.append(el('h3', { text: t('tabs.discussion') }));
+  body.append(discussionBox(g.id));
   $('detail').hidden = false;
 }
 $('closeDetail').onclick = () => { $('detail').hidden = true; S.detail = null; };

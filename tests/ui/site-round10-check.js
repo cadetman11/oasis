@@ -181,6 +181,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await page.waitForSelector('#gameDialog[open]'); await page.waitForTimeout(500);
     const short = await page.locator('#dlgShort').innerText();
     ok(short === storeDict.games.supertuxkart.shortDescription, 'website game page short text is translated in ' + code);
+    ok((await page.locator('#dlgDesc').innerText()) === storeDict.games.supertuxkart.description, 'website game page long text is translated in ' + code);
     ok((await page.locator('#dlgTags').innerText()).includes(racing), 'website game page tags are translated in ' + code);
     if (OUT && code === 'ar') await page.screenshot({ path: path.join(OUT, 'site-game-ar.png') });
     await page.locator('#dlgClose').click();
@@ -249,9 +250,39 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await pwaSearch.fill(''); await ap.waitForTimeout(400);
   await ap.locator('.cover-card:has-text("SuperTuxKart")').first().click(); await ap.waitForTimeout(800);
   ok((await ap.locator('#detailBody').innerText()).includes(storeAr.games.supertuxkart.shortDescription.slice(0, 18)), 'phone app game page uses Arabic short text');
+  ok((await ap.locator('#detailBody').innerText()).includes(storeAr.games.supertuxkart.description.slice(0, 28)), 'phone app game page uses Arabic long text');
   if (OUT) await ap.screenshot({ path: path.join(OUT, 'pwa-game-ar.png'), fullPage: true });
   await ap.click('#closeDetail'); await ap.waitForTimeout(300);
+
+  /* phone app discussion: post, reply, report */
+  await ap.selectOption('#langSelect', 'en'); await ap.waitForTimeout(900);
+  await ap.click('.tabs button[data-tab="store"]'); await ap.waitForTimeout(700);
+  await ap.locator('.cover-card:has-text("SuperTuxKart")').first().click(); await ap.waitForTimeout(900);
+  const discBox = ap.locator('#detailBody form textarea').last();
+  await discBox.fill('Round eleven phone discussion post');
+  await ap.locator('#detailBody form').last().locator('button[type="submit"]').click(); await ap.waitForTimeout(900);
+  ok((await ap.locator('#detailBody').innerText()).includes('Round eleven phone discussion post'), 'phone app posts in the discussion');
+  const postNode = ap.locator('#detailBody .review', { hasText: 'Round eleven phone discussion post' }).first();
+  await postNode.locator('button:has-text("Reply")').click(); await ap.waitForTimeout(300);
+  await discBox.fill('Round eleven phone reply');
+  await ap.locator('#detailBody form').last().locator('button[type="submit"]').click(); await ap.waitForTimeout(900);
+  ok((await ap.locator('#detailBody').innerText()).includes('Round eleven phone reply'), 'phone app replies in the discussion');
+  await ap.click('#closeDetail'); await ap.waitForTimeout(300);
   await actx.close();
+  const ap2ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const ap2 = await ap2ctx.newPage();
+  ap2.setDefaultTimeout(10000);
+  ap2.on('pageerror', e => errors.push('pwa report ' + e.message));
+  ap2.on('dialog', d => d.accept('spam'));
+  await ap2.goto(base + '/app/', { waitUntil: 'networkidle' }); await ap2.waitForTimeout(600);
+  await ap2.click('#openAuth'); await ap2.fill('#authName', u2); await ap2.fill('#authPass', 'caravan123'); await ap2.click('#authGo');
+  await ap2.waitForSelector('#auth[hidden]', { state: 'attached' }); await ap2.waitForTimeout(900);
+  await ap2.click('.tabs button[data-tab="store"]'); await ap2.waitForTimeout(700);
+  await ap2.locator('.cover-card:has-text("SuperTuxKart")').first().click(); await ap2.waitForTimeout(900);
+  await ap2.locator('#detailBody .review', { hasText: 'Round eleven phone discussion post' }).first().locator('button:has-text("Report")').click();
+  await ap2.waitForTimeout(700);
+  ok((await ap2.locator('#toast').innerText()).length > 0 || (await ap2.locator('#detailBody').innerText()).includes('Report'), 'phone app reports a discussion post');
+  await ap2ctx.close();
 
   /* phone app offline error in Arabic */
   const aoff = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

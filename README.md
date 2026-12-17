@@ -9,8 +9,22 @@ Oasis is the game launcher and free store from Caravan Games. Caravan Games is t
 | Website + phone app | `site/`, `site/app/` | Public website and the installable Oasis PWA |
 | Store catalogue | `store/` | `games.json`, art, real licence texts |
 | Mac admin app | `admin/` | Electron app for downloads, accounts and uploads |
-| Tests | `tests/` | `node tests/run-tests.js` (28 checks) and UI screenshot scripts |
+| Tests | `tests/` | `node tests/run-tests.js` (41 checks) and UI screenshot scripts |
 | Builders | `build.py`, `src/installer.nsi`, `publish-update.py` | Installers and launcher updates |
+
+## Quick start
+
+Run these from the project folder. Node 18 or newer is enough for the server and tests; no `npm install` is needed for them.
+
+| I want to... | Command | Then open |
+|---|---|---|
+| Run the server, website and phone app | `node server/server.js` | http://localhost:8787 and http://localhost:8787/app/ |
+| Run the launcher from source | `cd app && npm install && npx electron .` | Sign in or make an account |
+| Run the owner Admin app | `cd admin && npm install && npx electron .` | Sign in with the owner account |
+| Run the tests | `node tests/run-tests.js` | See the pass/fail list |
+| Deploy the server + website | Push to `main` or follow [DEPLOY.md](DEPLOY.md) for Render | See "Website and deployment" below |
+
+Details for each step are below. On a local server, the first account becomes the owner unless `OASIS_OWNER` names one.
 
 ## Download the launcher
 
@@ -126,8 +140,14 @@ UI checks (need Playwright + Chromium):
   large windows) and keyboard checks.
 - `node tests/ui/lang-check.js <playwright> [out-dir]`: all 11 languages on sign-in, Home, game page,
   Store, store detail and Settings; fails on cut-off text, overflow or raw keys.
-- `node tests/ui/site-shot.js <playwright> <out-dir>`: website and phone app.
+- `node tests/ui/site-shot.js <base> <out-dir>`: website and phone app screenshots.
+- `node tests/ui/site-lang-check.js <base> [out-dir]`: all 11 languages on website, phone site and phone app.
+- `node tests/ui/site-auth-check.js <base>`: website and phone app accounts against a running server.
+- `node tests/ui/site-round10-check.js <base> [out-dir]`: real-server profile, friends, reviews, discussion, reports, owner-only admin, Arabic/Hebrew store, phone sign-in and offline errors.
 - `node tests/ui/admin-shot.js <out-dir>`: Admin app with a mock bridge.
+- `node tests/ui/final-shots.js [out-dir] [path-to-playwright]`: clean final launcher set (Home, Store, game page, Caravan game page, Library, Downloads, Settings) at 1280x820, 940x620 and 1920x1080 in English, Arabic and Hebrew (63 images).
+
+The UI scripts need Playwright and Chromium. In this workspace they use `/tmp/tools/node_modules/playwright`.
 
 ## Round 2 polish
 
@@ -405,3 +425,34 @@ Rockstar Launcher and Nintendo eShop:
   Arabic/Hebrew store and tag search, phone sign-in, offline errors); `site-shot.js` no errors.
   Not run: Electron window, native folder dialog, real installers on Windows/Mac, physical
   controller, Render deploy, live newer-release download.
+
+
+## Round 11: long descriptions in 11 languages, phone discussion, morning docs and final screenshots (round 11)
+
+- **Long descriptions:** all 20 Oasis Store games now have a translated long `description` in all
+  11 languages in `store/i18n/`. Caravan's three titles already had translated long descriptions.
+  English mirrors `store/games.json` and stays the fallback. Game names and studio names stay in
+  Latin script. The server, launcher catalogue, website and phone app show the translated long
+  text; the tests check every language and the server/catalogue fallback.
+- **Brand words in Arabic and Hebrew:** multi-word Latin names (`Caravan Games`, `Road to
+  Jerusalem`, `Age of Sail`, `0 A.D.`, `SuperTuxKart`, and others) use a no-break space in the
+  Arabic and Hebrew store text and UI strings, so the names stay on one line. English stays the
+  fallback.
+- **Phone app discussion:** the phone app game page now has the same discussion composer as the
+  website: post, reply, report, and hide for the author or owner. The PWA cache is `oasis-pwa-v7`.
+  `tests/ui/site-round10-check.js` posts, replies and reports from the phone app against the real
+  server.
+- **Morning docs:** `README.md` has a Quick start table at the top (server, launcher, admin app,
+  tests, deploy) and updated test commands. `STATUS.md` is now a short status page: what works,
+  what needs real hardware, and what is not built or limited (overlay limits, Render deploy,
+  signing, translations needing a native-speaker read).
+- **Final screenshots:** `tests/ui/final-shots.js` writes 63 launcher images: Home, Store, store
+  game page, Caravan game page, Library, Downloads and Settings at three sizes (1280x820,
+  940x620, 1920x1080) in English, Arabic and Hebrew. Website and phone app screenshots are in
+  `site-shot.js` and `site-round10-check.js` output.
+- **Checks:** `node tests/run-tests.js` 41 passed, 0 failed; launcher `shoot.js` 103 shots, no
+  errors; launcher `lang-check.js` 11 languages, 0 problems; `final-shots.js` 63 images, no page
+  errors; `site-lang-check.js` 11 languages, 0 problems; `site-auth-check.js` 0 problems;
+  `site-round10-check.js` 0 problems, no page errors; `site-shot.js` no errors. Not run: Electron
+  window, native folder dialog, real installers on Windows/Mac, physical controller, Render
+  deploy, live newer-release download, real phone.

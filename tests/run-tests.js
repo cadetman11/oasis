@@ -97,7 +97,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(pwa.includes('coverUrl') && pwa.includes('bannerUrl') && pwa.includes('cover-grid'), 'phone app store uses covers and banners');
     assert.ok(pwa.includes("bannerUrl: '../art/jerusalem.svg'"), 'phone app keeps the Caravan banner');
     assert.ok(!/screenshotUrls: \['\.\.\/art\/jerusalem\.svg'\]/.test(pwa), 'phone app does not pass Caravan art off as screenshots');
-    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v6"), 'phone app cache name is bumped');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v7"), 'phone app cache name is bumped');
     const vm = require('vm');
     for (const rel of ['site/site.js', 'site/app/app.js', 'app/ui/app.js', 'app/main.js']) {
       new vm.Script(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
@@ -633,7 +633,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       for (const t of tags) assert.ok(typeof d.tags[t] === 'string' && d.tags[t].length > 0, l + ' empty tag ' + t);
       for (const g of cat.games) {
         assert.ok(d.games[g.slug] && d.games[g.slug].shortDescription, l + ' missing short text for ' + g.slug);
-        if (l !== 'en') assert.notStrictEqual(d.games[g.slug].shortDescription, en.games[g.slug].shortDescription, l + ' short text not translated for ' + g.slug);
+        assert.ok(d.games[g.slug] && d.games[g.slug].description, l + ' missing long text for ' + g.slug);
+        if (l !== 'en') {
+          assert.notStrictEqual(d.games[g.slug].shortDescription, en.games[g.slug].shortDescription, l + ' short text not translated for ' + g.slug);
+          assert.notStrictEqual(d.games[g.slug].description, en.games[g.slug].description, l + ' long text not translated for ' + g.slug);
+        } else assert.strictEqual(d.games[g.slug].description, g.description, 'English long text mirrors the store source for ' + g.slug);
       }
       for (const id of ['jerusalem', 'age-of-sail', 'casino']) {
         assert.ok(d.games[id] && d.games[id].shortDescription && d.games[id].description, l + ' missing Caravan text for ' + id);
@@ -649,6 +653,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const stk = ar.data.games.find(g => g.slug === 'supertuxkart');
     assert.ok(/[\u0600-\u06FF]/.test(stk.shortDescription), 'Arabic short text from the server');
     assert.ok(stk.tags.some(x => /[\u0600-\u06FF]/.test(x)), 'Arabic tags from the server');
+    const stkLong = stk.description;
+    assert.ok(/[\u0600-\u06FF]/.test(stkLong) && stkLong !== cat.games.find(g => g.slug === 'supertuxkart').description, 'Arabic long description from the server');
     const jr = ar.data.caravan.find(g => g.id === 'jerusalem');
     assert.ok(jr && /[\u0600-\u06FF]/.test(jr.description), 'Arabic Caravan description from the server');
     assert.strictEqual(jr.name, 'Road to Jerusalem', 'game name stays the same');
@@ -660,6 +666,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const catalog = app('catalog.js');
     const arGame = catalog.find('store-supertuxkart', 'ar');
     assert.ok(/[\u0600-\u06FF]/.test(arGame.shortDescription) && arGame.tags.some(x => /[\u0600-\u06FF]/.test(x)), 'launcher catalogue uses translated text');
+    assert.ok(/[\u0600-\u06FF]/.test(arGame.description), 'launcher catalogue uses the translated long description');
     const heBuilt = catalog.localizeGame({ id: 'jerusalem', slug: 'jerusalem', blurb: 'x', description: 'y', tags: ['Adventure', 'Open World'] }, 'he');
     assert.ok(/[\u0590-\u05FF]/.test(heBuilt.blurb) && /[\u0590-\u05FF]/.test(heBuilt.description), 'launcher Caravan text is translated');
   });
@@ -702,6 +709,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const ui = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n', l + '.json'), 'utf8'));
       assert.ok(site['error.network'] && site['error.server'], l + ' site offline/server text');
       assert.ok(ui['error.offline'] && ui['error.reviewsLoad'] && ui['error.postsLoad'], l + ' launcher offline/load text');
+    }
+    const allValues = (o) => typeof o === 'string' ? [o] : (o && typeof o === 'object' ? Object.values(o).flatMap(allValues) : []);
+    for (const l of ['ar', 'he']) {
+      for (const file of ['store/i18n/' + l + '.json', 'site/i18n/' + l + '.json', 'app/ui/i18n/' + l + '.json']) {
+        const vals = allValues(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')));
+        assert.ok(!vals.some(v => v.includes('Caravan Games')), file + ' keeps Caravan Games together with a no-break space');
+      }
+      const pwa = fs.readFileSync(path.join(ROOT, 'site/app/app.js'), 'utf8');
+      assert.ok(pwa.includes('discussionBox') && pwa.includes("/posts'"), 'phone app has the discussion composer');
+      assert.ok(pwa.includes("t('community.reply')") && pwa.includes("t('web.report')"), 'phone app discussion has reply and report');
     }
   });
   await test('round 10: reviews edit, helpful, delete, my reviews and owner-only actions on the real server', async () => {

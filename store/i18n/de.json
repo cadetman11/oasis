@@ -85,64 +85,84 @@
  },
  "games": {
   "supertuxkart": {
-   "shortDescription": "Kostenloses Open-Source-3D-Kart-Rennen mit Tux, dem Pinguin."
+   "shortDescription": "Kostenloses Open-Source-3D-Kart-Rennen mit Tux, dem Pinguin.",
+   "description": "SuperTuxKart ist ein kostenloses Open-Source-3D-Kart-Rennspiel mit Tux, dem Pinguin, und einer Besetzung eigener Charaktere. Es verbindet leicht zu erlernendes Fahren mit Drift-Boosts, Power-ups und Abkürzungen auf mehr als zwanzig fantasievollen Rennstrecken, von Sandstränden und Piratenschiffen bis zu Raumstationen. Spiele den Story-Modus allein, fahre gegen Freunde im lokalen Splitscreen oder im Online-Mehrspieler oder teste Nebenmodi wie Fußball, Zeitfahren und Eiersuche. Es läuft gut auf bescheidener Hardware, unterstützt Gamepads und Lenkräder und bietet eine große Sammlung von Community-Strecken, Karts und Add-ons direkt im Spiel."
   },
   "0ad": {
-   "shortDescription": "Open-Source-Echtzeitstrategiespiel über antike Kriege."
+   "shortDescription": "Open-Source-Echtzeitstrategiespiel über antike Kriege.",
+   "description": "0 A.D. ist ein kostenloses Open-Source-Echtzeitstrategiespiel mit historischem Thema, das von Wildfire Games entwickelt wird, einem weltweiten Team aus Freiwilligen. Führe eine von mehr als einem Dutzend antiken Zivilisationen, von Karthago und Rom bis Persien und den Kelten, durch vier Zeitalter der Technologie. Baue Städte, sammle Ressourcen, stelle Armeen auf und kommandiere sie in detaillierten Schlachten auf reich modelliertem Gelände. Es bietet Einzelspieler-Gefechte und Kampagnen, Online- und LAN-Mehrspieler, einen Szenario-Editor im Spiel und Unterstützung für Mods von Spielern. Die Arbeit an 0 A.D. begann 2001, und Release 28 'Boiorix' (Februar 2026) ist die erste Veröffentlichung ohne Alpha-Bezeichnung."
   },
   "wesnoth": {
-   "shortDescription": "Klassisches Open-Source-Rundenstrategiespiel im Fantasy-Stil."
+   "shortDescription": "Klassisches Open-Source-Rundenstrategiespiel im Fantasy-Stil.",
+   "description": "The Battle for Wesnoth ist ein kostenloses Open-Source-Rundenstrategiespiel mit High-Fantasy-Thema. Kommandiere Elfenbogenschützen, Zwergenkrieger, Magier und Drachen auf Sechseck-Karten, auf denen Gelände, Tageszeit und Fähigkeiten der Einheiten jeden Kampf entscheiden. Es enthält 17 Einzelspieler-Kampagnen und mehr als 50 Mehrspieler-Karten mit über 200 Einheitentypen in sieben großen Fraktionen. Spiele die Kampagnen allein, fordere Freunde online, über ein lokales Netzwerk oder im Hot-Seat an einem Computer heraus und lade Hunderte zusätzliche Kampagnen und Zeitalter vom offiziellen Add-on-Server. Das Spiel ist in mehr als 30 Sprachen übersetzt und enthält einen vollständigen Karten-Editor."
   },
   "veloren": {
-   "shortDescription": "Open-Source-Voxel-RPG für mehrere Spieler in einer riesigen prozeduralen Welt."
+   "shortDescription": "Open-Source-Voxel-RPG für mehrere Spieler in einer riesigen prozeduralen Welt.",
+   "description": "Veloren ist ein kostenloses Open-Source-Action-Adventure-Rollenspiel für mehrere Spieler in einer riesigen prozedural erzeugten Fantasy-Welt. Erkunde hoch aufragende Berge, trockene Wüsten, dichte Dschungel und tiefe Höhlennetze, wobei jede Welt während des Spiels simuliert wird. Kämpfe mit Schwertern, Äxten, Bögen und Magie in schnellem Kampf, stelle in Städten Ausrüstung her, zähme wilde Tiere als Reittiere und Begleiter und stürze dich in Dungeons, um furchterregenden Bossen zu begegnen. Spiele allein oder tritt Mehrspieler-Servern mit Freunden bei oder hoste deinen eigenen über ein LAN. Veloren ist in Rust geschrieben und noch in aktiver Entwicklung; erwarte daher regelmäßige Updates und gelegentlich raue Kanten."
   },
   "luanti": {
-   "shortDescription": "Open-Source-Voxel-Spiel-Engine und Sandbox, früher Minetest."
+   "shortDescription": "Open-Source-Voxel-Spiel-Engine und Sandbox, früher Minetest.",
+   "description": "Luanti, früher Minetest, ist eine kostenlose Open-Source-Voxel-Spiel-Engine und Plattform zum Erschaffen. Sie lässt dich blockige Welten in der Ego-Perspektive erkunden, abbauen und bauen, Werkzeuge herstellen und überleben oder in eines der vielen mitgelieferten und Community-Spiele mit ganz anderen Regeln springen. Du kannst allein spielen oder Mehrspieler-Servern beitreten, und weil die ganze Plattform auf Modding ausgelegt ist, lassen sich Tausende kostenlose Mods, Texturpakete und Spiele direkt im Menü installieren. Sie ist leichtgewichtig, läuft auf Windows, macOS, Linux, BSD und Android und nutzt eine Lua-Skript-API, mit der du leicht eigene Welten und Spielregeln erstellen kannst."
   },
   "openttd": {
-   "shortDescription": "Open-Source-Transportsimulation: Baue Eisenbahnen, Straßen, Flughäfen und Reedereien auf."
+   "shortDescription": "Open-Source-Transportsimulation: Baue Eisenbahnen, Straßen, Flughäfen und Reedereien auf.",
+   "description": "OpenTTD ist ein Open-Source-Simulationsspiel auf Basis von Transport Tycoon Deluxe von Chris Sawyer. Starte ein kleines Transportunternehmen und baue es zu einem Imperium aus Zügen, Lastwagen, Bussen, Schiffen und Flugzeugen auf einer riesigen prozedural erzeugten Karte aus. Verwalte Bahnhöfe, Signale, Fahrpläne und Finanzen, während konkurrierende Unternehmen um dieselben Frachtgüter und Passagiere kämpfen. Eine große Modding-Community veröffentlicht NewGRFs, KI-Gegner, Spielskripte und Szenarien, und ein kostenloses OpenGFX-Grafikset wird beim ersten Start heruntergeladen, sodass keine Dateien des Originalspiels nötig sind. Spiele allein gegen Computerunternehmen oder tritt Mehrspielerspielen über das Internet oder ein lokales Netzwerk bei. Es läuft auf Windows, macOS und Linux."
   },
   "endless-sky": {
-   "shortDescription": "Open-Source-2D-Spiel für Handel und Weltraumkampf: Erkunde eine Galaxie, fliege Schiffe und wähle eine Seite in einem Krieg."
+   "shortDescription": "Open-Source-2D-Spiel für Handel und Weltraumkampf: Erkunde eine Galaxie, fliege Schiffe und wähle eine Seite in einem Krieg.",
+   "description": "Endless Sky ist ein 2D-Weltraumhandels- und Kampfspiel, inspiriert von der klassischen Escape Velocity-Reihe. Beginne mit einem winzigen Shuttle und einer Handvoll Credits und handle dann mit Fracht, befördere Passagiere, jage Piraten und nimm Aufträge an, um Geld für bessere Schiffe und Upgrades zu verdienen. Erkunde eine große Galaxie aus menschlichen und außerirdischen Sternsystemen, jedes mit eigenen Schiffen, Ausrüstung und Geschichten. Schließe dich einer Kampagne an und ergreife Partei in einem Bürgerkrieg oder verlasse den menschlichen Raum, um außerirdische Kulturen kennenzulernen. Das Spiel ist kostenlos, Open Source und von der Community gebaut, mit offiziellen Versionen für Windows, macOS und Linux und einer aktiven Plugin-Szene."
   },
   "openra": {
-   "shortDescription": "Open-Source-Echtzeitstrategie-Engine, die Command & Conquer, Red Alert und Dune 2000 für moderne Systeme neu auflegt."
+   "shortDescription": "Open-Source-Echtzeitstrategie-Engine, die Command & Conquer, Red Alert und Dune 2000 für moderne Systeme neu auflegt.",
+   "description": "OpenRA ist eine kostenlose Open-Source-Echtzeitstrategie-Engine, die frühe Westwood-Klassiker neu aufbaut und modernisiert: Command & Conquer: Tiberian Dawn, Command & Conquer: Red Alert und Dune 2000. Sie ergänzt moderne Annehmlichkeiten wie Angriffsbewegung, Einheiten-Erfahrung, Nebel des Krieges, höhere Auflösungen und verbesserte Steuerung und bewahrt zugleich das schnelle klassische Spielgefühl. Spiele die überarbeiteten Kampagnen allein, Gefechte gegen KI oder kämpfe online gegen andere Spieler mit voller Unterstützung für Mods und eigene Karten. Ein Mod SDK lässt die Community völlig neue RTS-Spiele auf der Engine bauen. Die Engine selbst steht unter GPL-3.0; die originalen Spielinhalte werden beim ersten Start im Spiel heruntergeladen oder kopiert und sind nicht Teil der Engine-Lizenz. Sie läuft auf Windows, macOS und Linux."
   },
   "warzone2100": {
-   "shortDescription": "Kostenlose Open-Source-3D-Echtzeitstrategie: Führe das Projekt und baue die Welt nach einem Atomkrieg wieder auf."
+   "shortDescription": "Kostenlose Open-Source-3D-Echtzeitstrategie: Führe das Projekt und baue die Welt nach einem Atomkrieg wieder auf.",
+   "description": "Warzone 2100 ist ein kostenloses Open-Source-3D-Echtzeitstrategiespiel, das ursprünglich 1999 erschien und heute vom Warzone 2100 Project gepflegt wird. Kommandiere die Streitkräfte von The Project in einer Kampagne, um die Welt nach einem Atomkrieg wieder aufzubauen. Entwirf und passe eigene Einheiten aus modularen Rümpfen, Waffen, Antrieben und Sensoren an und erforsche einen riesigen Technologiebaum mit mehr als 400 Technologien. Baue dauerhafte Basen, entsende Außeneinsätze und kämpfe Gefechte oder Online-Mehrspielerschlachten für bis zu zehn Spieler. Es bietet überarbeitete Grafik mit OpenGL-, OpenGL ES- und Vulkan-Backends und plattformübergreifenden Mehrspieler auf Windows, macOS und Linux. Das ganze Spiel ist kostenlos und Open Source unter GPL-3.0-or-later mit zusätzlichen Namensnennungsbedingungen."
   },
   "hedgewars": {
-   "shortDescription": "Rundenbasierte Artillerie-Komödie mit rosa Igeln, zerstörbarer Landschaft und Hunderten Waffen."
+   "shortDescription": "Rundenbasierte Artillerie-Komödie mit rosa Igeln, zerstörbarer Landschaft und Hunderten Waffen.",
+   "description": "Hedgewars ist ein rundenbasiertes Strategie-, Artillerie- und Spaßspiel mit Teams von rosa Igeln mit Attitüde. Bewegt eure Igel abwechselnd über vollständig zerstörbare 2D-Landschaft und feuert ein riesiges Arsenal seltsamer Waffen ab, von Bazookas und Granaten bis zu Baseballschlägern, Melonen und explodierenden Schafen. Spiele Einzelmissionen und Herausforderungen, Hot-Seat-Partien mit Freunden an einem Computer oder Online-Mehrspieler-Matches mit bis zu acht Teams. Das Spiel enthält viele Themen, Festungen, Spielmodifikatoren und von der Community erstellte Inhalte, und seine Lua-Skripterstellung lässt Spieler eigene Missionen und Waffenpakete bauen. Es ist freie Software unter GPL v2 mit Kunstwerken unter GNU FDL und für Windows, macOS und Linux verfügbar."
   },
   "freecol": {
-   "shortDescription": "Kostenloses Open-Source-Rundenstrategiespiel im Geist von Colonization: Besiedle eine neue Welt und erringe die Unabhängigkeit."
+   "shortDescription": "Kostenloses Open-Source-Rundenstrategiespiel im Geist von Colonization: Besiedle eine neue Welt und erringe die Unabhängigkeit.",
+   "description": "FreeCol ist ein kostenloses Open-Source-Rundenstrategiespiel, inspiriert von Sid Meier's Colonization. Du landest mit einer kleinen Gruppe Siedler an einer neuen Küste und musst sie in eine unabhängige Nation verwandeln: Erkunde die Karte, gründe Kolonien, ziehe Feldfrüchte an und baue Werkstätten, handle mit den Ureinwohnern und rivalisierenden europäischen Mächten und verwalte Steuern und die Forderungen des Königs. Wenn die Diplomatie scheitert, stellst du Armee und Marine auf, kämpfst für die Freiheit und versuchst, die Unabhängigkeit zu gewinnen, bevor die königliche Expeditionstruppe eintrifft, um die Rebellion zu zerschlagen. Das Spiel läuft auf Java und enthält einen Karten-Editor, mehrere Schwierigkeitsstufen und Übersetzungen sowie Einzel- und Mehrspielermodi."
   },
   "unknown-horizons": {
-   "shortDescription": "Open-Source-Echtzeit-Wirtschafts- und Städtebaustrategie im Zeitalter der Entdeckungen."
+   "shortDescription": "Open-Source-Echtzeit-Wirtschafts- und Städtebaustrategie im Zeitalter der Entdeckungen.",
+   "description": "Unknown Horizons ist ein Open-Source-Echtzeit-Wirtschaftssimulations- und Städtebaustrategiespiel im Zeitalter der Entdeckungen. Du beginnst mit einer einzigen kleinen Siedlung auf einer Insel und baust sie zu einer wohlhabenden Kolonie aus: Errichte Häuser, Produktionsgebäude und Straßen, versorge deine Bewohner mit Nahrung und Gütern, kassiere Steuern und balanciere eine tiefe Wirtschaft. Handle mit anderen Siedlungen, schließe Verträge und nutze Diplomatie, um deine Position zu sichern, während du umliegende Inseln erkundest. Das Spiel verwendet eine isometrische 2D-Ansicht mit frei drehbarer Kamera und ist in Python geschrieben. Version 2019.1 ist die letzte spielbare Veröffentlichung auf der FIFE-Engine; eine Portierung auf die Godot-Engine ist in Entwicklung und hat noch keine spielbare Version."
   },
   "widelands": {
-   "shortDescription": "Kostenloses Open-Source-Echtzeitstrategiespiel mit Siedlungen, Straßennetzen, Kampagnen und Online-Mehrspieler."
+   "shortDescription": "Kostenloses Open-Source-Echtzeitstrategiespiel mit Siedlungen, Straßennetzen, Kampagnen und Online-Mehrspieler.",
+   "description": "Widelands ist ein kostenloses Open-Source-Echtzeitstrategiespiel nach dem Vorbild von The Settlers II, aber größer und tiefer. Du führst einen von fünf Stämmen (Barbaren, Imperium, Atlanter, Friesen und Amazonen) von einem einzelnen Hauptquartier zu einem blühenden Gebiet, indem du Gebäude platzierst, Straßen anlegst und Träger Güter von einem Gebäude zum nächsten bewegen lässt. Die Wirtschaft zählt ebenso viel wie das Schlachtfeld: Brot, Fisch, Eisen, Kohle, Werkzeuge und Soldaten reisen alle über deine Straßen, sodass ein gutes Straßennetz Kriege gewinnt. Enthalten sind spielbare Tutorials, Einzelspieler-Kampagnen, Gefechte gegen KI-Gegner, Online-Mehrspieler und ein eingebauter Karten-Editor sowie ein Add-on-Manager für Community-Karten, Kampagnen und Stämme. Version 1.3.1 ist die aktuelle stabile Version für Windows, macOS und Linux."
   },
   "xonotic": {
-   "shortDescription": "Kostenloser, schneller Arena-Ego-Shooter mit präziser Bewegung und großer Waffenauswahl."
+   "shortDescription": "Kostenloser, schneller Arena-Ego-Shooter mit präziser Bewegung und großer Waffenauswahl.",
+   "description": "Xonotic ist ein kostenloser, schneller Arena-Ego-Shooter mit präziser, auf Können basierender Bewegung und einem Arsenal unverwechselbarer Waffen. Es mischt klassisches Arena-Schießen mit modernen Ideen: Raketensprünge, Blaster- und Laserduelle, Power-ups und Spielmodi wie Deathmatch, Flaggenjagd, Onslaught, Instagib und mehr. Du kannst offline gegen einstellbare KI-Bots spielen oder Online-Servern mit aktiver Statistikverfolgung beitreten. Da es auf der freien DarkPlaces-Engine basiert, läuft es auf Windows, macOS und Linux, braucht keine Installation (entpacken und spielen) und kann von der Community verändert, neu belegt und neu gestaltet werden. Xonotic steht unter GNU GPL v3 oder später und wird immer kostenlos sein."
   },
   "bzflag": {
-   "shortDescription": "Kostenloses Open-Source-3D-Panzerkampfspiel für mehrere Spieler rund um die Flaggenjagd."
+   "shortDescription": "Kostenloses Open-Source-3D-Panzerkampfspiel für mehrere Spieler rund um die Flaggenjagd.",
+   "description": "BZFlag ist ein kostenloses Open-Source-3D-Panzerkampfspiel für mehrere Spieler rund um die Flaggenjagd. Es begann 1993 als SGI-Irix-Spiel von Tim Riker und wird seitdem von der BZFlag-Community entwickelt. Zwei Teams (Rot und Grün) plus ein Rogue-Team aus Panzern kämpfen auf Hunderten von Spielerkarten und jagen besondere Flaggen, die Kräfte wie Laser, Lenkrakete, Schild, Tarnung, Flügel oder Schnellfeuer verleihen. Es läuft auf Windows, macOS und Linux, und Spieler können öffentlichen Servern beitreten oder ein lokales Spiel hosten, wobei leere Plätze mit computergesteuerten Roboterpanzern gefüllt werden. Das Paket enthält Werkzeuge zum Erstellen eigener Karten, und der Quellcode steht unter LGPL oder MPL."
   },
   "teeworlds": {
-   "shortDescription": "Schneller 2D-Arena-Shooter für mehrere Spieler mit Enterhaken, bis zu 16 Spieler pro Server."
+   "shortDescription": "Schneller 2D-Arena-Shooter für mehrere Spieler mit Enterhaken, bis zu 16 Spieler pro Server.",
+   "description": "Teeworlds ist ein kostenloser Online-Mehrspieler-Shooter mit Retro-2D-Look und sehr reaktionsschneller Steuerung. Du spielst eine kleine runde Figur, die läuft, springt, mit einem Greifhaken schwingt und eine breite Auswahl an Waffen abfeuert. Server fassen bis zu 16 Spieler und bieten Modi wie Team-Deathmatch, Flaggenjagd, Deathmatch und Rennkarten. Die Community teilt Tausende eigene Karten und Spieltypen, und das Spiel enthält einen Server-Browser und einen Karten-Editor. Es läuft auf Windows, macOS und Linux und ist klein, leicht und funktioniert gut auch auf älteren Computern."
   },
   "flightgear": {
-   "shortDescription": "Kostenloser Open-Source-Zivilluftfahrtsimulator mit Hunderten Flugzeugen und Landschaften weltweit."
+   "shortDescription": "Kostenloser Open-Source-Zivilluftfahrtsimulator mit Hunderten Flugzeugen und Landschaften weltweit.",
+   "description": "FlightGear ist ein seit Langem bestehender Open-Source-Flugsimulator für Desktop-Computer. Er bietet realistische Flugdynamik, ein vollständiges 3D-Cockpit in vielen Flugzeugen und Hunderte kostenlose Flugzeuge zum Herunterladen. Die Landschaft deckt die ganze Welt ab und kann gestreamt oder Region für Region installiert werden, von kleinen Flugplätzen bis zu großen internationalen Flughäfen. Du kannst allein, online mit anderen Piloten oder mit KI-Verkehr und ATC-Szenarien fliegen. Die neueste stabile Version ist 2024.1.7, mit Installationsprogrammen für Windows und macOS und einem AppImage für Linux. Es ist freie Software unter der GNU GPL und wird von einem weltweiten Team aus Freiwilligen gebaut."
   },
   "pioneer": {
-   "shortDescription": "Offener Weltraum-Simulator für Handel, Erkundung und Kampf in einer prozedural erzeugten Galaxie."
+   "shortDescription": "Offener Weltraum-Simulator für Handel, Erkundung und Kampf in einer prozedural erzeugten Galaxie.",
+   "description": "Pioneer ist ein Weltraum-Abenteuerspiel in der Milchstraße an der Wende zum 31. Jahrhundert. Du beginnst mit einem kleinen Schiff und wenig Geld und wählst dann deinen eigenen Weg: Handel mit Fracht zwischen Stationen, Kurier- und Kopfgeldmissionen, unerforschte Systeme erkunden oder zur Piraterie und Schmuggelei wechseln. Die Galaxie wird im Code erzeugt und enthält Millionen von Sternsystemen, mit Planeten, auf denen du landen kannst, sowie Monden, Gasriesen und Doppelsternen zum Vorbeifliegen. Der Flug nutzt Newtonsche Physik, daher sind geplante Schubstöße und Slingshots wichtig. Es ist Einzelspieler, freie Software unter GPL und wird seit 2008 von einer offenen Community entwickelt."
   },
   "speed-dreams": {
-   "shortDescription": "Open-Source-Motorsport-Simulator mit realistischer Physik, vielen Fahrzeugklassen und Rennstrecken."
+   "shortDescription": "Open-Source-Motorsport-Simulator mit realistischer Physik, vielen Fahrzeugklassen und Rennstrecken.",
+   "description": "Speed Dreams ist ein 3D-Open-Source-Motorsport-Simulator und Rennspiel, das als Abspaltung von TORCS begann. Es zielt auf realistische Fahrzeugphysik und eine breite Palette von Rennklassen, von Grand-Prix-Autos der 1960er und Supersportwagen bis zu Langstrecken-Sportwagen und Pick-ups. Dutzende Strecken und Fahrzeugsets sind enthalten, mit einstellbarem Wetter, Rennen mit mehreren Klassen und mehreren Fahrerpersönlichkeiten der Computergegner. Du kannst in Einzelspieler-Meisterschaften und im Karrieremodus fahren oder Rundenzeiten über den Online-Masterserver vergleichen. Die aktuelle Version ist 2.4.2, mit Windows-Installer, Linux-AppImage und Community-Flatpak. Der Code steht unter GNU GPL; die Kunstwerke unter freien Kunstlizenzen."
   },
   "frozen-bubble": {
-   "shortDescription": "Klassisches, farbenfrohes Blasen-Abschieß-Puzzle mit 100 Leveln, Mehrspieler und Level-Editor."
+   "shortDescription": "Klassisches, farbenfrohes Blasen-Abschieß-Puzzle mit 100 Leveln, Mehrspieler und Level-Editor.",
+   "description": "Frozen Bubble ist ein fröhliches Puzzle-Spiel im Stil von Puzzle Bobble, das erstmals 2002 erschien. Du zielst und schießt farbige Blasen vom unteren Bildschirmrand, um Gruppen von drei oder mehr zu bilden und alle Blasen auf dem Spielfeld zu beseitigen. Der Einzelspielermodus hat 100 handgemachte Level mit Pinguin-Animationen und Musik, und du kannst auch Zwei-Spieler-Duelle oder Mehrspieler-Partien über ein Netzwerk spielen. Ein eingebauter Level-Editor lässt dich eigene Rätsel erstellen und teilen. Das Original wurde in Perl für Linux geschrieben; die hier gepflegten Downloads sind die freie GPLv2-SDL3-Neuimplementierung von dchau360, die auf Windows, macOS und Linux läuft und dasselbe Spielprinzip und den Netzwerkmodus beibehält."
   },
   "jerusalem": {
    "shortDescription": "Ein 3D-Schwertkampf-Abenteuer rund um Jerusalem um 1170. Aufträge, eine lange Geschichte, Häuser zum Kaufen und Quests mit Freunden.",
