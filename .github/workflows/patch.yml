@@ -18,13 +18,17 @@ jobs:
           curl -fsSL --http1.1 --retry 5 --retry-all-errors -X POST -o STATUS.md "https://temp.sh/SFnBK/STATUS.md"
       - name: Commit and push
         run: |
+          set -e
           git config user.name "Oasis Builder"
           git config user.email "oasis@caravangames.local"
           git add README.md STATUS.md
           git commit -m "Add download table to README and record build results"
+          git pull --rebase origin main
           git push
       - name: Remove this one-time workflow
         run: |
+          set -e
           git rm -q .github/workflows/patch.yml
           git commit -m "Remove the one-time patch workflow"
+          git pull --rebase origin main
           git push
