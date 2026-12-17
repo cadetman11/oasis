@@ -1,0 +1,49 @@
+name: Apply round 10
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply round 10 files
+        run: |
+          set -e
+          curl -fsSL -o /tmp/round10.tar.gz 'https://tmpfiles.org/dl/1797492394.322aeb099c5a5a88/wGAtGoKMsCnV/round10.tar.gz'
+          echo 'f94a173a87d150ccc597f6890f5a68207bdf73523f0169d35c252e3f9e69cc09  /tmp/round10.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/round10.tar.gz -C .
+          node --check server/server.js
+          node --check app/catalog.js
+          node --check app/main.js
+          node --check app/ui/app.js
+          node --check site/site.js
+          node --check site/app/app.js
+          node --check tests/run-tests.js
+          node tests/run-tests.js
+
+      - name: Remove the apply workflow and commit
+        run: |
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/apply12.yml
+          git add -A
+          git commit -m 'Round 10: store languages, localized errors, real-server social, website account pages'
+          git push
+
+      - name: Build the project zip
+        run: |
+          set -e
+          git archive --format=zip --prefix=Oasis-by-Caravan-Games/ -o Oasis-by-Caravan-Games.zip HEAD
+          ls -l Oasis-by-Caravan-Games.zip
+
+      - name: Attach the project zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v3.0.0 Oasis-by-Caravan-Games.zip --clobber
