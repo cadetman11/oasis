@@ -29,19 +29,25 @@ def electron(folder):
 
 
 def icons(work):
+    """The camel logo: app/icon.png is the source. On a Mac with Chrome the SVG is drawn fresh."""
     png = os.path.join(work, 'icon.png')
-    subprocess.run([CHROME, '--headless=new', '--disable-gpu', f'--user-data-dir={work}/profile', '--window-size=512,512',
-                    '--default-background-color=00000000', f'--screenshot={png}', 'file://' + os.path.join(HERE, 'src', 'icon.svg')],
-                   check=True, capture_output=True, timeout=90)
-    iconset = os.path.join(work, 'icon.iconset')
-    os.makedirs(iconset)
-    for size in (16, 32, 128, 256):
-        for scale in (1, 2):
-            name = f'icon_{size}x{size}' + ('@2x' if scale == 2 else '') + '.png'
-            subprocess.run(['sips', '-z', str(size * scale), str(size * scale), png, '--out', os.path.join(iconset, name)],
-                           check=True, capture_output=True)
-    icns = os.path.join(work, 'icon.icns')
-    subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', icns], check=True)
+    if os.path.exists(CHROME):
+        subprocess.run([CHROME, '--headless=new', '--disable-gpu', f'--user-data-dir={work}/profile', '--window-size=512,512',
+                        '--default-background-color=00000000', f'--screenshot={png}', 'file://' + os.path.join(HERE, 'src', 'icon.svg')],
+                       check=True, capture_output=True, timeout=90)
+    else:
+        shutil.copy(os.path.join(APP, 'icon.png'), png)
+    icns = None
+    if sys.platform == 'darwin' and shutil.which('iconutil'):
+        iconset = os.path.join(work, 'icon.iconset')
+        os.makedirs(iconset)
+        for size in (16, 32, 128, 256):
+            for scale in (1, 2):
+                name = f'icon_{size}x{size}' + ('@2x' if scale == 2 else '') + '.png'
+                subprocess.run(['sips', '-z', str(size * scale), str(size * scale), png, '--out', os.path.join(iconset, name)],
+                               check=True, capture_output=True)
+        icns = os.path.join(work, 'icon.icns')
+        subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', icns], check=True)
     shutil.copy(png, os.path.join(APP, 'icon.png'))
     return png, icns
 
@@ -99,10 +105,15 @@ def small(work):
 
 
 def windows(png, work):
-    """One setup file, made with NSIS from vendor/nsis. It installs for the person running it, without an administrator."""
+    """One setup file, made with NSIS. It installs for the person running it, without an administrator."""
     found = glob.glob(os.path.join(HERE, 'vendor', 'nsis', '**', 'mac', 'makensis'), recursive=True)
     if not found:
-        print('No NSIS in vendor/nsis, so the Windows setup file was not made.')
+        for guess in (shutil.which('makensis'), r'C:\Program Files (x86)\NSIS\makensis.exe', r'C:\Program Files\NSIS\makensis.exe'):
+            if guess and os.path.exists(guess):
+                found = [guess]
+                break
+    if not found:
+        print('No NSIS found, so the Windows setup file was not made.')
         return
     tree = os.path.join(work, 'win')
     with zipfile.ZipFile(os.path.join(DIST, 'Oasis-Windows.zip')) as z:
@@ -113,11 +124,12 @@ def windows(png, work):
     icon = os.path.join(work, 'icon.ico')   # an .ico can hold a PNG as it is
     with open(icon, 'wb') as f:
         f.write(struct.pack('<HHHBBBBHHII', 0, 1, 1, 0, 0, 0, 0, 1, 32, len(picture), 22) + picture)
-    nsis = os.path.dirname(os.path.dirname(found[0]))
-    os.chmod(found[0], 0o755)
+    env = dict(os.environ)
+    if os.sep in found[0] and 'vendor' in found[0]:
+        env['NSISDIR'] = os.path.dirname(os.path.dirname(found[0]))
     subprocess.run([found[0], '-V2', f'-DSOURCE={tree}/Oasis', f'-DICON={icon}', f'-DVERSION={VERSION}',
                     f'-DTARGET={DIST}/Oasis-Setup.exe', os.path.join(HERE, 'src', 'installer.nsi')],
-                   check=True, env={**os.environ, 'NSISDIR': nsis})
+                   check=True, env=env)
 
 
 def repack(source, target, rename, extras=()):
@@ -167,6 +179,8 @@ def main(wanted):
     with tempfile.TemporaryDirectory() as work:
         png, icns = icons(work)
         if 'mac' in wanted:
+            if not icns:
+                raise SystemExit('The Mac app needs macOS tools (sips, iconutil).')
             mac(icns, work)
         if 'win' in wanted:
             repack(electron('win32-x64'), os.path.join(DIST, 'Oasis-Windows.zip'), {'electron.exe': 'Oasis.exe'})
