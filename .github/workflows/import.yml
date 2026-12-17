@@ -1,0 +1,31 @@
+name: Import Oasis project
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Zip URL'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack
+        run: |
+          set -e
+          curl -fsSL -X POST -o /tmp/oasis.zip "${{ inputs.url }}"
+          echo "047bed01bc83a530cf4ff9e841076c0a1b23e2ff2231e2512c787f95830ec8ad  /tmp/oasis.zip" | sha256sum -c -
+          unzip -q /tmp/oasis.zip -d /tmp/oasis
+          cp -a /tmp/oasis/Oasis-by-Caravan-Games/. .
+      - name: Commit and push
+        run: |
+          git config user.name "Oasis Builder"
+          git config user.email "oasis@caravangames.local"
+          git add -A
+          git commit -m "Import Oasis by Caravan Games 3.0.0 (launcher, server, website, PWA, admin, store, tests)"
+          git push
