@@ -573,3 +573,26 @@ body.big #note { bottom: 66px; z-index: 6; }
 [dir="rtl"] dialog input, [dir="rtl"] dialog textarea { text-align: right; }
 [dir="rtl"] dialog input[type="password"], [dir="rtl"] dialog input[type="url"] { direction: ltr; text-align: right; }
 [dir="rtl"] .dlg .row.end { justify-content: flex-start; }
+
+/* ---------- round 5: long text, keyboard and edge cases ---------- */
+.shots .shotbtn { padding: 0; border: 0; background: none; border-radius: var(--r-md); overflow: hidden; cursor: zoom-in; display: block; width: 100%; }
+.shots .shotbtn:hover { background: none; border-color: transparent; }
+.shots .shotbtn img { width: 100%; display: block; }
+.detaildesc p, .detaildesc .lead, .heroblurb, .detailhero h1, .flagship-card h2, .flagship-card p, .dljob .dlhead b, .listrow b,
+.tile .body .sub, .tile .body .desc, .badge, button, .btnlink, .chip, .navbtn, .bigtab, .pagehead h1, .section-head h2, .empty-text,
+.review p, .post .pbody, .infogrid dd, .infogrid dt, .panel h3, .door-brand h1, .door-brand .tag, #doorNote, #note, .dlmeta span { overflow-wrap: anywhere; }
+.tile .body b, .dljob .dlhead b, .listrow b { min-width: 0; }
+button, .btnlink, .badge, .chip { max-width: 100%; }
+button { white-space: normal; text-align: center; }
+.navbtn, .bigtab { text-align: start; }
+.flagship-card h2, .detailhero h1, .pagehead h1, .section-head h2 { hyphens: auto; }
+.dlmeta { min-width: 0; }
+.dlmeta > span { min-width: 0; }
+.tile .body .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1040px) {
+  #shell { grid-template-columns: 196px 1fr; }
+  #view { padding: 22px 24px 90px; }
+  .home-hero { grid-template-columns: minmax(0, 1fr) 260px; }
+  .flagship-card h2 { font-size: 36px; }
+  .hero-side h2 { font-size: 25px; }
+}

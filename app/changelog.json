@@ -16,7 +16,7 @@
  {
   "version": "2.3.1",
   "date": "2026-01-01",
-  "title": "Caravan Games launcher",
+  "title": "Caravan Games launcher (now Oasis)",
   "changes": ["Incremental game updates from a versioned manifest, with a full-copy fallback.", "Road to Jerusalem and Play Chip Casino."]
  }
 ]

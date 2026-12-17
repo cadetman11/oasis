@@ -72,6 +72,15 @@ const busy = new Map();          // id -> text while installing or checking
 const lastPlayed = {};
 const notes = () => read('notes.json', { text: '' });
 
+/* Errors shown to players are always plain sentences, never raw system text. */
+function plainError(e, fallback) {
+  const msg = String((e && e.message) || e || '').trim();
+  if (!msg) return fallback;
+  if (/^(Error|TypeError|ReferenceError|SyntaxError|RangeError|FetchError)\b/.test(msg)) return fallback;
+  if (/^[A-Z][^:\n]{3,140}\.$/.test(msg)) return msg;
+  return fallback;
+}
+
 const gameFolder = id => file('games', id);
 const backupFolder = id => file('backups', id);
 const pendingDir = () => file('downloads');
@@ -133,7 +142,8 @@ async function signIn(name, password, newPassword) {
     return { error: res.data.error || 'The server could not sign you in.', upgrade: !!res.data.upgrade, status: res.status };
   } catch {
     // No internet: use the account saved on this computer (key sign-in works next time online).
-    if (account && same && account.key) { online = false; return {}; }
+    // Only with an empty password: a typed password must be checked by the server.
+    if (account && same && account.key && !String(password || '').trim()) { online = false; return {}; }
     return { error: 'No connection to the Oasis server. It can take a minute to wake up; try again.' };
   }
 }
@@ -247,6 +257,7 @@ function uiGame(g) {
       downloadAvailable: g.downloads?.[games.SYSTEM]?.status === 'verified' || g.downloads?.[games.SYSTEM]?.status === 'flatpak',
       downloadInfo: g.downloads?.[games.SYSTEM] || { status: 'pending' },
       busy: busyText || (sl?.state === 'needsInstaller' ? 'Ready to install' : ''),
+      downloadError: sl?.error || '',
     });
   }
   if (g.kind === 'external') Object.assign(base, { launch: g.launch, appid: g.appid, path: g.path, needsSteam: !!g.needsSteam, matched: g.matched || '', externalArt: g.art || '' });
@@ -266,7 +277,7 @@ function state(note) {
     store: catalog.list().map(g => {
       const sl = storeLib[g.id];
       const info = g.downloads?.[games.SYSTEM] || { status: 'pending' };
-      return { ...g, inLibrary: !!sl, downloadState: sl?.state || '', run: sl?.run || null,
+      return { ...g, inLibrary: !!sl, downloadState: sl?.state || '', downloadError: sl?.error || '', run: sl?.run || null,
         downloadInfo: info, downloadAvailable: ['verified', 'flatpak'].includes(info.status), seconds: played(g.id) };
     }),
     storeScores: {},
@@ -441,7 +452,7 @@ async function rollbackGame(id) {
     addPatch(id, { type: 'rollback', notes: `Rolled back to the previous version${meta?.version ? ' (' + meta.version + ')' : ''}.` });
     tell('Rolled back to the previous version.');
     return {};
-  } catch (e) { return { error: 'The rollback did not work: ' + (e.message || e) }; }
+  } catch (e) { logger.error('rollback ' + id, e); return { error: plainError(e, 'The rollback did not work. Try again.') }; }
 }
 
 /* ---------- downloads of web games (existing behaviour, kept) ---------- */
@@ -474,8 +485,9 @@ async function install(id) {
     await fetchSave(game);
     return {};
   } catch (e) {
+    logger.error('install ' + id, e);
     fs.rmSync(fresh, { recursive: true, force: true });
-    return { error: e.message || 'The download did not finish.' };
+    return { error: plainError(e, 'The download did not finish. Check your internet and try again.') };
   } finally { busy.delete(id); tell(); }
 }
 
@@ -631,7 +643,7 @@ async function storeInstall(id, details = {}) {
       downloadEvent(id, 'linux');
       tell();
       return {};
-    } catch (e) { storeLib[id].state = 'added'; write('storelib.json', storeLib); return { error: e.message || 'Flatpak could not install the game.' }; }
+    } catch (e) { logger.error('flatpak ' + id, e); storeLib[id].state = 'added'; write('storelib.json', storeLib); return { error: plainError(e, 'Flatpak could not install the game.') }; }
   }
   if (d.kind === 'dmg' && games.SYSTEM !== 'mac') return { error: 'That download is for a Mac.' };
   if (['exe', 'msi'].includes(d.kind) && games.SYSTEM !== 'win') return { error: 'That download is for Windows.' };
@@ -669,9 +681,11 @@ async function handleDownloadDone(job) {
     downloadEvent(id, games.SYSTEM);
     tell(`${game.name} is installed.`);
   } catch (e) {
-    storeLib[id] = { ...sl, state: 'error', error: e.message, file: job.file, kind: job.kind, name: game.name };
+    logger.error('install download ' + id, e);
+    const msg = plainError(e, 'The download finished, but installing failed. Try again.');
+    storeLib[id] = { ...sl, state: 'error', error: msg, file: job.file, kind: job.kind, name: game.name };
     write('storelib.json', storeLib);
-    tell('The download finished, but installing failed: ' + (e.message || e));
+    tell(msg);
   } finally { busy.delete(id); tell(); }
   if (id === 'store-flightgear' || id === 'store-0ad' || id === 'store-veloren') fetchSave({ id });
 }
@@ -817,7 +831,7 @@ async function play(id) {
       windows.set(id, w);
       w.on('closed', () => { clock(); windows.delete(id); refresh(); tell(); });
     }
-  } catch (e) { return { error: e.message || 'The game did not start.' }; }
+  } catch (e) { logger.error('play ' + id, e); return { error: plainError(e, 'The game did not start. Try again.') }; }
   refresh(); tell();
   return {};
 }
@@ -848,7 +862,7 @@ async function scanInstalled() {
     for (const f of scanFound) if (external.some(e => e.id === f.id)) f.added = true;
     logger.info(`scan found ${scanFound.length} games`);
     return {};
-  } catch (e) { logger.error('scan', e); return { error: 'The scan did not finish: ' + (e.message || e) }; }
+  } catch (e) { logger.error('scan', e); return { error: 'The scan did not finish. Try again.' }; }
   finally { scanning = false; tell(); }
 }
 function addFound(ids) {
@@ -898,7 +912,7 @@ async function takeUpdate() {
     await updates.install((address, options) => net.fetch(address, options), VERSION, app.getPath('userData'));
     if (windows.size || running.size || busy.size) return { error: 'The update is ready. It starts the next time you open the launcher.' };
     app.relaunch(); app.exit(0);
-  } catch (e) { return { error: e.message || 'The update did not download.' }; }
+  } catch (e) { logger.error('take update', e); return { error: plainError(e, 'The update did not download. Try again later.') }; }
   finally { update = { ...update, busy: false }; tell(); }
   return {};
 }
@@ -913,7 +927,7 @@ function crashReport(message) {
 function showCrashWindow(err) {
   logger.error('crash', err);
   if (crashWin && !crashWin.isDestroyed()) { crashWin.focus(); return; }
-  crashWin = new BrowserWindow({ width: 780, height: 560, title: 'Oasis hit a problem', backgroundColor: '#0b1626', autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'ui', 'crashpreload.js'), contextIsolation: true, sandbox: true } });
+  crashWin = new BrowserWindow({ width: 780, height: 560, title: 'Oasis hit a problem', backgroundColor: '#0b0907', autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'ui', 'crashpreload.js'), contextIsolation: true, sandbox: true } });
   crashWin.loadFile(path.join(__dirname, 'ui', 'crash.html'));
   crashWin.on('closed', () => { crashWin = null; });
   crashWin.webContents.once('did-finish-load', () => crashWin.webContents.send('crash-info', { message: String(err?.message || err || 'Unknown error'), log: logger.read().slice(-8000) }));
@@ -1023,7 +1037,7 @@ const actions = {
       const okRoll = updates.rollback(app.getPath('userData'));
       if (!okRoll) return { error: 'There is no earlier launcher version saved.' };
       app.relaunch(); app.exit(0); return {};
-    } catch (e) { return { error: e.message || 'Rollback failed.' }; }
+    } catch (e) { logger.error('rollback launcher', e); return { error: 'The launcher could not roll back. Try again.' }; }
   },
   dismissWhatsNew: () => { settings.lastVersion = VERSION; write('settings.json', settings); tell(); return {}; },
   updateSettings: patch => updateSettings(patch),
@@ -1075,7 +1089,7 @@ ipcMain.handle('do', async (event, what, details) => {
     return { ...state(), ...(result || {}) };
   } catch (e) {
     logger.error('action ' + what, e);
-    return { ...state(), error: 'Something went wrong: ' + (e.message || e) };
+    return { ...state(), error: 'Something went wrong. Try again.' };
   }
 });
 ipcMain.handle('copy-text', (event, text) => { if (event.senderFrame.url === page || event.senderFrame.url.endsWith('/crash.html')) { clipboard.writeText(String(text || '')); return true; } return false; });
@@ -1090,7 +1104,7 @@ ipcMain.handle('i18n', async (event, code) => {
 /* ---------- the launcher window ---------- */
 function openLauncher() {
   win = new BrowserWindow({
-    width: 1240, height: 800, minWidth: 940, minHeight: 620, title: config.NAME, backgroundColor: '#0b1626', autoHideMenuBar: true,
+    width: 1240, height: 800, minWidth: 940, minHeight: 620, title: config.NAME, backgroundColor: '#0b0907', autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
   });

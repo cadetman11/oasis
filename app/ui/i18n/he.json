@@ -276,5 +276,7 @@
   "settings.secDownloads": "הורדות",
   "settings.secController": "בקר",
   "settings.signOut": "התנתקות",
-  "lang.mcBest": "מונאגסקית היא ניסיון. חלק מהטקסט נשאר באנגלית."
+  "lang.mcBest": "מונאגסקית היא ניסיון. חלק מהטקסט נשאר באנגלית.",
+  "error.generic": "משהו השתבש. נסו שוב.",
+  "error.retry": "נסו שוב"
 }

@@ -6,6 +6,15 @@ const path = require('path');
 const { EventEmitter } = require('events');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* Every download error shown to a player is a plain sentence. */
+function plainDownloadError(e) {
+  const msg = String((e && e.message) || e || '').trim();
+  if (!msg) return 'The download failed. Check your internet and try again.';
+  if (/^The download (failed|stopped early|is too big)/.test(msg)) return msg;
+  if (/ENOSPC|EACCES|EPERM|EROFS|ENOENT/.test(msg)) return 'The download could not be saved on this computer. Check free disk space and try again.';
+  if (/abort/i.test(msg)) return 'The download stopped. Try again.';
+  return 'No connection to the download server. Check your internet and try again.';
+}
 
 class Downloads extends EventEmitter {
   /** @param {{dir:string, listFile:string, fetchImpl:Function, speedLimitKB?:number, maxBytes?:number}} opts */
@@ -172,7 +181,7 @@ class Downloads extends EventEmitter {
         job.speed = 0;
         if (job.state !== 'cancelled') job.state = 'paused';
       } else {
-        job.state = 'error'; job.error = e.message || 'The download failed.'; job.speed = 0;
+        job.state = 'error'; job.error = plainDownloadError(e); job.speed = 0;
       }
       this.save(); this.emit('change');
     } finally {

@@ -276,5 +276,7 @@
   "settings.secDownloads": "ダウンロード",
   "settings.secController": "コントローラー",
   "settings.signOut": "サインアウト",
-  "lang.mcBest": "モナコ語は試作です。一部の文は英語のままです。"
+  "lang.mcBest": "モナコ語は試作です。一部の文は英語のままです。",
+  "error.generic": "問題が発生しました。もう一度お試しください。",
+  "error.retry": "もう一度試す"
 }

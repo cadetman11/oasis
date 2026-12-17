@@ -9,7 +9,7 @@ Oasis is the game launcher and free store from Caravan Games. Caravan Games is t
 | Website + phone app | `site/`, `site/app/` | Public website and the installable Oasis PWA |
 | Store catalogue | `store/` | `games.json`, art, real licence texts |
 | Mac admin app | `admin/` | Electron app for downloads, accounts and uploads |
-| Tests | `tests/` | `node tests/run-tests.js` (22 checks) and UI screenshot scripts |
+| Tests | `tests/` | `node tests/run-tests.js` (28 checks) and UI screenshot scripts |
 | Builders | `build.py`, `src/installer.nsi`, `publish-update.py` | Installers and launcher updates |
 
 ## Download the launcher
@@ -26,31 +26,37 @@ The builds are not signed with a paid developer certificate, so the computer war
 
 ## Look and fonts
 
-The launcher, website and phone app share one look: warm espresso ink surfaces, Caravan gold for actions and highlights, and a lantern-red accent. The old Caravan Games camel logo is unchanged. Fonts are self-hosted (SIL Open Font License) in `app/ui/fonts/`, `site/fonts/` and `site/app/fonts/`: Fraunces for titles, IBM Plex Sans for text and IBM Plex Mono for numbers.
+The launcher and the Admin app use warm espresso ink surfaces, Caravan gold for actions and highlights, and a lantern-red accent. The website and the phone app keep the old Caravan Games red and yellow colours. The old Caravan Games camel logo is unchanged everywhere. Fonts are self-hosted (SIL Open Font License) in `app/ui/fonts/`, `admin/ui/fonts/`, `site/fonts/` and `site/app/fonts/`: Fraunces for titles, IBM Plex Sans for text and IBM Plex Mono for numbers.
 
 `STATUS.md` says what is done, what is partial and what was not run.
 
-## Run the server on a Mac
+## Run the server on your computer
 
 Needs Node 18 or newer. No `npm install`.
 
 ```bash
-cd oasis
+cd oasis              # the folder you downloaded or cloned
 node server/server.js
 ```
 
 Open http://localhost:8787 for the website and http://localhost:8787/app/ for the phone app.
-The first account registered becomes the owner (Lincoln). To fix the owner name, set `OASIS_OWNER=lincoln`.
+The server prints `Oasis server on http://localhost:8787` when it is ready. Stop it with Ctrl+C.
+
+Owner account: `render.yaml` sets `OASIS_OWNER=lincoln`, so the account named `lincoln` is the owner.
+If `OASIS_OWNER` is not set, the first account registered becomes the owner.
 Data is saved in `server/data/oasis-db.json` (change with `OASIS_DATA=/some/folder`).
 
 ## Run the launcher from source
 
+Needs Node 18 or newer.
+
 ```bash
 cd app
-npm install          # only needed to fetch Electron for development
+npm install          # downloads Electron for development (once)
 npx electron .
 ```
 
+The sign-in window opens. Make an account with a name and a password of 8 or more characters.
 To point the launcher at a local server: `OASIS_SERVER=http://127.0.0.1:8787 npx electron .`
 By default it talks to `https://caravan-game.onrender.com`. Old accounts from the previous
 Casino server can still sign in and are moved to an Oasis account.
@@ -77,8 +83,9 @@ On Render's free plan the file system is temporary, so the JSON database resets 
 restarts. For accounts that must survive, attach a persistent disk and set `OASIS_DATA` to it.
 
 On 17 December 2026 nothing used the name `caravan-game` on Render (`404`, `x-render-routing: no-server`).
-The old static landing page is in `cadetman11/caravan-games-download/site`; the new site is in `site/`
-and uses the same camel logo (`site/icon.png` is byte-for-byte the old `site/icon.png`).
+The old launch-download page in `cadetman11/caravan-games-download/site` now says Oasis by Caravan Games
+and points to the Oasis release downloads. The new site is in `site/` and uses the same camel logo
+(`site/icon.png` is byte-for-byte the old `site/icon.png`).
 
 ## Admin app (owner only)
 
@@ -89,7 +96,7 @@ npx electron .
 ```
 
 Sign in with the owner account against the Oasis server. It shows accounts, downloads, reports,
-and lets you add or remove uploads (launcher builds, store games).
+and lets you add or remove uploads (launcher builds, store games). Screenshots: `tests/ui/admin-shot.js`.
 
 ## Store links
 
@@ -105,15 +112,25 @@ in `store/licenses/`, credits and a project link.
 node tests/run-tests.js
 ```
 
-Covers the catalogue, all 11 language files, system language picking, old-data migration, downloads
-(pause/resume, speed limit, cancel), Road to Jerusalem's incremental `site-manifest.json` sync,
-installers, launcher updates and rollback, the library scan, and the whole Oasis server API.
-UI screenshots: see `tests/ui/shoot.js` and `tests/ui/site-shot.js` (need Playwright + Chromium).
+Covers the catalogue, all 11 language files (same keys, same placeholders, every key the launcher
+uses), system language picking, old-data migration, downloads (pause/resume, speed limit, cancel),
+Road to Jerusalem's incremental `site-manifest.json` sync, installers, launcher updates and rollback,
+the library scan, and the Oasis server API: hashed passwords, sessions, sign-in rate limiting,
+reports (one per person, three different players hide an item), owner-only admin endpoints, draft
+uploads, and static path safety (dot-dot, hidden files, null bytes, symlinks).
 
-## Look and fonts (round 2)
+UI checks (need Playwright + Chromium):
 
-The launcher uses a warm espresso, Caravan gold and lantern red palette with Fraunces (display),
-IBM Plex Sans (UI) and IBM Plex Mono (numbers). All fonts are self-hosted (OFL) in `app/ui/fonts/`.
+- `node tests/ui/shoot.js <playwright> <out-dir>`: launcher screenshots, including edge cases
+  (long names, failed download, many scan results, wrong password, server unreachable, small and
+  large windows) and keyboard checks.
+- `node tests/ui/lang-check.js <playwright> [out-dir]`: all 11 languages on sign-in, Home, game page,
+  Store, store detail and Settings; fails on cut-off text, overflow or raw keys.
+- `node tests/ui/site-shot.js <playwright> <out-dir>`: website and phone app.
+- `node tests/ui/admin-shot.js <out-dir>`: Admin app with a mock bridge.
+
+## Round 2 polish
+
 The sign-in panel has a hand-made SVG illustration (`app/ui/art/door-scene.svg`): a desert city at
 dusk with three camels, a palm and a lantern.
 
@@ -179,3 +196,33 @@ Rockstar Launcher and Nintendo eShop:
 - **Checks:** `node tests/run-tests.js` 22 passed, 0 failed. 40 launcher screenshots, 11 website
   and PWA screenshots at 1280 desktop and 390 phone widths, 7 Admin screenshots
   (`tests/ui/admin-shot.js`, mock bridge). No console errors in any run.
+
+## Quality round (round 5)
+
+- **Plain errors:** every launcher error is a plain sentence. Raw system text is replaced by a clear
+  message in install, rollback, scan, update, play, Flatpak and download errors. A failed view shows a
+  plain message with a Try again button instead of a blank screen. If the launcher cannot read its
+  state at start, the sign-in door shows a plain message.
+- **Offline sign-in:** the saved account key only works offline with an empty password (biometric
+  sign-in). A typed password is always checked by the server.
+- **Edge cases checked:** long game names and descriptions, no games installed, paused and resumed
+  downloads, failed download with Retry, rollback, scan with 12 results, signed out, wrong password,
+  server unreachable, 940x620 and 1920x1080 windows.
+- **Keyboard and controller:** tiles open with Enter or Space and have a button role; screenshots are
+  buttons; Escape closes dialogs; focus moves to the new view after opening a game or store page and
+  returns after Back; big-picture keys and the B button close the open dialog first; controller hints
+  match the real buttons (D-pad / left stick, A, B, LB / RB).
+- **Languages:** `tests/ui/lang-check.js` checks all 11 languages on sign-in, Home, game page, Store,
+  store detail and Settings for cut-off text, overflow and raw keys: 0 problems. Long text wraps
+  anywhere; buttons and badges stay inside their panels.
+- **Server:** sign-in and registration rate limiting (10 wrong sign-ins per name and address in
+  10 minutes, reset on success), timing-safe key compare, password length cap, safe password check,
+  expired session pruning, reports keyed one per person (three different players hide an item; the
+  author and owner do not count), static server blocks null bytes, backslashes, hidden files and
+  symlink escapes, licence paths checked, stream error handler, non-object JSON bodies ignored.
+- **Stale text:** old launch-download page and README in `cadetman11/caravan-games-download` now say
+  Oasis by Caravan Games and link to the Oasis release files; About link points to
+  `github.com/cadetman11/oasis`; old changelog title marked "(now Oasis)"; README and DEPLOY.md
+  rewritten for a first-time user.
+- **Checks:** `node tests/run-tests.js` 28 passed, 0 failed; 51 launcher screenshots (incl. edge
+  cases and keyboard checks), 11-language check with 0 problems, no console errors.

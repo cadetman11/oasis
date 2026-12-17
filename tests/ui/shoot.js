@@ -64,7 +64,25 @@ const mock = `
     do: async (what, d = {}) => {
       if (what === 'state') return stateOut();
       if (what === 'signIn') {
+        if (d.password === 'wrong') return stateOut({ error: 'That password is not right.' });
+        if (d.name === 'offline') return stateOut({ error: 'No connection to the Oasis server. It can take a minute to wake up; try again.' });
         st = { ...st, account: { name: 'lincoln', face: '', bio: 'Making games at Caravan Games.', background: 'dome', equipped: { jerusalem: 'knight' }, unlocked: { jerusalem: ['pilgrim', 'knight'], 'age-of-sail': [], 'store-openttd': ['explorer'] }, owner: true }, games: [...studio, ...storeGames, ...external], downloads: jobs };
+        return stateOut();
+      }
+      if (what === 'edgeCases') {
+        const longName = 'The Extraordinarily Long Adventure of the Desert Caravan and the Golden Lantern of Jerusalem';
+        const longDesc = 'A very long description of a game with many words. '.repeat(30) + 'SupercalifragilisticexpialidociousWithoutAnySpacesAtAllToCheckWrapping.';
+        st.games = [
+          ...studio,
+          { id: 'ext-long', kind: 'external', name: longName, source: 'standalone', art: 'art/other.svg', blurb: longDesc.slice(0, 200), description: longDesc, tags: ['Adventure', 'AReallyLongTagWithoutSpacesToCheckWrapping'], builtIn: false, added: true, installed: true, controllerSupport: 'full', steamDeck: 'verified', seconds: 0, size: 1000 },
+          { ...storeGames[0], downloadState: 'error', downloadError: 'The download finished, but installing failed. Try again.', installed: false, run: null },
+        ];
+        st.store = st.store.map((g, i) => i === 0 ? { ...g, name: longName, shortDescription: longDesc.slice(0, 160), developer: 'A Studio With A Very Long Name That Keeps Going And Going' } : g);
+        st.downloads = [
+          { id: 'store-xonotic', gameId: 'store-xonotic', name: longName, state: 'error', received: 1200000, total: 5000000, speed: 0, error: 'No connection to the download server. Check your internet and try again.', kind: 'zip', addedAt: Date.now() },
+          { id: 'store-widelands', gameId: 'store-widelands', name: 'Widelands', state: 'paused', received: 22000000, total: 180000000, speed: 0, error: '', kind: 'appimage', addedAt: Date.now() - 30000 },
+        ];
+        st.scan = { results: Array.from({ length: 12 }, (_, i) => ({ id: 'ext-s' + i, name: 'Installed Game With A Fairly Long Name ' + (i + 1), source: ['steam', 'gog', 'itch', 'standalone'][i % 4], needsSteam: i % 4 === 0, art: '/store/art/supertuxkart/icon.png' })) };
         return stateOut();
       }
       if (what === 'signOut') { st = { ...st, account: null, games: [] }; return stateOut(); }
@@ -240,6 +258,52 @@ const mock = `
   await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(350);
   await page.click('.chip:has-text("From Steam")'); await page.waitForTimeout(400);
   console.log('shot', '30-library-empty.png'); await page.screenshot({ path: path.join(OUT, '30-library-empty.png') });
+  // round 5: edge cases, keyboard and window sizes
+  await page.click('.navbtn:has-text("Settings")'); await page.waitForTimeout(300);
+  await page.click('button:has-text("Sign out")'); await page.waitForTimeout(450);
+  await page.fill('#name', 'lincoln'); await page.fill('#password', 'wrong'); await page.click('#signButton'); await page.waitForTimeout(450);
+  console.log('shot', '42-signin-wrong-password.png'); await page.screenshot({ path: path.join(OUT, '42-signin-wrong-password.png') });
+  await page.fill('#name', 'offline'); await page.fill('#password', 'whatever1'); await page.click('#signButton'); await page.waitForTimeout(450);
+  console.log('shot', '43-signin-server-unreachable.png'); await page.screenshot({ path: path.join(OUT, '43-signin-server-unreachable.png') });
+  await page.fill('#name', 'lincoln'); await page.fill('#password', 'caravan123'); await page.click('#signButton');
+  await page.waitForSelector('#shell:not([hidden])'); await page.waitForTimeout(450);
+  await page.evaluate(() => window.oasis.do('edgeCases'));
+  await page.evaluate(() => { act('refresh'); }); await page.waitForTimeout(500);
+  await page.click('.navbtn:has-text("Home")'); await page.waitForTimeout(400);
+  console.log('shot', '44-long-names-home.png'); await page.screenshot({ path: path.join(OUT, '44-long-names-home.png') });
+  await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(400);
+  await page.click('.chips .chip >> nth=0'); await page.waitForTimeout(350);
+  console.log('shot', '45-long-names-library.png'); await page.screenshot({ path: path.join(OUT, '45-long-names-library.png') });
+  await page.click('.tile:has-text("Extraordinarily")'); await page.waitForTimeout(450);
+  console.log('shot', '46-long-description-game.png'); await page.screenshot({ path: path.join(OUT, '46-long-description-game.png') });
+  await page.click('.backbtn'); await page.waitForTimeout(350);
+  await page.click('.navbtn:has-text("Downloads")'); await page.waitForTimeout(400);
+  console.log('shot', '47-download-failed-retry.png'); await page.screenshot({ path: path.join(OUT, '47-download-failed-retry.png') });
+  await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(400);
+  console.log('shot', '48-scan-many-games.png'); await page.screenshot({ path: path.join(OUT, '48-scan-many-games.png') });
+  await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(350);
+  await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
+  console.log('shot', '49-store-error-state.png'); await page.screenshot({ path: path.join(OUT, '49-store-error-state.png') });
+  await page.click('.backbtn'); await page.waitForTimeout(350);
+  await page.focus('.tile >> nth=0'); await page.keyboard.press('Space'); await page.waitForTimeout(450);
+  console.log('KEY space opens detail:', await page.locator('.detailhero').count());
+  await page.locator('.shots .shotbtn >> nth=0').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(350);
+  console.log('KEY enter opens screenshot dialog:', await page.evaluate(() => document.getElementById('shotDialog').open));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  console.log('KEY escape closes dialog:', !(await page.evaluate(() => document.getElementById('shotDialog').open)));
+  await page.click('.backbtn'); await page.waitForTimeout(400);
+  console.log('FOCUS after back:', await page.evaluate(() => document.activeElement && document.activeElement.className));
+  for (const [w, h, name] of [[940, 620, '50-small-window.png'], [1920, 1080, '51-large-window.png']]) {
+    const c2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const p2 = await c2.newPage(); await p2.addInitScript({ content: mock });
+    await p2.goto('http://127.0.0.1:8890/app/ui/index.html'); await p2.waitForTimeout(500);
+    await p2.fill('#name', 'lincoln'); await p2.fill('#password', 'caravan123'); await p2.click('#signButton');
+    await p2.waitForSelector('#shell:not([hidden])'); await p2.waitForTimeout(500);
+    console.log('shot', name); await p2.screenshot({ path: path.join(OUT, name) });
+    await p2.click('.navbtn:has-text("Settings")'); await p2.waitForTimeout(400);
+    console.log('shot', name.replace('.png', '-settings.png')); await p2.screenshot({ path: path.join(OUT, name.replace('.png', '-settings.png')) });
+    await c2.close();
+  }
   console.log('screens done. errors:', errors.length ? errors : 'none');
   await browser.close(); server.close();
 })().catch(e => { console.error('SHOOT FAIL', e); process.exit(1); });

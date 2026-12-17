@@ -35,10 +35,45 @@ function hashPassword(password, salt = rand(16)) {
   const hash = crypto.scryptSync(String(password), salt, 32).toString('hex');
   return { salt, hash };
 }
+const MAX_PASSWORD = 200;
 function checkPassword(account, password) {
-  const { hash } = hashPassword(password, account.salt);
-  return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(account.hash, 'hex'));
+  try {
+    if (!account || typeof account.salt !== 'string' || typeof account.hash !== 'string' || !/^[0-9a-f]{64}$/.test(account.hash)) return false;
+    const { hash } = hashPassword(password, account.salt);
+    return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(account.hash, 'hex'));
+  } catch { return false; }
 }
+function safeEqual(a, b) {
+  const x = crypto.createHash('sha256').update(String(a)).digest();
+  const y = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y);
+}
+
+/* ---------- rate limiting for sign-in and new accounts (in memory) ---------- */
+const RATE_WINDOW = 10 * 60 * 1000;
+const RATE_MAX = 10;
+const RATE_REGISTER_MAX = 20;
+const TOO_MANY = 'Too many tries. Wait a few minutes and try again.';
+const tries = new Map();
+function clientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket.remoteAddress || 'unknown';
+}
+const rateKey = (req, scope, id) => scope + '|' + clientIp(req) + '|' + id;
+function tooMany(k) {
+  const t = tries.get(k);
+  if (!t) return false;
+  if (t.until <= Date.now()) { tries.delete(k); return false; }
+  return t.count >= (k.startsWith('register|') ? RATE_REGISTER_MAX : RATE_MAX);
+}
+function noteFail(k) {
+  const t0 = Date.now();
+  if (tries.size > 2000) for (const [x, v] of tries) if (v.until <= t0) tries.delete(x);
+  const t = tries.get(k);
+  if (!t || t.until <= t0) tries.set(k, { count: 1, until: t0 + RATE_WINDOW });
+  else t.count++;
+}
+function clearTries(k) { tries.delete(k); }
 function isOwner(account) {
   if (!account) return false;
   const wanted = process.env.OASIS_OWNER;
@@ -59,7 +94,12 @@ function sessionAccount(req) {
   if (entry.expires < now()) { delete db.sessions[token]; return null; }
   return db.accounts[name];
 }
+function pruneSessions() {
+  const t = now();
+  for (const [token, entry] of Object.entries(db.sessions)) if (!entry || entry.expires < t) delete db.sessions[token];
+}
 function newSession(name) {
+  pruneSessions();
   const token = rand(24);
   db.sessions[token] = { name, expires: now() + 30 * 86400 };
   return token;
@@ -99,9 +139,13 @@ const route = (method, pattern, handler) => routes.push({ method, pattern, handl
 route('GET', /^\/healthz$/, async (req, res) => ok(res, { service: 'oasis', time: now() }));
 
 route('POST', /^\/api\/oasis\/register$/, async (req, res, m, body) => {
+  const regLimit = rateKey(req, 'register', '');
+  if (tooMany(regLimit)) return fail(res, 429, TOO_MANY);
+  noteFail(regLimit);
   const name = String(body.name || '').trim();
   if (!validName(name)) return fail(res, 400, 'Use 2 to 16 letters, numbers, spaces, - or _.');
   if (String(body.password || '').length < 8) return fail(res, 400, 'Use a password of 8 characters or more.');
+  if (String(body.password || '').length > MAX_PASSWORD) return fail(res, 400, 'Use a password of 200 characters or less.');
   const id = key(name);
   if (db.accounts[id]) return fail(res, 409, 'That name is taken. Sign in, or pick another name.');
   const { salt, hash } = hashPassword(body.password);
@@ -114,18 +158,21 @@ route('POST', /^\/api\/oasis\/register$/, async (req, res, m, body) => {
   ok(res, { session: token, name: account.name, key: account.key, account: publicAccount(account) });
 });
 
-function signInAccount(body) {
+function signInAccount(req, body) {
   const name = String(body.name || '').trim(), id = key(name);
   const account = db.accounts[id];
-  if (!account) return { status: 404, error: 'No account with that name. Choose a name and a password to make one.' };
-  if (body.key && body.key === account.key) return { account };
+  const limit = rateKey(req, 'signin', id);
+  if (tooMany(limit)) return { status: 429, error: TOO_MANY };
+  if (!account) { noteFail(limit); return { status: 404, error: 'No account with that name. Choose a name and a password to make one.' }; }
+  if (body.key && account.key && safeEqual(body.key, account.key)) { clearTries(limit); return { account }; }
   if (!body.password) return { status: 401, error: 'Enter your password.', needsPassword: true };
-  if (!checkPassword(account, body.password)) return { status: 401, error: 'That password is not right.' };
+  if (String(body.password).length > MAX_PASSWORD || !checkPassword(account, body.password)) { noteFail(limit); return { status: 401, error: 'That password is not right.' }; }
+  clearTries(limit);
   return { account };
 }
 
 route('POST', /^\/api\/oasis\/signin$/, async (req, res, m, body) => {
-  const got = signInAccount(body);
+  const got = signInAccount(req, body);
   if (got.error) return fail(res, got.status, got.error);
   const token = newSession(key(got.account.name));
   save();
@@ -282,11 +329,18 @@ function reportItem(res, collection, id, by, reason, viewer) {
   if (!gameId) return fail(res, 404, 'That item no longer exists.');
   const item = list[gameId].find(x => x.id === id);
   if (!item) return fail(res, 404, 'That item no longer exists.');
-  const r = { id: 'x-' + rand(6), item: id, gameId, by, reason: String(reason || '').slice(0, 300), at: now() };
-  db.reports[id] = r;
-  // three reports hide an item until the owner looks at it
-  const reports = Object.values(db.reports).filter(x => x.item === id);
-  if (reports.length >= 3 && !isOwner(viewer) && key(viewer?.name) !== key(item.by)) item.hidden = true;
+  if (key(by) === key(item.by)) return fail(res, 400, 'You cannot report your own post.');
+  // one report per person for each item
+  const already = Object.values(db.reports).some(x => x && x.item === id && key(x.by) === key(by));
+  if (!already) {
+    const r = { id: 'x-' + rand(6), item: id, gameId, by, reason: String(reason || '').slice(0, 300), at: now() };
+    db.reports[r.id] = r;
+  }
+  // three different players hide an item until the owner looks at it
+  const reporters = new Set(Object.values(db.reports)
+    .filter(x => x && x.item === id && key(x.by) !== key(item.by) && !isOwner(db.accounts[key(x.by)]))
+    .map(x => key(x.by)));
+  if (reporters.size >= 3 && !isOwner(viewer)) item.hidden = true;
   save(); ok(res, { reported: true });
 }
 route('POST', /^\/api\/oasis\/reviews\/(r-[0-9a-f]{12})\/report$/, async (req, res, m, body) => {
@@ -346,7 +400,11 @@ route('GET', /^\/api\/oasis\/store$/, async (req, res) => {
   ok(res, { updated: catalog().updated, games });
 });
 function readLicense(rel) {
-  try { return fs.readFileSync(path.join(STORE_DIR, String(rel || '').replace(/^\/+/, '')), 'utf8').slice(0, 20000); } catch { return ''; }
+  try {
+    const file = safeJoin(STORE_DIR, String(rel || '').replace(/^\/+/, ''));
+    if (!file) return '';
+    return fs.readFileSync(file, 'utf8').slice(0, 20000);
+  } catch { return ''; }
 }
 route('POST', /^\/api\/oasis\/downloads\/event$/, async (req, res, m, body) => {
   const game = gameById(body.game);
@@ -403,11 +461,16 @@ route('POST', /^\/api\/studio\/signin$/, async (req, res, m, body) => {
   if (!name) return fail(res, 400, 'Enter your name.');
   let account = db.accounts[key(name)];
   if (!account) {
+    const regLimit = rateKey(req, 'register', '');
+    if (tooMany(regLimit)) return fail(res, 429, TOO_MANY);
+    noteFail(regLimit);
+    if (!validName(name)) return fail(res, 400, 'Use 2 to 16 letters, numbers, spaces, - or _.');
     if (String(body.password || '').length < 8) return fail(res, 400, 'Use a password of 8 characters or more.');
+    if (String(body.password || '').length > MAX_PASSWORD) return fail(res, 400, 'Use a password of 200 characters or less.');
     const made = await onRegister(name, body.password);
     account = made;
   } else {
-    const got = signInAccount(body);
+    const got = signInAccount(req, body);
     if (got.error) return send(res, got.status, { error: got.error, upgrade: false });
   }
   const token = newSession(key(account.name));
@@ -440,35 +503,64 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 function safeJoin(base, rel) {
-  const file = path.resolve(base, '.' + path.sep + rel);
-  return file.startsWith(path.resolve(base) + path.sep) ? file : null;
+  const clean = String(rel || '');
+  if (clean.includes('\0') || clean.includes('\\')) return null;
+  const root = path.resolve(base);
+  const file = path.resolve(root, '.' + path.sep + clean);
+  if (!file.startsWith(root + path.sep)) return null;
+  const parts = path.relative(root, file).split(path.sep);
+  if (parts.some(p => p.startsWith('.'))) return null;
+  return file;
+}
+function insideReal(base, file) {
+  try {
+    const root = fs.realpathSync(base), real = fs.realpathSync(file);
+    return real === root || real.startsWith(root + path.sep);
+  } catch { return false; }
+}
+function pipeFile(res, file, options, headers, status) {
+  const stream = fs.createReadStream(file, options);
+  stream.on('error', () => {
+    if (!res.headersSent) send(res, 500, 'The file could not be read.', { 'Content-Type': 'text/plain' });
+    else res.destroy();
+  });
+  res.on('close', () => stream.destroy());
+  res.writeHead(status, headers);
+  stream.pipe(res);
 }
 function serveStatic(req, res, url) {
   let pathname;
-  try { pathname = decodeURIComponent(url.pathname); } catch { return fail(res, 400, 'Bad path.'); }
+  try { pathname = decodeURIComponent(url.pathname); } catch { return send(res, 400, 'Bad path.', { 'Content-Type': 'text/plain' }); }
+  if (pathname.includes('\0') || pathname.includes('\\')) return send(res, 400, 'Bad path.', { 'Content-Type': 'text/plain' });
   let base = SITE_DIR, rel = pathname.replace(/^\/+/, '');
   if (pathname.startsWith('/store/')) { base = STORE_DIR; rel = pathname.slice(7); }
   else if (pathname === '/app') { res.writeHead(302, { Location: '/app/' }); return res.end(); }
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   let file = safeJoin(base, rel);
   if (!file) return send(res, 403, 'Forbidden', { 'Content-Type': 'text/plain' });
-  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    if (base === SITE_DIR && !path.extname(rel)) { const alt = safeJoin(SITE_DIR, rel + '.html'); if (alt && fs.existsSync(alt)) file = alt; else return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' }); }
-    else return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+  let stat = null;
+  try { stat = fs.statSync(file); } catch { stat = null; }
+  if (!stat || stat.isDirectory()) {
+    if (base === SITE_DIR && !path.extname(rel)) {
+      const alt = safeJoin(SITE_DIR, rel + '.html');
+      let altStat = null;
+      try { altStat = alt ? fs.statSync(alt) : null; } catch { altStat = null; }
+      if (alt && altStat && altStat.isFile()) { file = alt; stat = altStat; }
+      else return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+    } else return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
   }
-  const stat = fs.statSync(file), type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  if (!stat.isFile() || !insideReal(base, file)) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+  const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
   const headers = { 'Content-Type': type, 'Cache-Control': /\.(png|jpg|jpeg|webp|svg|woff2)$/i.test(file) ? 'public, max-age=86400' : 'no-store' };
   if (path.basename(file) === 'sw.js') headers['Service-Worker-Allowed'] = '/app/';
   const range = req.headers.range && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
   if (range) {
     const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), stat.size - 1) : stat.size - 1;
     if (start > end || start >= stat.size) { res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }); return res.end(); }
-    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${stat.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
-    return fs.createReadStream(file, { start, end }).pipe(res);
+    return pipeFile(res, file, { start, end }, { ...headers, 'Content-Range': `bytes ${start}-${end}/${stat.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 }, 206);
   }
-  res.writeHead(200, { ...headers, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes' });
-  if (req.method === 'HEAD') return res.end();
-  fs.createReadStream(file).pipe(res);
+  if (req.method === 'HEAD') { res.writeHead(200, { ...headers, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes' }); return res.end(); }
+  return pipeFile(res, file, {}, { ...headers, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes' }, 200);
 }
 
 function handler(req, res) {
@@ -485,7 +577,8 @@ function handler(req, res) {
     if (!m) continue;
     return Promise.resolve()
       .then(async () => {
-        const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req) : {};
+        let body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req) : {};
+        if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
         await r.handler(req, res, m, body, url);
       })
       .catch(e => { if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'The server hit a problem.'); if (!e.status) console.error(e); });

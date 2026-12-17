@@ -276,5 +276,7 @@
   "settings.secDownloads": "Downloads",
   "settings.secController": "Controller",
   "settings.signOut": "Sign out",
-  "lang.mcBest": "Monégasque is best effort. Some text falls back to English."
+  "lang.mcBest": "Monégasque is best effort. Some text falls back to English.",
+  "error.generic": "Something went wrong. Try again.",
+  "error.retry": "Try again"
 }

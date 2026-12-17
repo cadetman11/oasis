@@ -128,3 +128,25 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
 - Own games: no usable real gameplay screenshots in the repos (icons, UI banner, minimap only; no Age of Sail repo), so pages keep the single banner.
 - Checks: tests 22 passed; launcher 40 shots, site/PWA 11 shots, admin 7 shots; no console errors.
 - Release assets rebuilt and zip refreshed after push.
+
+## Round 5 quality and bug hunt (Dec 17)
+
+- Launcher errors: plain sentences everywhere (install, rollback, scan, update, play, Flatpak, download
+  install, IPC catch); downloads map network and disk errors to plain text; failed view shows a plain
+  message with Try again; startup failure shows the sign-in door with a plain message.
+- Offline sign-in only accepts the saved key with an empty password (biometric); typed passwords always
+  go to the server.
+- Edge cases: long names/descriptions, empty library, paused/resumed, failed download with Retry,
+  rollback, 12 scan results, signed out, wrong password, server unreachable, 940x620 and 1920x1080.
+- Keyboard/controller: tiles Enter/Space + role=button, screenshot buttons, Escape closes dialogs,
+  focus after open/back, dialog guard in big picture, B closes dialogs, hints match buttons.
+- Languages: `tests/ui/lang-check.js` checks 11 languages x 6 screens: 0 cut-off/overflow/raw keys.
+  Fixed a crash when changing language on the sign-in door (drawShell with no account).
+- Server: rate limit on sign-in/register, timing-safe key compare, password cap, safe password check,
+  session pruning, report fix (one per person, 3 distinct players hide, author/owner ignored),
+  static hardening (null byte, backslash, dotfiles, symlink realpath, licence path, stream errors),
+  non-object JSON bodies ignored. 6 new tests (28 total).
+- Stale text: old launch-download site + README updated to Oasis; About link to oasis repo; changelog
+  title marked "(now Oasis)"; README and DEPLOY.md exact for a first-time user.
+- Not run: Electron window (no display), installers on real Windows/Mac, physical controller, Render
+  deploy (needs RENDER_API_KEY and GitHub connected in Render).

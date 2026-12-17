@@ -68,6 +68,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(/[\u0600-\u06FF]/.test(JSON.parse(fs.readFileSync(path.join(dir, 'ar.json'), 'utf8'))['game.play']));
     assert.ok(/[\u0590-\u05FF]/.test(JSON.parse(fs.readFileSync(path.join(dir, 'he.json'), 'utf8'))['game.play']));
   });
+  await test('every text key used by the launcher exists in English', () => {
+    const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n/en.json'), 'utf8'));
+    const js = fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'app/ui/index.html'), 'utf8');
+    const dynamic = new Set(['source.', 'support.', 'deck.', 'library.col.', 'downloads.', 'nav.']);
+    const used = [...js.matchAll(/\bt\('([^']+)'/g)].map(m => m[1]).filter(k => !dynamic.has(k));
+    for (const m of html.matchAll(/data-i18n(?:-placeholder)?="([^"]+)"/g)) used.push(m[1]);
+    const missing = [...new Set(used)].filter(k => !(k in en));
+    assert.deepStrictEqual(missing, [], 'missing keys: ' + missing.join(', '));
+    for (const k of ['source.steam', 'source.epic', 'source.gog', 'source.itch', 'source.standalone', 'source.oasis',
+      'support.full', 'support.partial', 'support.none', 'support.unknown', 'deck.verified', 'deck.playable', 'deck.unknown', 'deck.unsupported',
+      'library.col.all', 'library.col.installed', 'library.col.controller', 'library.col.deck', 'library.col.playtime', 'library.col.pc', 'library.col.steam',
+      'downloads.queued', 'downloads.downloading', 'downloads.paused', 'downloads.done', 'downloads.error', 'downloads.cancelled',
+      'nav.home', 'nav.store', 'nav.library', 'nav.downloads', 'nav.friends', 'nav.profile', 'nav.settings', 'nav.big']) assert.ok(k in en, 'missing ' + k);
+  });
 
   console.log('\nLanguage and keyboard');
   await test('system language picks the right Oasis language', () => {
@@ -438,6 +453,105 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.notStrictEqual(bad.status, 200);
     const p = await fetch(base + '/pwa-nope');
     assert.strictEqual(p.status, 404);
+  });
+  await test('passwords are hashed with unique salts and sessions end on sign out', async () => {
+    const raw = fs.readFileSync(path.join(dataDir, 'oasis-db.json'), 'utf8');
+    assert.ok(!raw.includes('caravan123') && !raw.includes('password99'), 'no plain passwords in the database');
+    const db = JSON.parse(raw);
+    const a = db.accounts.lincoln, b = db.accounts.maria;
+    assert.ok(/^[0-9a-f]{64}$/.test(a.hash) && /^[0-9a-f]{64}$/.test(b.hash));
+    assert.ok(a.salt && b.salt && a.salt !== b.salt, 'unique salts');
+    assert.ok(!('password' in a));
+    const t1 = await call('POST', '/api/oasis/register', { name: 'temp1', password: 'temp12345' });
+    assert.strictEqual(t1.status, 200);
+    assert.strictEqual((await call('GET', '/api/oasis/me', null, t1.data.session)).status, 200);
+    assert.strictEqual((await call('GET', '/api/oasis/me', null, t1.data.session.slice(0, -1) + 'x')).status, 401, 'tampered token');
+    assert.strictEqual((await call('POST', '/api/oasis/signout', {}, t1.data.session)).status, 200);
+    assert.strictEqual((await call('GET', '/api/oasis/me', null, t1.data.session)).status, 401, 'session ends on sign out');
+    assert.strictEqual((await call('POST', '/api/oasis/register', { name: 'longpass', password: 'x'.repeat(201) })).status, 400, 'password length cap');
+  });
+  await test('sign-in is rate limited after 10 wrong tries and resets after a good sign-in', async () => {
+    const r = await call('POST', '/api/oasis/register', { name: 'ratelimit', password: 'rightpass1' });
+    assert.strictEqual(r.status, 200);
+    for (let i = 0; i < 10; i++) {
+      const bad = await call('POST', '/api/oasis/signin', { name: 'ratelimit', password: 'wrongpass' + i });
+      assert.strictEqual(bad.status, 401, 'wrong try ' + (i + 1));
+    }
+    const blocked = await call('POST', '/api/oasis/signin', { name: 'ratelimit', password: 'rightpass1' });
+    assert.strictEqual(blocked.status, 429);
+    assert.ok(/Wait a few minutes/.test(blocked.data.error), blocked.data.error);
+    assert.strictEqual((await call('POST', '/api/oasis/signin', { name: 'lincoln', password: 'caravan123' })).status, 200, 'other names still work');
+    const s = await call('POST', '/api/oasis/register', { name: 'reset1', password: 'goodpass12' });
+    assert.strictEqual(s.status, 200);
+    for (let i = 0; i < 9; i++) assert.strictEqual((await call('POST', '/api/oasis/signin', { name: 'reset1', password: 'nope' + i })).status, 401);
+    assert.strictEqual((await call('POST', '/api/oasis/signin', { name: 'reset1', password: 'goodpass12' })).status, 200, 'good sign-in resets the count');
+    assert.strictEqual((await call('POST', '/api/oasis/signin', { name: 'reset1', password: 'nope-again' })).status, 401, 'count starts again after reset');
+    assert.strictEqual((await call('POST', '/api/oasis/signin', { name: 'reset1', password: 'goodpass12' })).status, 200);
+  });
+  await test('reports are kept one per person and three different players hide an item', async () => {
+    const names = ['rep1', 'rep2', 'rep3', 'rep4'];
+    const toks = {};
+    for (const n of names) { const r = await call('POST', '/api/oasis/register', { name: n, password: 'reportpass1' }); assert.strictEqual(r.status, 200, n); toks[n] = r.data.session; }
+    const p = await call('POST', '/api/oasis/games/store-teeworlds/posts', { text: 'A post to report' }, toks.rep1);
+    assert.strictEqual(p.status, 200);
+    const pid = p.data.posts[0].id;
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/report`, { reason: 'mine' }, toks.rep1)).status, 400, 'cannot report your own post');
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/report`, { reason: 'spam' }, toks.rep2)).status, 200);
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/report`, { reason: 'spam again' }, toks.rep2)).status, 200, 'same person twice is ignored');
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/report`, { reason: 'spam' }, toks.rep3)).status, 200);
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/report`, { reason: 'owner' }, ownerTok)).status, 200, 'owner report does not count');
+    const guest2 = await call('GET', '/api/oasis/games/store-teeworlds/posts');
+    assert.ok(guest2.data.posts.some(x => x.id === pid), 'still visible after 2 players and the owner');
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/report`, { reason: 'spam' }, toks.rep4)).status, 200);
+    const guest3 = await call('GET', '/api/oasis/games/store-teeworlds/posts');
+    assert.ok(!guest3.data.posts.some(x => x.id === pid), 'hidden after 3 different players');
+    const own = await call('GET', '/api/oasis/games/store-teeworlds/posts', null, toks.rep1);
+    assert.ok(own.data.posts.some(x => x.id === pid && x.hidden), 'author still sees it, marked hidden');
+    const stats = await call('GET', '/api/oasis/studio/stats', null, ownerTok);
+    const forPost = stats.data.reports.filter(x => x.item === pid);
+    assert.strictEqual(forPost.length, 4, 'each report kept separately (rep2, rep3, owner, rep4)');
+    assert.strictEqual(new Set(forPost.map(x => x.by)).size, 4);
+  });
+  await test('admin endpoints need the owner account and drafts stay private', async () => {
+    assert.strictEqual((await call('GET', '/api/oasis/studio/stats')).status, 401);
+    assert.strictEqual((await call('POST', '/api/oasis/studio/uploads', { kind: 'launcher-build', title: 'x' })).status, 401);
+    assert.strictEqual((await call('DELETE', '/api/oasis/studio/uploads/u-000000000000')).status, 401);
+    const draft = await call('POST', '/api/oasis/studio/uploads', { kind: 'site-update', title: 'Draft note', published: false }, ownerTok);
+    assert.strictEqual(draft.status, 200);
+    const did = draft.data.upload.id;
+    assert.ok(!(await call('GET', '/api/oasis/studio/uploads', null, userTok)).data.uploads.some(u => u.id === did), 'draft hidden from other players');
+    assert.ok((await call('GET', '/api/oasis/studio/uploads', null, ownerTok)).data.uploads.some(u => u.id === did), 'owner sees drafts');
+    assert.strictEqual((await call('DELETE', `/api/oasis/studio/uploads/${did}`, null, userTok)).status, 403, 'only the owner deletes');
+    assert.strictEqual((await call('DELETE', `/api/oasis/studio/uploads/${did}`, null, ownerTok)).status, 200);
+  });
+  await test('static server blocks bad paths, hidden files and symlink escapes', async () => {
+    const siteDir = tmp('site'), storeDir = tmp('store'), outside = tmp('outside');
+    fs.mkdirSync(siteDir, { recursive: true }); fs.mkdirSync(path.join(storeDir, 'lic'), { recursive: true });
+    fs.writeFileSync(path.join(siteDir, 'ok.txt'), 'hello');
+    fs.writeFileSync(path.join(siteDir, '.secret'), 'hidden');
+    fs.writeFileSync(path.join(outside, 'outside.txt'), 'outside');
+    fs.symlinkSync(path.join(outside, 'outside.txt'), path.join(siteDir, 'link.txt'));
+    fs.writeFileSync(path.join(storeDir, 'lic', 'fine.txt'), 'licence text');
+    fs.writeFileSync(path.join(storeDir, 'games.json'), JSON.stringify({ updated: 1, games: [{ id: 'store-x', slug: 'x', name: 'X', icon: 'x.png', licenseFile: '../../outside/outside.txt' }, { id: 'store-y', slug: 'y', name: 'Y', icon: 'y.png', licenseFile: 'lic/fine.txt' }] }));
+    const p2 = 8901 + Math.floor(Math.random() * 500);
+    const s2 = spawn(process.execPath, [path.join(ROOT, 'server/server.js')], { env: { ...process.env, PORT: String(p2), OASIS_DATA: tmp('data2'), OASIS_SITE: siteDir, OASIS_STORE: storeDir }, stdio: 'ignore' });
+    const b2 = `http://127.0.0.1:${p2}`;
+    for (let i = 0; i < 40; i++) { try { const r = await fetch(b2 + '/healthz'); if (r.ok) break; } catch { await sleep(100); } }
+    try {
+      assert.strictEqual((await fetch(b2 + '/ok.txt')).status, 200);
+      assert.strictEqual((await fetch(b2 + '/.secret')).status, 403, 'hidden file blocked');
+      assert.ok([403, 404].includes((await fetch(b2 + '/%2e%2e/outside/outside.txt')).status), 'dot-dot blocked');
+      assert.ok([403, 404].includes((await fetch(b2 + '/..%2foutside/outside.txt')).status), 'encoded dot-dot blocked');
+      assert.strictEqual((await fetch(b2 + '/link.txt')).status, 404, 'symlink escape blocked');
+      assert.strictEqual((await fetch(b2 + '/ok.txt%00.png')).status, 400, 'null byte blocked');
+      assert.strictEqual((await fetch(b2 + '/ok%5ctxt')).status, 400, 'backslash blocked');
+      const st = await (await fetch(b2 + '/api/oasis/store')).json();
+      assert.strictEqual(st.games.find(g => g.id === 'store-x').licenseText, '', 'licence path escape blocked');
+      assert.strictEqual(st.games.find(g => g.id === 'store-y').licenseText, 'licence text');
+      const nullBody = await fetch(b2 + '/api/oasis/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'null' });
+      assert.strictEqual(nullBody.status, 404, 'null JSON body does not crash the server');
+      assert.strictEqual((await fetch(b2 + '/healthz')).status, 200);
+    } finally { s2.kill(); }
   });
   srv.kill();
 

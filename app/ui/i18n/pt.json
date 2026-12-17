@@ -276,5 +276,7 @@
   "settings.secDownloads": "Transferências",
   "settings.secController": "Comando",
   "settings.signOut": "Sair",
-  "lang.mcBest": "O monegasco é uma tentativa. Algum texto fica em inglês."
+  "lang.mcBest": "O monegasco é uma tentativa. Algum texto fica em inglês.",
+  "error.generic": "Algo correu mal. Tente novamente.",
+  "error.retry": "Tentar novamente"
 }
