@@ -1,0 +1,41 @@
+name: apply16
+on:
+  workflow_dispatch:
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify tar
+        run: |
+          curl -fsSL --retry 3 --retry-all-errors -A 'Mozilla/5.0' -o /tmp/round14.tar.gz 'https://tmpfiles.org/dl/1797500995.27ae5cf5580a19f3/wIAKG6LcIJDd/round14.tar.gz'
+          echo "a0fa97f0ecf44f4e8b8fccc605c76964d0ea5cc6b14c370a9860bd161fa94dd3  /tmp/round14.tar.gz" | sha256sum -c -
+      - name: Apply and test
+        run: |
+          tar -xzf /tmp/round14.tar.gz -C .
+          node --check server/server.js
+          node --check app/ui/app.js
+          node --check site/app/sw.js
+          node --check tests/ui/pwa-install-check.js
+          node --check tests/ui/shoot.js
+          node tests/run-tests.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/apply16.yml
+          git add -A
+          git commit -m "Round 14: web polish, PWA install check, Lincoln guide, final tidy"
+          git push
+          ls .github/workflows
+      - name: Refresh project zip on release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git archive --format=zip --prefix=Oasis-by-Caravan-Games/ -o /tmp/Oasis-by-Caravan-Games.zip HEAD
+          gh release upload v3.0.0 /tmp/Oasis-by-Caravan-Games.zip --clobber
