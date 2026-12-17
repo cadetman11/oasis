@@ -1,0 +1,43 @@
+name: Apply round 5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply round 5 files, test, commit, push, zip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors -o /tmp/round5.tar.gz "https://pomf2.lain.la/f/l92ze95m.tar.gz"
+          tar -xzf /tmp/round5.tar.gz
+          node --check server/server.js
+          node --check app/main.js
+          node --check app/downloads.js
+          node --check app/ui/app.js
+          node --check tests/run-tests.js
+          node --check tests/ui/shoot.js
+          node --check tests/ui/lang-check.js
+          node tests/run-tests.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- README.md STATUS.md DEPLOY.md app server tests
+          git commit -m "Round 5: plain errors, keyboard and controller fixes, 11-language check, server hardening and tests, stale text"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          git rm -q .github/workflows/apply7.yml
+          git commit -m "Remove round 5 workflow"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          git archive --format=zip --prefix=Oasis-by-Caravan-Games/ -o Oasis-by-Caravan-Games.zip HEAD
+          ls -la Oasis-by-Caravan-Games.zip
+          gh release upload v3.0.0 Oasis-by-Caravan-Games.zip --clobber
+          echo APPLY7_DONE
