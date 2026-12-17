@@ -1,0 +1,33 @@
+name: Refresh source zip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip the source
+        run: |
+          set -e
+          mkdir -p /tmp/src/Oasis-by-Caravan-Games
+          git archive HEAD | tar -x -C /tmp/src/Oasis-by-Caravan-Games
+          (cd /tmp/src && zip -qr -9 Oasis-by-Caravan-Games.zip Oasis-by-Caravan-Games)
+          ls -la /tmp/src/Oasis-by-Caravan-Games.zip
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v3.0.0 /tmp/src/Oasis-by-Caravan-Games.zip --clobber
+      - name: Remove this one-time workflow
+        run: |
+          set -e
+          git config user.name "Oasis Builder"
+          git config user.email "oasis@caravangames.local"
+          git rm -q .github/workflows/refresh-source.yml
+          git commit -m "Remove the one-time source refresh workflow"
+          git pull --rebase origin main
+          git push
