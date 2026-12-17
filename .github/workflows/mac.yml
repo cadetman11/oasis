@@ -1,0 +1,36 @@
+name: Build Oasis for Mac
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Electron
+        run: |
+          set -e
+          mkdir -p vendor/darwin-arm64
+          curl -fsSL --retry 5 --retry-all-errors -o vendor/darwin-arm64/electron-v33.4.11-darwin-arm64.zip \
+            https://github.com/electron/electron/releases/download/v33.4.11/electron-v33.4.11-darwin-arm64.zip
+          ls -la vendor/darwin-arm64
+      - name: Build
+        run: |
+          set -e
+          python3 build.py mac
+          ls -la dist
+      - name: Keep build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: oasis-mac
+          path: dist/
+          if-no-files-found: error
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v3.0.0
+        run: gh release upload "$RELEASE_TAG" dist/Oasis-Setup.dmg --clobber
