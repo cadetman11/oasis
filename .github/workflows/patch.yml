@@ -1,0 +1,32 @@
+name: Patch build script
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build files
+        run: |
+          set -e
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors -X POST -o build.py "https://temp.sh/vlbWc/build.py"
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors -X POST -o src/installer.nsi "https://temp.sh/qRWTE/installer.nsi"
+          python3 -m py_compile build.py
+          grep -n 'File /r' src/installer.nsi
+      - name: Commit and push
+        run: |
+          git config user.name "Oasis Builder"
+          git config user.email "oasis@caravangames.local"
+          git add build.py src/installer.nsi
+          git commit -m "Use native paths for NSIS so the Windows setup builds on Windows"
+          git push
+      - name: Remove this one-time workflow
+        run: |
+          git rm -q .github/workflows/patch.yml
+          git commit -m "Remove the one-time patch workflow"
+          git push
