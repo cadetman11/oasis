@@ -130,3 +130,22 @@ Rockstar Launcher and Nintendo eShop:
 - Settings: two-column grid on wide windows, one column on small ones.
 - Layout checked at 1024x700, 1280x820 and 1600x1000, in English, Arabic and Hebrew (RTL), and in
   Big picture mode with controller focus.
+
+## Craft round (round 3)
+
+- **Motion:** calm view and tab fade-in, card hover lift and press states, gold focus rings for
+  keyboard and controller, toast confirmations (added to library, download started, log copied),
+  animated progress bar while a download runs, loading skeletons for reviews and posts.
+  All motion stops when the system asks for reduced motion.
+- **Art:** five hand-made SVG illustrations for empty states in `app/ui/art/` (empty library,
+  downloads, friends, reviews, search). Redrawn icon set in `app/ui/index.html` with new icons
+  for achievements (trophy), clock, chat, copy, check, pause, refresh, plus and external link.
+- **Big picture:** TV layout with a top tab bar and LB / RB shoulder hints, shoulder buttons change
+  tabs (Q / E, Page Up / Page Down, gamepad LB / RB), arrow keys and the D-pad move focus by
+  screen position, and the bottom bar shows controller hints. Focus survives the 1.5 second refresh.
+- **Own-game pages:** Road to Jerusalem and Age of Sail now use a large banner hero with tagline,
+  a single main action, version (from installed patch notes), play time, What's new and a
+  two-column layout (story and updates | details and studio panel). Age of Sail is marked
+  In development and offers the studio follow link. A screenshot gallery appears when a game
+  has screenshots.
+- **Checks:** 29 launcher screenshots at 1280x820, plus full runs at 1024x700 and 1600x1000.

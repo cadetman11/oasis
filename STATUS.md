@@ -108,3 +108,13 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
 - Screenshots looked at: 18 screens at 1280x820, plus 1024x700 and 1600x1000 runs (Friends, store empty state, Hebrew RTL store page, Big picture focus ring). No console errors.
 - Tests: `node tests/run-tests.js` 22 passed, 0 failed.
 - Release assets rebuilt on GitHub runners after this round; local project zip refreshed from main.
+
+## Round 3 craft pass (Dec 17)
+
+- Motion: view/tab transitions, card hover/press, focus rings, toast with icon, shimmering progress bar, skeleton loading, reduced-motion off switch.
+- Art: 5 empty-state SVGs (library, downloads, friends, reviews, search) and a redrawn 26-icon set (added trophy, clock, chat, copy, check, pause, refresh, plus, external, info).
+- Big picture: full TV layout, LB/RB shoulder tabs (Q/E, PgUp/PgDn, pad LB/RB), spatial D-pad focus, on-screen hints, focus kept across refreshes, active tab follows the view.
+- Own games: Road to Jerusalem and Age of Sail pages rebuilt as flagship pages (banner hero, tagline, main action, version from patch notes, What's new, details panel). Age of Sail marked In development.
+- Screenshots looked at: 29 at 1280x820 (incl. big picture home/library focus/store/detail, Age of Sail, toast, empty library/downloads/friends/reviews) plus key 1024x700 and 1600x1000 shots. No console errors.
+- Tests: `node tests/run-tests.js` 22 passed, 0 failed.
+- Release assets rebuilt on GitHub runners; local zip refreshed from main.

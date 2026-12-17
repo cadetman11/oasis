@@ -48,13 +48,14 @@ const mock = `
     games: [], store, downloads: [], speedLimitKB: 0,
     settings: { language: '', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false },
     biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcut: 'CommandOrControl+Shift+O' },
-    keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: {}, logs: { file: '/tmp/oasis.log' },
+    keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: { jerusalem: [{ type: 'install', version: '1.4.2', notes: 'Downloaded the full game.', at: 1796900000 }, { type: 'update', version: '1.4.2', notes: 'Updated to 1.4.2: 12 files changed.', at: 1796950000 }] }, logs: { file: '/tmp/oasis.log' },
   };
   const jobs = [
     { id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 },
     { id: 'store-widelands', gameId: 'store-widelands', name: 'Widelands', state: 'paused', received: 22000000, total: 180000000, speed: 0, error: '', kind: 'appimage', addedAt: Date.now() - 30000 },
     { id: 'store-xonotic', gameId: 'store-xonotic', name: 'Xonotic', state: 'queued', received: 0, total: 0, speed: 0, error: '', kind: 'zip', addedAt: Date.now() },
   ];
+  let emptyRev = false;
   const stateOut = (extra = {}) => ({ ...st, ...extra });
   window.oasis = {
     i18n: async code => strings[code] || strings.en,
@@ -67,7 +68,9 @@ const mock = `
         return stateOut();
       }
       if (what === 'signOut') { st = { ...st, account: null, games: [] }; return stateOut(); }
-      if (what === 'getReviews') return stateOut(reviews);
+      if (what === 'getReviews') return stateOut(emptyRev ? { reviews: [], score: 0, count: 0 } : reviews);
+      if (what === 'emptyReviews') { emptyRev = true; return stateOut(); }
+      if (what === 'emptyAll') { st = { ...st, downloads: [], people: [], found: null, games: studio }; return stateOut(); }
       if (what === 'getPosts') return stateOut(posts);
       if (what === 'storeAdd') { st.store = st.store.map(g => g.id === d.id ? { ...g, inLibrary: true } : g); return stateOut({ said: 'Added to your library.' }); }
       if (what === 'storeInstall') return stateOut({ said: 'The download is in the queue.' });
@@ -133,7 +136,7 @@ const mock = `
   await page.click('.navbtn >> nth=2'); await page.waitForTimeout(300);
   await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
   console.log('shot', '14-big-picture.png'); await page.screenshot({ path: path.join(OUT, '14-big-picture.png') });
-  await page.click('.bigbar button:last-child'); await page.waitForTimeout(350);
+  await page.click('.bigbar > button:last-child'); await page.waitForTimeout(350);
   await page.click('.navbtn:has-text("Friends")'); await page.waitForTimeout(350);
   console.log('shot', '15-friends.png'); await page.screenshot({ path: path.join(OUT, '15-friends.png') });
   await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(300);
@@ -150,6 +153,45 @@ const mock = `
   await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250);
   console.log('shot', '18-big-focus.png'); await page.screenshot({ path: path.join(OUT, '18-big-focus.png') });
+  // big picture: shoulder tabs, spatial focus, store detail
+  await page.keyboard.press('e'); await page.waitForTimeout(450);
+  await page.keyboard.press('q'); await page.waitForTimeout(500);
+  console.log('shot', '19-big-home.png'); await page.screenshot({ path: path.join(OUT, '19-big-home.png') });
+  await page.keyboard.press('e'); await page.waitForTimeout(500);
+  console.log('shot', '20-big-library.png'); await page.screenshot({ path: path.join(OUT, '20-big-library.png') });
+  await page.focus('.tile >> nth=0'); await page.waitForTimeout(150); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450);
+  console.log('shot', '21-big-library-focus.png'); await page.screenshot({ path: path.join(OUT, '21-big-library-focus.png') });
+  await page.keyboard.press('e'); await page.waitForTimeout(500);
+  await page.keyboard.press('ArrowDown'); await page.waitForTimeout(300);
+  console.log('shot', '22-big-store.png'); await page.screenshot({ path: path.join(OUT, '22-big-store.png') });
+  await page.keyboard.press('Enter'); await page.waitForTimeout(600);
+  console.log('shot', '23-big-store-detail.png'); await page.screenshot({ path: path.join(OUT, '23-big-store-detail.png') });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  // Age of Sail page
+  await page.click('.hero-side.flagship-card'); await page.waitForTimeout(450);
+  console.log('shot', '24-age-of-sail.png'); await page.screenshot({ path: path.join(OUT, '24-age-of-sail.png') });
+  await page.click('.backbtn'); await page.waitForTimeout(350);
+  // toast on add to library
+  await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(350);
+  await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
+  await page.click('button:has-text("Add to library")'); await page.waitForTimeout(400);
+  console.log('shot', '26-toast.png'); await page.screenshot({ path: path.join(OUT, '26-toast.png') });
+  // empty reviews
+  await page.evaluate(() => window.oasis.do('emptyReviews'));
+  await page.click('.tab:has-text("Reviews")'); await page.waitForTimeout(550);
+  console.log('shot', '27-reviews-empty.png'); await page.screenshot({ path: path.join(OUT, '27-reviews-empty.png') });
+  // empty library, downloads and friends
+  await page.evaluate(() => window.oasis.do('emptyAll'));
+  await page.click('.navbtn:has-text("Downloads")'); await page.waitForTimeout(350);
+  await page.click('#view button:has-text("Apply")'); await page.waitForTimeout(450);
+  console.log('shot', '28-downloads-empty.png'); await page.screenshot({ path: path.join(OUT, '28-downloads-empty.png') });
+  await page.click('.navbtn:has-text("Friends")'); await page.waitForTimeout(400);
+  console.log('shot', '29-friends-empty.png'); await page.screenshot({ path: path.join(OUT, '29-friends-empty.png') });
+  await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(350);
+  await page.click('.chip:has-text("From Steam")'); await page.waitForTimeout(400);
+  console.log('shot', '30-library-empty.png'); await page.screenshot({ path: path.join(OUT, '30-library-empty.png') });
   console.log('screens done. errors:', errors.length ? errors : 'none');
   await browser.close(); server.close();
 })().catch(e => { console.error('SHOOT FAIL', e); process.exit(1); });
