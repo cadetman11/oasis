@@ -1,0 +1,160 @@
+{
+ "tags": {
+  "2D": "דו-ממדי",
+  "2D Platformer": "פלטפורמה דו-ממדית",
+  "3D": "תלת-ממדי",
+  "4X": "4X",
+  "Action": "פעולה",
+  "Action-adventure": "פעולה והרפתקה",
+  "Adventure": "הרפתקה",
+  "Ancient warfare": "לוחמה עתיקה",
+  "Arcade": "ארקייד",
+  "Arena": "זירה",
+  "Arena Shooter": "ירי בזירה",
+  "Artillery": "תותחנות",
+  "Base Building": "בניית בסיס",
+  "Building": "בנייה",
+  "Campaigns": "מערכות",
+  "Capture the Flag": "כיבוש הדגל",
+  "Caravan Games": "Caravan Games",
+  "Cards": "קלפים",
+  "Casino": "קזינו",
+  "City Builder": "בונה ערים",
+  "Classic": "קלאסי",
+  "Co-op": "שיתופי",
+  "Colonization": "קולוניזציה",
+  "Combat": "לחימה",
+  "Comedy": "קומדיה",
+  "Competitive": "תחרותי",
+  "Economy": "כלכלה",
+  "Exploration": "חקירה",
+  "Family friendly": "מתאים למשפחה",
+  "Fantasy": "פנטזיה",
+  "Fast-Paced": "קצבי",
+  "First-Person Shooter": "ירי בגוף ראשון",
+  "Flight": "טיסה",
+  "Free": "חינם",
+  "Game engine": "מנוע משחקים",
+  "Historical": "היסטורי",
+  "In development": "בפיתוח",
+  "Isometric": "איזומטרי",
+  "Java": "Java",
+  "Kart racer": "מרוץ קארטים",
+  "Local Multiplayer": "מולטיפלייר מקומי",
+  "Local multiplayer": "מולטיפלייר מקומי",
+  "Moddable": "ניתן למוד",
+  "Modding": "מודים",
+  "Motorsport": "ספורט מוטורי",
+  "Multiplayer": "מולטיפלייר",
+  "Naval": "ימי",
+  "Online": "מקוון",
+  "Online multiplayer": "מולטיפלייר מקוון",
+  "Open Source": "קוד פתוח",
+  "Open World": "עולם פתוח",
+  "Open world": "עולם פתוח",
+  "Pixel art": "פיקסל ארט",
+  "Procedural": "פרוצדורלי",
+  "Puzzle": "פאזל",
+  "RPG": "RPG",
+  "RTS": "RTS",
+  "Racing": "מרוצים",
+  "Real-Time Strategy": "אסטרטגיה בזמן אמת",
+  "Real-time strategy": "אסטרטגיה בזמן אמת",
+  "Realistic": "ריאליסטי",
+  "Retro": "רטרו",
+  "Sandbox": "ארגז חול",
+  "Sci-Fi": "מדע בדיוני",
+  "Shooter": "ירי",
+  "Simulation": "סימולציה",
+  "Single Player": "שחקן יחיד",
+  "Single-player": "שחקן יחיד",
+  "Space": "חלל",
+  "Space Sim": "סימולטור חלל",
+  "Story": "סיפור",
+  "Strategy": "אסטרטגיה",
+  "Survival": "הישרדות",
+  "Sword Fighting": "לחימה בחרבות",
+  "Tank Battle": "קרב טנקים",
+  "Trading": "מסחר",
+  "Transport": "תחבורה",
+  "Turn-Based": "בתורות",
+  "Turn-Based Strategy": "אסטרטגיה בתורות",
+  "Turn-based strategy": "אסטרטגיה בתורות",
+  "Tycoon": "טייקון",
+  "Voxel": "ווקסל"
+ },
+ "games": {
+  "supertuxkart": {
+   "shortDescription": "מרוץ קארטים תלת-ממדי חינמי בקוד פתוח בכיכובו של טוקס הפינגווין."
+  },
+  "0ad": {
+   "shortDescription": "משחק אסטרטגיה בזמן אמת בקוד פתוח על לוחמה עתיקה."
+  },
+  "wesnoth": {
+   "shortDescription": "משחק אסטרטגיית פנטזיה קלאסי בתורות בקוד פתוח."
+  },
+  "veloren": {
+   "shortDescription": "משחק RPG ווקסל רב-משתתפים בקוד פתוח בעולם פרוצדורלי עצום."
+  },
+  "luanti": {
+   "shortDescription": "מנוע משחקי ווקסל וארגז חול בקוד פתוח, בעבר בשם Minetest."
+  },
+  "openttd": {
+   "shortDescription": "סימולציית תחבורה בקוד פתוח: בנו מסילות, כבישים, שדות תעופה ואימפריות ספנות."
+  },
+  "endless-sky": {
+   "shortDescription": "משחק מסחר וקרב חלל דו-ממדי בקוד פתוח: חקרו גלקסיה, הטיסו ספינות ובחרו צד במלחמה."
+  },
+  "openra": {
+   "shortDescription": "מנוע אסטרטגיה בזמן אמת בקוד פתוח שמשחזר את Command & Conquer, Red Alert ו-Dune 2000 למערכות מודרניות."
+  },
+  "warzone2100": {
+   "shortDescription": "אסטרטגיה תלת-ממדית בזמן אמת חינמית בקוד פתוח: הובילו את הפרויקט לבנות מחדש עולם אחרי מלחמה גרעינית."
+  },
+  "hedgewars": {
+   "shortDescription": "קומדיית תותחנות בתורות עם קיפודים ורודים, שטח נהרס ומאות כלי נשק."
+  },
+  "freecol": {
+   "shortDescription": "משחק אסטרטגיה בתורות חינמי בקוד פתוח ברוח Colonization: התיישבו בעולם חדש והשיגו עצמאות."
+  },
+  "unknown-horizons": {
+   "shortDescription": "משחק אסטרטגיית כלכלה ובניית ערים בזמן אמת בקוד פתוח מעידן התגליות."
+  },
+  "widelands": {
+   "shortDescription": "משחק אסטרטגיה בזמן אמת חינמי בקוד פתוח עם יישובים, רשתות דרכים, מערכות ומשחק רב-משתתפים מקוון."
+  },
+  "xonotic": {
+   "shortDescription": "משחק ירי בגוף ראשון בזירה חינמי ומהיר עם תנועה מדויקת ומגוון רחב של כלי נשק."
+  },
+  "bzflag": {
+   "shortDescription": "משחק קרב טנקים תלת-ממדי רב-משתתפים חינמי בקוד פתוח סביב כיבוש הדגל."
+  },
+  "teeworlds": {
+   "shortDescription": "משחק ירי בזירה דו-ממדי רב-משתתפים ומהיר עם ווי תלייה, עד 16 שחקנים בשרת."
+  },
+  "flightgear": {
+   "shortDescription": "סימולטור טיסה אזרחי חינמי בקוד פתוח עם מאות מטוסים ונופים מכל העולם."
+  },
+  "pioneer": {
+   "shortDescription": "סימולטור מסחר, חקירה וקרב חלל פתוח בגלקסיה פרוצדורלית."
+  },
+  "speed-dreams": {
+   "shortDescription": "סימולטור ספורט מוטורי בקוד פתוח עם פיזיקה ריאליסטית, סוגי מכוניות רבים ומסלולי מרוץ."
+  },
+  "frozen-bubble": {
+   "shortDescription": "פאזל קלאסי וצבעוני של ירי בבועות, עם 100 שלבים, רב-משתתפים ועורך שלבים."
+  },
+  "jerusalem": {
+   "shortDescription": "הרפתקת לחימה בחרבות בתלת-ממד סביב ירושלים, בסביבות 1170. שליחויות, סיפור ארוך, בתים לקנייה ומשימות עם חברים.",
+   "description": "היכנסו לארץ הקודש בסביבות 1170. Road to Jerusalem היא הרפתקת עולם פתוח בתלת-ממד: קחו שליחויות מתושבי העיר, הילחמו בחרב ומגן, עקבו אחר סיפור ארוך, קנו בית והצטרפו למשימות עם חברים. המשחק פועל על Three.js, מוריד פעם אחת ואז משחקים גם בלי אינטרנט."
+  },
+  "age-of-sail": {
+   "shortDescription": "פיקדו על ספינת מפרש בימים המוזהבים של עידן המפרשים. הכותר הראשי הבא של Caravan Games.",
+   "description": "הכותר הראשי הבא של Caravan Games. קחו פיקוד על ספינת מפרש, קראו את הרוח, הוציאו את התותחים ובנו לעצמכם שם בנתיבי המסחר של עידן המפרשים. בפיתוח — עקבו כאן ובחנות של Oasis לבנייה הראשונה."
+  },
+  "casino": {
+   "shortDescription": "קלפים, שולחנות, מרוצים, פוקר ועוד עם ז'יטונים מדומים, אף פעם לא כסף אמיתי. משותף עם חברים, ולכן דורש אינטרנט.",
+   "description": "קלפים, שולחנות, מרוצים, פוקר ועוד עם ז'יטונים מדומים, אף פעם לא כסף אמיתי. Play Chip Casino משותף עם חברים, ולכן דורש אינטרנט."
+  }
+ }
+}

@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "{v} 的新内容",
  "update.notesSource": "更新说明来自 GitHub 发布 {name}。",
  "update.noNotes": "此版本没有更新说明。",
- "update.openReleasePage": "打开发布页面"
+ "update.openReleasePage": "打开发布页面",
+ "error.offline": "无法连接 Oasis 服务器。请检查网络后重试。",
+ "error.reviewsLoad": "现在无法加载评测。",
+ "error.postsLoad": "现在无法加载讨论。",
+ "reviews.helpful": "有帮助",
+ "reviews.helpfulCount": "有帮助 ({n})",
+ "reviews.delete": "删除",
+ "reviews.edit": "编辑",
+ "reviews.edited": "（已编辑）",
+ "reviews.deleted": "评测已删除。",
+ "error.signInFirst": "请先登录。",
+ "error.unknownGame": "未知游戏。"
 }

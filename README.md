@@ -361,3 +361,47 @@ Rockstar Launcher and Nintendo eShop:
   (register, reload, library, review, language, PWA sign-in, RTL Hebrew, sign-out); `site-shot.js`
   no errors. Not run: Electron window and the live download of a newer release, native folder
   dialog, installers on real Windows/Mac, physical controller, Render deploy.
+
+## Round 10: store text in 11 languages, localized errors, real-server social checks, website account pages (round 10)
+
+- **Store text in 11 languages:** `store/i18n/` holds 11 files (`en pt ar he es ru zh ja it mc de`)
+  with 82 tags and 23 games (20 Oasis Store games plus Caravan's `jerusalem`, `age-of-sail` and
+  `casino`). Game names and studio names stay as they are. `server/server.js` localizes
+  `shortDescription`, `description` (Caravan titles), and `tags` in `/api/oasis/store` from
+  `X-Oasis-Lang` or `?lang=`, with English fallback, and returns a `caravan` list. The launcher
+  catalogue (`app/catalog.js`) translates store games and built-in Caravan titles in the launcher
+  language; store shelves match on the original English tag keys (`tagKeys`) so shelves still work
+  in Arabic and Hebrew. The website and phone app reload the store when the language changes; the
+  phone app shows a Caravan Games shelf and localized Caravan game pages.
+- **Server errors in the player's language:** `server/i18n/` holds 44 error keys x 11 languages.
+  `fail(res, status, code)` returns `{ ok: false, code, error }` with the localized text from
+  `X-Oasis-Lang` or `?lang=`, English fallback. The launcher, website and phone app send
+  `X-Oasis-Lang`; offline errors use `error.offline` (launcher) and `error.network` (site/PWA).
+  Checked: wrong password (Arabic), taken name (Arabic and Hebrew), rate limit (Russian and
+  English fallback), offline (website and phone app in Arabic).
+- **Reviews and discussion on the real server:** reviews can be edited (same review, `edited`
+  flag), marked helpful (toggle, count, `helped`), deleted by author or owner, and listed in
+  `GET /api/oasis/me/reviews`. Reports hide a review or post after 3 different players; authors
+  and the owner still see hidden items. Owner-only admin actions stay owner-only (studio stats,
+  uploads, hiding any post). The website game dialog now has a discussion form with reply, report
+  and hide; the launcher has helpful/edit/delete review buttons; the phone app has helpful, edit
+  and delete.
+- **Website account pages:** profile grid with avatar upload, bio, library, friends (search, add,
+  remove) and my reviews (edit, delete), matching the launcher's espresso/gold look. Sign-in and
+  profile work at phone width with no sideways scroll. Screenshots: `site-profile-desktop.png`,
+  `site-profile-phone.png`, `site-store-ar.png`, `site-store-he.png`, `site-game-ar.png`,
+  `pwa-store-he.png`, `pwa-game-ar.png`, `site-offline-ar.png`.
+- **Visual compare fixes:** `dir="auto"` on game descriptions in launcher, website and phone app
+  so English long text reads correctly inside Arabic/Hebrew pages; removed the duplicate
+  "Downloads" heading in launcher Settings; styled the website profile picture picker and added
+  scroll offset so the profile header is not hidden under the sticky header.
+- **i18n:** launcher 396 keys x 11 (new error/review keys), site 239 keys x 11 (new review,
+  friends, discussion keys; shared keys equal launcher text).
+- **Checks:** `node tests/run-tests.js` 41 passed, 0 failed; launcher `shoot.js` 103 shots, no
+  errors; launcher `lang-check.js` 11 languages, 0 problems (includes Arabic/Hebrew store text,
+  Caravan description and tag search); `site-lang-check.js` 11 languages, 0 problems;
+  `site-auth-check.js` 0 problems; `site-round10-check.js` 0 problems, no page errors (real
+  server: profile, avatar, library, friends, reviews, discussion, reports, owner-only admin,
+  Arabic/Hebrew store and tag search, phone sign-in, offline errors); `site-shot.js` no errors.
+  Not run: Electron window, native folder dialog, real installers on Windows/Mac, physical
+  controller, Render deploy, live newer-release download.

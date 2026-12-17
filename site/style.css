@@ -261,3 +261,35 @@ html[dir="rtl"] .search input { text-align: right; }
 .acct-lib-title { margin-top: 14px; }
 
 .prefs-hint { margin-top: 8px; }
+
+/* Round 10: account page with library, friends and reviews */
+#profilePanel { gap: 16px; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.acct-card { background: var(--navy-800); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.acct-card h3 { color: var(--brass-light); font-size: 17px; }
+.acct-card .acct-lib-title { margin-top: 0; }
+.profile-friends, .profile-reviews { display: flex; flex-direction: column; gap: 8px; }
+.friend-row, .myreview { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.friend-row:last-child, .myreview:last-child { border-bottom: none; }
+.friend-row .who { flex: 1; min-width: 0; }
+.friend-row .who b, .myreview .who b { display: block; overflow-wrap: anywhere; }
+.friend-row .btn, .myreview .btn { flex: none; }
+.myreview { align-items: flex-start; flex-direction: column; gap: 4px; }
+.myreview .rhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+.myreview .rhead .grow { flex: 1; }
+.myreview p { color: #e6d6b8; font-size: 14px; overflow-wrap: anywhere; }
+.myreview .acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.myreview .acts button, .reviews .actions button { background: none; border: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+.reviews .actions button.on { color: var(--brass-light); font-weight: 600; }
+.dlg-short { margin-bottom: 6px; }
+@media (max-width: 760px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .acct-card { padding: 12px; }
+}
+
+/* Round 10: profile picture picker and scroll offset under the sticky header */
+#profilePanel { scroll-margin-top: 92px; }
+input[type="file"] { color: var(--muted); font: inherit; font-size: 14px; }
+input[type="file"]::file-selector-button { background: var(--navy-700); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; margin-right: 10px; cursor: pointer; font: inherit; }
+input[type="file"]::file-selector-button:hover { border-color: var(--brass); color: var(--brass-light); }
+@media (max-width: 640px) { #profilePanel { scroll-margin-top: 132px; } }

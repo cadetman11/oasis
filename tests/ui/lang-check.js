@@ -28,6 +28,7 @@ const studio = [
 const storeGames = ['store-supertuxkart', 'store-openttd', 'store-0ad'].map(id => { const g = store.find(x => x.id === id); return { ...g, kind: 'store', name: g.name, blurb: g.shortDescription, builtIn: false, added: true, installed: id === 'store-openttd', source: 'oasis', downloadState: id === 'store-openttd' ? 'installed' : 'added', run: id === 'store-openttd' ? { type: 'run' } : null, seconds: id === 'store-openttd' ? 5400 : 0, lastPlayed: 1797000000, size: 1000 }; });
 const langs = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
 const strings = {}; for (const c of langs) strings[c] = JSON.parse(fs.readFileSync(path.join(REPO, 'app/ui/i18n', c + '.json'), 'utf8'));
+const storeLoc = {}; for (const c of langs) storeLoc[c] = JSON.parse(fs.readFileSync(path.join(REPO, 'store/i18n', c + '.json'), 'utf8'));
 
 const mock = `
 (() => {
@@ -35,6 +36,20 @@ const mock = `
   const studio = ${JSON.stringify(studio)};
   const storeGames = ${JSON.stringify(storeGames)};
   const strings = ${JSON.stringify(strings)};
+  const storeLoc = ${JSON.stringify(storeLoc)};
+  const localizeOne = (g, loc) => {
+    const key = g.slug || String(g.id).replace(/^store-/, '');
+    const tr = (loc.games && loc.games[key]) || {};
+    return { ...g, blurb: tr.shortDescription || g.blurb, shortDescription: tr.shortDescription || g.shortDescription, description: tr.description || g.description, tags: (g.tags || []).map(x => (loc.tags && loc.tags[x]) || x), tagKeys: g.tags || [] };
+  };
+  const localizedGames = lang => {
+    const loc = storeLoc[lang] || storeLoc.en;
+    return [...studio, ...storeGames].map(g => localizeOne(g, loc));
+  };
+  const localizedStore = lang => {
+    const loc = storeLoc[lang] || storeLoc.en;
+    return store.map(g => localizeOne(g, loc));
+  };
   const reviews = { reviews: [{ id: 'r-1', by: 'maria', stars: 5, text: 'Racing with friends on the couch is the best. Works with a controller out of the box.', at: 1797000000, canHide: false }], score: 5, count: 1 };
   const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }] };
   let st = {
@@ -53,11 +68,11 @@ const mock = `
     watch: () => {},
     do: async (what, d = {}) => {
       if (what === 'state') return stateOut();
-      if (what === 'signIn') { st = { ...st, account: { name: 'lincoln', face: '', bio: 'Making games at Caravan Games.', background: 'dome', equipped: { jerusalem: 'knight' }, unlocked: { jerusalem: ['pilgrim', 'knight'] }, owner: true }, games: [...studio, ...storeGames] }; return stateOut(); }
+      if (what === 'signIn') { st = { ...st, account: { name: 'lincoln', face: '', bio: 'Making games at Caravan Games.', background: 'dome', equipped: { jerusalem: 'knight' }, unlocked: { jerusalem: ['pilgrim', 'knight'] }, owner: true }, games: localizedGames(st.settings.language) }; return stateOut(); }
       if (what === 'signOut') { st = { ...st, account: null, games: [] }; return stateOut(); }
       if (what === 'getReviews') return stateOut(reviews);
       if (what === 'getPosts') return stateOut(posts);
-      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; return stateOut(); }
+      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; st.games = localizedGames(st.settings.language); st.store = localizedStore(st.settings.language); return stateOut(); }
       if (what === 'storage') { const dir = st.settings.installDir || '/home/lincoln/.local/share/oasis/games'; return { total: 6322000000, games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', bytes: 842000000, note: '', folder: dir + '/jerusalem' }, { id: 'store-openttd', name: 'OpenTTD', kind: 'store', bytes: 1280000000, note: '', folder: dir + '/store-openttd' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', bytes: 4200000000, note: '', folder: dir + '/store-0ad' }, { id: 'store-xonotic', name: 'Xonotic', kind: 'store', bytes: null, note: 'flatpak', folder: '' } ], folder: dir, defaultFolder: '/home/lincoln/.local/share/oasis/games', custom: !!st.settings.installDir }; }
       if (what === 'updatesList') return { games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', have: '1.4.2', latest: '1.5.0' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', have: '0 A.D. 0.0.26 (64-bit)', latest: '0 A.D. 0.27 (64-bit)' } ] };
       if (what === 'chooseInstallDir') { st.settings = { ...st.settings, installDir: '/home/lincoln/Games/Oasis' }; return { dir: st.settings.installDir }; }
@@ -122,13 +137,35 @@ const check = () => {
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-home.png') });
     await page.click('.flagship-card >> nth=0'); await page.waitForTimeout(400);
     report(code, 'game', await page.evaluate(check));
+    if (code === 'ar' || code === 'he') {
+      const want = storeLoc[code].games.jerusalem.description.slice(0, 22);
+      const got = await page.locator('#view').innerText();
+      if (!got.includes(want)) { problems++; console.log('  ' + code + ' game: Caravan description is not translated'); }
+    }
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-game.png') });
     await page.click('.backbtn'); await page.waitForTimeout(300);
     await page.click('.navbtn >> nth=1'); await page.waitForTimeout(400);
     report(code, 'store', await page.evaluate(check));
+    if (code === 'ar' || code === 'he') {
+      const want = storeLoc[code].games.supertuxkart.shortDescription.slice(0, 22);
+      const got = await page.locator('#view').innerText();
+      if (!got.includes(want)) { problems++; console.log('  ' + code + ' store: short description is not translated'); }
+      const tag = storeLoc[code].tags['Racing'];
+      await page.fill('#storeSearch', tag); await page.waitForTimeout(450);
+      const res = await page.locator('#view').innerText();
+      if (!res.includes('SuperTuxKart')) { problems++; console.log('  ' + code + ' store: tag search failed for ' + tag); }
+      report(code, 'store-tag-search', await page.evaluate(check));
+      if (OUT) await page.screenshot({ path: path.join(OUT, code + '-store-tag-search.png') });
+      await page.fill('#storeSearch', ''); await page.waitForTimeout(350);
+    }
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-store.png') });
     await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
     report(code, 'store-detail', await page.evaluate(check));
+    if (code === 'ar' || code === 'he') {
+      const want = storeLoc[code].games.supertuxkart.shortDescription.slice(0, 22);
+      const got = await page.locator('#view').innerText();
+      if (!got.includes(want)) { problems++; console.log('  ' + code + ' store-detail: short description is not translated'); }
+    }
     if (OUT) await page.screenshot({ path: path.join(OUT, code + '-store-detail.png') });
     await page.click('.navbtn >> nth=8'); await page.waitForTimeout(300);
     await page.click('button:has-text("' + (strings[code]['settings.signOut'] || 'Sign out') + '")'); await page.waitForTimeout(400);

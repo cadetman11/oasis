@@ -1,0 +1,160 @@
+{
+ "tags": {
+  "2D": "2D",
+  "2D Platformer": "Piattaforme 2D",
+  "3D": "3D",
+  "4X": "4X",
+  "Action": "Azione",
+  "Action-adventure": "Azione e avventura",
+  "Adventure": "Avventura",
+  "Ancient warfare": "Guerra antica",
+  "Arcade": "Arcade",
+  "Arena": "Arena",
+  "Arena Shooter": "Sparatutto d'arena",
+  "Artillery": "Artiglieria",
+  "Base Building": "Costruzione basi",
+  "Building": "Costruzione",
+  "Campaigns": "Campagne",
+  "Capture the Flag": "Cattura la bandiera",
+  "Caravan Games": "Caravan Games",
+  "Cards": "Carte",
+  "Casino": "Casinò",
+  "City Builder": "Costruttore di città",
+  "Classic": "Classico",
+  "Co-op": "Cooperativo",
+  "Colonization": "Colonizzazione",
+  "Combat": "Combattimento",
+  "Comedy": "Commedia",
+  "Competitive": "Competitivo",
+  "Economy": "Economia",
+  "Exploration": "Esplorazione",
+  "Family friendly": "Per tutta la famiglia",
+  "Fantasy": "Fantasy",
+  "Fast-Paced": "Ritmo veloce",
+  "First-Person Shooter": "Sparatutto in prima persona",
+  "Flight": "Volo",
+  "Free": "Gratis",
+  "Game engine": "Motore di gioco",
+  "Historical": "Storico",
+  "In development": "In sviluppo",
+  "Isometric": "Isometrico",
+  "Java": "Java",
+  "Kart racer": "Corse di kart",
+  "Local Multiplayer": "Multigiocatore locale",
+  "Local multiplayer": "Multigiocatore locale",
+  "Moddable": "Moddabile",
+  "Modding": "Mod",
+  "Motorsport": "Motori",
+  "Multiplayer": "Multigiocatore",
+  "Naval": "Navale",
+  "Online": "Online",
+  "Online multiplayer": "Multigiocatore online",
+  "Open Source": "Open source",
+  "Open World": "Mondo aperto",
+  "Open world": "Mondo aperto",
+  "Pixel art": "Pixel art",
+  "Procedural": "Procedurale",
+  "Puzzle": "Rompicapo",
+  "RPG": "GDR",
+  "RTS": "RTS",
+  "Racing": "Corse",
+  "Real-Time Strategy": "Strategia in tempo reale",
+  "Real-time strategy": "Strategia in tempo reale",
+  "Realistic": "Realistico",
+  "Retro": "Retro",
+  "Sandbox": "Sandbox",
+  "Sci-Fi": "Fantascienza",
+  "Shooter": "Sparatutto",
+  "Simulation": "Simulazione",
+  "Single Player": "Giocatore singolo",
+  "Single-player": "Giocatore singolo",
+  "Space": "Spazio",
+  "Space Sim": "Simulatore spaziale",
+  "Story": "Storia",
+  "Strategy": "Strategia",
+  "Survival": "Sopravvivenza",
+  "Sword Fighting": "Combattimento con la spada",
+  "Tank Battle": "Battaglia di carri",
+  "Trading": "Commercio",
+  "Transport": "Trasporti",
+  "Turn-Based": "A turni",
+  "Turn-Based Strategy": "Strategia a turni",
+  "Turn-based strategy": "Strategia a turni",
+  "Tycoon": "Tycoon",
+  "Voxel": "Voxel"
+ },
+ "games": {
+  "supertuxkart": {
+   "shortDescription": "Corse di kart 3D gratuite e open source con Tux il pinguino."
+  },
+  "0ad": {
+   "shortDescription": "Gioco di strategia in tempo reale open source sulle guerre antiche."
+  },
+  "wesnoth": {
+   "shortDescription": "Classico gioco di strategia fantasy a turni open source."
+  },
+  "veloren": {
+   "shortDescription": "RPG voxel multigiocatore open source in un enorme mondo procedurale."
+  },
+  "luanti": {
+   "shortDescription": "Motore di gioco voxel e sandbox open source, già chiamato Minetest."
+  },
+  "openttd": {
+   "shortDescription": "Simulazione di trasporti open source: costruisci ferrovie, strade, aeroporti e imperi navali."
+  },
+  "endless-sky": {
+   "shortDescription": "Gioco 2D open source di commercio e combattimento spaziale: esplora una galassia, pilota navi e scegli una fazione in guerra."
+  },
+  "openra": {
+   "shortDescription": "Motore di strategia in tempo reale open source che ricrea Command & Conquer, Red Alert e Dune 2000 per i sistemi moderni."
+  },
+  "warzone2100": {
+   "shortDescription": "Strategia 3D in tempo reale gratuita e open source: guida il Progetto per ricostruire il mondo dopo una guerra nucleare."
+  },
+  "hedgewars": {
+   "shortDescription": "Commedia di artiglieria a turni con ricci rosa, terreno distruttibile e centinaia di armi."
+  },
+  "freecol": {
+   "shortDescription": "Gioco di strategia a turni gratuito e open source nello spirito di Colonization: colonizza un nuovo mondo e conquista l'indipendenza."
+  },
+  "unknown-horizons": {
+   "shortDescription": "Gioco di strategia economica e di costruzione di città in tempo reale open source nell'era delle scoperte."
+  },
+  "widelands": {
+   "shortDescription": "Gioco di strategia in tempo reale gratuito e open source con insediamenti, reti stradali, campagne e multigiocatore online."
+  },
+  "xonotic": {
+   "shortDescription": "Sparatutto in prima persona d'arena gratuito e veloce, con movimento preciso e un'ampia scelta di armi."
+  },
+  "bzflag": {
+   "shortDescription": "Gioco di battaglia tra carri 3D multigiocatore gratuito e open source, incentrato sulla cattura della bandiera."
+  },
+  "teeworlds": {
+   "shortDescription": "Sparatutto d'arena 2D multigiocatore veloce con rampini, fino a 16 giocatori per server."
+  },
+  "flightgear": {
+   "shortDescription": "Simulatore di volo civile gratuito e open source con centinaia di aerei e paesaggi di tutto il mondo."
+  },
+  "pioneer": {
+   "shortDescription": "Simulatore aperto di commercio, esplorazione e combattimento spaziale in una galassia procedurale."
+  },
+  "speed-dreams": {
+   "shortDescription": "Simulatore di motorsport open source con fisica realistica, molte classi di auto e circuiti."
+  },
+  "frozen-bubble": {
+   "shortDescription": "Classico rompicapo colorato di spari alle bolle, con 100 livelli, multigiocatore ed editor di livelli."
+  },
+  "jerusalem": {
+   "shortDescription": "Un'avventura 3D di combattimento con la spada intorno a Gerusalemme, verso il 1170. Incarichi, una lunga storia, case da comprare e missioni con gli amici.",
+   "description": "Entra nella Terra Santa verso il 1170. Road to Jerusalem è un'avventura 3D a mondo aperto: accetta incarichi dagli abitanti della città, combatti con spada e scudo, segui una lunga storia, compra una casa e unisciti alle missioni con gli amici. Funziona con Three.js, si scarica una volta e poi si gioca offline."
+  },
+  "age-of-sail": {
+   "shortDescription": "Comanda un veliero nei mari dorati dell'età della vela. Il prossimo titolo di punta di Caravan Games.",
+   "description": "Il prossimo titolo di punta di Caravan Games. Prendi il comando di un veliero, leggi il vento, apri i cannoni e costruisci il tuo nome sulle rotte commerciali dell'età della vela. In sviluppo: seguilo qui e nello store di Oasis per la prima versione."
+  },
+  "casino": {
+   "shortDescription": "Carte, tavoli, corse, poker e altro con fiches finte, mai denaro vero. Condiviso con gli amici, quindi serve internet.",
+   "description": "Carte, tavoli, corse, poker e altro con fiches finte, mai denaro vero. Play Chip Casino è condiviso con gli amici, quindi serve internet."
+  }
+ }
+}

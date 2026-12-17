@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "الجديد في {v}",
  "update.notesSource": "ملاحظات الإصدار من إصدار GitHub ‏{name}.",
  "update.noNotes": "لا يحتوي هذا الإصدار على ملاحظات إصدار.",
- "update.openReleasePage": "افتح صفحة الإصدار"
+ "update.openReleasePage": "افتح صفحة الإصدار",
+ "error.offline": "لا اتصال بخادم Oasis. تحقق من الإنترنت وحاول مرة أخرى.",
+ "error.reviewsLoad": "لا يمكن تحميل التقييمات الآن.",
+ "error.postsLoad": "لا يمكن تحميل النقاشات الآن.",
+ "reviews.helpful": "مفيد",
+ "reviews.helpfulCount": "مفيد ({n})",
+ "reviews.delete": "حذف",
+ "reviews.edit": "تعديل",
+ "reviews.edited": "(معدّل)",
+ "reviews.deleted": "تم حذف التقييم.",
+ "error.signInFirst": "سجّل الدخول أولًا.",
+ "error.unknownGame": "لعبة غير معروفة."
 }

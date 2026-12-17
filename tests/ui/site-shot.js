@@ -22,6 +22,12 @@ const { chromium } = require('/tmp/tools/node_modules/playwright');
   if (await chip.count()) { await chip.click(); await page.waitForTimeout(350); await page.screenshot({ path: path.join(out, 'site-store-filtered.png') }); await page.locator('#storeFilters .chip').first().click(); await page.waitForTimeout(200); }
   await page.fill('#authName', 'lincoln'); await page.fill('#authPassword', 'caravan123');
   await page.click('#authSubmit'); await page.waitForTimeout(700);
+  if (!(await page.locator('#profilePanel').isVisible())) {
+    await page.click('#tabRegister'); await page.fill('#authName', 'lincoln'); await page.fill('#authPassword', 'caravan123');
+    await page.click('#authSubmit'); await page.waitForTimeout(700);
+  }
+  await page.waitForSelector('#profilePanel:not([hidden])');
+  await page.locator('#profilePanel').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(out, 'site-account.png') });
   const tile = page.locator('#storeGrid button, #storeGrid [role="button"], #storeGrid article').first();
   if (await tile.count()) { await tile.click(); await page.waitForTimeout(400); await page.screenshot({ path: path.join(out, 'site-game-dialog.png') }); }
@@ -37,6 +43,15 @@ const { chromium } = require('/tmp/tools/node_modules/playwright');
   await wp.locator('#store').scrollIntoViewIfNeeded();
   await wp.waitForTimeout(400);
   await wp.screenshot({ path: path.join(out, 'site-phone-store.png') });
+  await wp.fill('#authName', 'lincoln'); await wp.fill('#authPassword', 'caravan123');
+  await wp.click('#authSubmit'); await wp.waitForTimeout(800);
+  if (!(await wp.locator('#profilePanel').isVisible())) {
+    await wp.click('#tabRegister'); await wp.fill('#authName', 'lincoln'); await wp.fill('#authPassword', 'caravan123');
+    await wp.click('#authSubmit'); await wp.waitForTimeout(800);
+  }
+  await wp.waitForSelector('#profilePanel:not([hidden])');
+  await wp.locator('#profilePanel').scrollIntoViewIfNeeded(); await wp.waitForTimeout(400);
+  await wp.screenshot({ path: path.join(out, 'site-phone-profile.png') });
   await mweb.close();
 
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

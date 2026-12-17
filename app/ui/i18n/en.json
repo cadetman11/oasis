@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "What's new in {v}",
  "update.notesSource": "Release notes from the GitHub release {name}.",
  "update.noNotes": "This release has no release notes.",
- "update.openReleasePage": "Open the release page"
+ "update.openReleasePage": "Open the release page",
+ "error.offline": "No connection to the Oasis server. Check your internet and try again.",
+ "error.reviewsLoad": "Reviews cannot be loaded now.",
+ "error.postsLoad": "Discussions cannot be loaded now.",
+ "reviews.helpful": "Helpful",
+ "reviews.helpfulCount": "Helpful ({n})",
+ "reviews.delete": "Delete",
+ "reviews.edit": "Edit",
+ "reviews.edited": "(edited)",
+ "reviews.deleted": "Review deleted.",
+ "error.signInFirst": "Sign in first.",
+ "error.unknownGame": "Unknown game."
 }

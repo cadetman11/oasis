@@ -1,0 +1,160 @@
+{
+ "tags": {
+  "2D": "2D",
+  "2D Platformer": "2D 平台",
+  "3D": "3D",
+  "4X": "4X",
+  "Action": "动作",
+  "Action-adventure": "动作冒险",
+  "Adventure": "冒险",
+  "Ancient warfare": "古代战争",
+  "Arcade": "街机",
+  "Arena": "竞技场",
+  "Arena Shooter": "竞技场射击",
+  "Artillery": "炮击",
+  "Base Building": "基地建设",
+  "Building": "建造",
+  "Campaigns": "战役",
+  "Capture the Flag": "夺旗",
+  "Caravan Games": "Caravan Games",
+  "Cards": "卡牌",
+  "Casino": "赌场",
+  "City Builder": "城市建设",
+  "Classic": "经典",
+  "Co-op": "合作",
+  "Colonization": "殖民",
+  "Combat": "战斗",
+  "Comedy": "喜剧",
+  "Competitive": "竞技",
+  "Economy": "经济",
+  "Exploration": "探索",
+  "Family friendly": "适合全家",
+  "Fantasy": "奇幻",
+  "Fast-Paced": "快节奏",
+  "First-Person Shooter": "第一人称射击",
+  "Flight": "飞行",
+  "Free": "免费",
+  "Game engine": "游戏引擎",
+  "Historical": "历史",
+  "In development": "开发中",
+  "Isometric": "等距视角",
+  "Java": "Java",
+  "Kart racer": "卡丁车竞速",
+  "Local Multiplayer": "本地多人",
+  "Local multiplayer": "本地多人",
+  "Moddable": "可模组化",
+  "Modding": "模组",
+  "Motorsport": "赛车运动",
+  "Multiplayer": "多人",
+  "Naval": "海战",
+  "Online": "在线",
+  "Online multiplayer": "在线多人",
+  "Open Source": "开源",
+  "Open World": "开放世界",
+  "Open world": "开放世界",
+  "Pixel art": "像素画",
+  "Procedural": "程序生成",
+  "Puzzle": "解谜",
+  "RPG": "角色扮演",
+  "RTS": "即时战略",
+  "Racing": "竞速",
+  "Real-Time Strategy": "即时战略",
+  "Real-time strategy": "即时战略",
+  "Realistic": "写实",
+  "Retro": "复古",
+  "Sandbox": "沙盒",
+  "Sci-Fi": "科幻",
+  "Shooter": "射击",
+  "Simulation": "模拟",
+  "Single Player": "单人",
+  "Single-player": "单人",
+  "Space": "太空",
+  "Space Sim": "太空模拟",
+  "Story": "剧情",
+  "Strategy": "策略",
+  "Survival": "生存",
+  "Sword Fighting": "剑术战斗",
+  "Tank Battle": "坦克战",
+  "Trading": "贸易",
+  "Transport": "运输",
+  "Turn-Based": "回合制",
+  "Turn-Based Strategy": "回合制策略",
+  "Turn-based strategy": "回合制策略",
+  "Tycoon": "经营大亨",
+  "Voxel": "体素"
+ },
+ "games": {
+  "supertuxkart": {
+   "shortDescription": "免费开源的 3D 卡丁车竞速游戏，主角是企鹅 Tux。"
+  },
+  "0ad": {
+   "shortDescription": "开源即时战略游戏，主题是古代战争。"
+  },
+  "wesnoth": {
+   "shortDescription": "经典开源回合制奇幻策略游戏。"
+  },
+  "veloren": {
+   "shortDescription": "开源多人体素 RPG，世界庞大且程序生成。"
+  },
+  "luanti": {
+   "shortDescription": "开源体素游戏引擎和沙盒，原名 Minetest。"
+  },
+  "openttd": {
+   "shortDescription": "开源运输经营模拟：修建铁路、公路、机场和航运帝国。"
+  },
+  "endless-sky": {
+   "shortDescription": "开源 2D 太空贸易与战斗游戏：探索星系、驾驶飞船、在战争中选边。"
+  },
+  "openra": {
+   "shortDescription": "开源即时战略引擎，为现代系统重制 Command & Conquer、Red Alert 和 Dune 2000。"
+  },
+  "warzone2100": {
+   "shortDescription": "免费开源 3D 即时战略：指挥 Project，在核战后重建世界。"
+  },
+  "hedgewars": {
+   "shortDescription": "回合制炮击喜剧，有粉色刺猬、可破坏地形和数百种武器。"
+  },
+  "freecol": {
+   "shortDescription": "免费开源回合制策略游戏，风格类似 Colonization：殖民新世界并赢得独立。"
+  },
+  "unknown-horizons": {
+   "shortDescription": "开源即时经济与城市建设策略游戏，背景是大航海时代。"
+  },
+  "widelands": {
+   "shortDescription": "免费开源即时战略游戏，包含定居点、道路网络、战役和在线多人。"
+  },
+  "xonotic": {
+   "shortDescription": "免费快速的竞技场第一人称射击游戏，移动精准，武器丰富。"
+  },
+  "bzflag": {
+   "shortDescription": "免费开源多人 3D 坦克对战游戏，围绕夺旗展开。"
+  },
+  "teeworlds": {
+   "shortDescription": "快节奏 2D 多人竞技场射击游戏，带抓钩，每个服务器最多 16 人。"
+  },
+  "flightgear": {
+   "shortDescription": "免费开源民用飞行模拟器，有数百种飞机和全球地景。"
+  },
+  "pioneer": {
+   "shortDescription": "开放世界太空贸易、探索与战斗模拟，星系由程序生成。"
+  },
+  "speed-dreams": {
+   "shortDescription": "开源赛车模拟器，拥有真实物理效果、多种车组和赛道。"
+  },
+  "frozen-bubble": {
+   "shortDescription": "色彩缤纷的经典泡泡射击解谜游戏，有 100 个关卡、多人模式和关卡编辑器。"
+  },
+  "jerusalem": {
+   "shortDescription": "约 1170 年耶路撒冷周边的 3D 剑斗冒险。有委托、长篇故事、可购买的房屋和与朋友一起的任务。",
+   "description": "走进约 1170 年的圣地。Road to Jerusalem 是一款 3D 开放世界冒险：接受城中居民的委托，用剑与盾战斗，跟随长篇故事，购买房屋，并与朋友一起做任务。游戏基于 Three.js，下载一次后即可离线游玩。"
+  },
+  "age-of-sail": {
+   "shortDescription": "在风帆时代的金色海洋上指挥一艘高桅帆船。Caravan Games 的下一部旗舰作品。",
+   "description": "Caravan Games 的下一部旗舰作品。指挥高桅帆船，读懂风向，展开火炮，在风帆时代的贸易航线上扬名立万。开发中——请在此处和 Oasis 商店关注首个版本。"
+  },
+  "casino": {
+   "shortDescription": "纸牌、牌桌、赛马、扑克等，使用虚拟筹码，绝不涉及真钱。与朋友共享，因此需要联网。",
+   "description": "纸牌、牌桌、赛马、扑克等，使用虚拟筹码，绝不涉及真钱。Play Chip Casino 与朋友共享，因此需要联网。"
+  }
+ }
+}

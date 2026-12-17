@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "{v} の新着情報",
  "update.notesSource": "GitHub リリース {name} のリリースノートです。",
  "update.noNotes": "このリリースにはリリースノートがありません。",
- "update.openReleasePage": "リリースページを開く"
+ "update.openReleasePage": "リリースページを開く",
+ "error.offline": "Oasis サーバーに接続できません。インターネットを確認してもう一度お試しください。",
+ "error.reviewsLoad": "現在レビューを読み込めません。",
+ "error.postsLoad": "現在ディスカッションを読み込めません。",
+ "reviews.helpful": "役に立った",
+ "reviews.helpfulCount": "役に立った ({n})",
+ "reviews.delete": "削除",
+ "reviews.edit": "編集",
+ "reviews.edited": "（編集済み）",
+ "reviews.deleted": "レビューを削除しました。",
+ "error.signInFirst": "先にログインしてください。",
+ "error.unknownGame": "不明なゲームです。"
 }

@@ -167,3 +167,7 @@ html[dir="rtl"] .game-row .txt, html[dir="rtl"] .cover-card b, html[dir="rtl"] .
 [dir="rtl"] .cover-card b, [dir="rtl"] .cover-card small, [dir="rtl"] .game-row .txt b, [dir="rtl"] .game-row .txt small,
 [dir="rtl"] #detailBody h2, [dir="rtl"] #detailBody .hint, [dir="rtl"] #detailBody p, [dir="rtl"] #detailBody .pill,
 [dir="rtl"] .review p, [dir="rtl"] .review b, [dir="rtl"] .rev-item, [dir="rtl"] .feature-card b, [dir="rtl"] .feature-card small { unicode-bidi: plaintext; }
+
+/* Round 10: helpful and review actions */
+.acts button.on { color: var(--brass-light); font-weight: 700; }
+.acts { flex-wrap: wrap; }

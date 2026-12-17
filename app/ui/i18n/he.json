@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "מה חדש ב-{v}",
  "update.notesSource": "הערות גרסה מ-GitHub Release ‏{name}.",
  "update.noNotes": "לגרסה הזאת אין הערות גרסה.",
- "update.openReleasePage": "פתח את דף הגרסה"
+ "update.openReleasePage": "פתח את דף הגרסה",
+ "error.offline": "אין חיבור לשרת Oasis. בדקו את האינטרנט ונסו שוב.",
+ "error.reviewsLoad": "לא ניתן לטעון ביקורות כרגע.",
+ "error.postsLoad": "לא ניתן לטעון דיונים כרגע.",
+ "reviews.helpful": "מועיל",
+ "reviews.helpfulCount": "מועיל ({n})",
+ "reviews.delete": "מחיקה",
+ "reviews.edit": "עריכה",
+ "reviews.edited": "(נערך)",
+ "reviews.deleted": "הביקורת נמחקה.",
+ "error.signInFirst": "יש להתחבר קודם.",
+ "error.unknownGame": "משחק לא מוכר."
 }

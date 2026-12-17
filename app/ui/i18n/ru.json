@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "Что нового в {v}",
  "update.notesSource": "Заметки о выпуске из GitHub: {name}.",
  "update.noNotes": "В этом выпуске нет заметок.",
- "update.openReleasePage": "Открыть страницу выпуска"
+ "update.openReleasePage": "Открыть страницу выпуска",
+ "error.offline": "Нет связи с сервером Oasis. Проверьте интернет и попробуйте снова.",
+ "error.reviewsLoad": "Не удалось загрузить отзывы.",
+ "error.postsLoad": "Не удалось загрузить обсуждения.",
+ "reviews.helpful": "Полезно",
+ "reviews.helpfulCount": "Полезно ({n})",
+ "reviews.delete": "Удалить",
+ "reviews.edit": "Изменить",
+ "reviews.edited": "(изменён)",
+ "reviews.deleted": "Отзыв удалён.",
+ "error.signInFirst": "Сначала войдите.",
+ "error.unknownGame": "Неизвестная игра."
 }

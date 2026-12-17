@@ -383,5 +383,16 @@
  "update.whatsNewTitle": "Novedades de {v}",
  "update.notesSource": "Notas de la versión de GitHub: {name}.",
  "update.noNotes": "Esta versión no tiene notas de versión.",
- "update.openReleasePage": "Abrir la página de la versión"
+ "update.openReleasePage": "Abrir la página de la versión",
+ "error.offline": "Sin conexión con el servidor de Oasis. Revisa tu internet e inténtalo de nuevo.",
+ "error.reviewsLoad": "No se pueden cargar las reseñas ahora.",
+ "error.postsLoad": "No se pueden cargar las discusiones ahora.",
+ "reviews.helpful": "Útil",
+ "reviews.helpfulCount": "Útil ({n})",
+ "reviews.delete": "Eliminar",
+ "reviews.edit": "Editar",
+ "reviews.edited": "(editada)",
+ "reviews.deleted": "Reseña eliminada.",
+ "error.signInFirst": "Inicia sesión primero.",
+ "error.unknownGame": "Juego desconocido."
 }

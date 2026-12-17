@@ -11,8 +11,8 @@ const S = {
   tab: 'library',
   games: [], account: null, tabFilter: 'All', query: '',
   library: JSON.parse(localStorage.getItem('oasis.library') || '[]'),
-  friends: [], people: [], reviewGame: '',
-  authMode: 'signin', detail: null,
+  friends: [], people: [], reviewGame: '', reviewEditId: '',
+  authMode: 'signin', detail: null, caravan: [],
   lang: localStorage.getItem('oasis.lang') || '', deviceLang: !!localStorage.getItem('oasis.lang'),
 };
 let TR = {}, EN = {}, LANG = 'en';
@@ -38,16 +38,16 @@ function toast(text) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('on'), 2400);
 }
 async function api(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': LANG };
   if (S.session) headers.Authorization = 'Bearer ' + S.session;
   let reply;
   try {
     reply = await fetch(path, { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
     setNet(true);
-  } catch { setNet(false); return { ok: false, error: t('error.network') }; }
+  } catch { setNet(false); return { ok: false, code: 'net.offline', error: t('error.network') }; }
   let data = {};
   try { data = await reply.json(); } catch { /* not json */ }
-  if (!reply.ok && !data.error) data.error = t('error.server');
+  if (!reply.ok && !data.error) { data.code = 'server.problem'; data.error = t('error.server'); }
   return data;
 }
 async function loadJson(path) {
@@ -111,6 +111,8 @@ async function applyLang(next, saveToAccount = false, persist = true) {
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
   $('openAuth').textContent = S.account ? S.account.name : t('sign.in');
   setNet(navigator.onLine);
+  S.tabFilter = 'All';
+  if (S.games.length) await loadStore(true);
   render();
   if (saveToAccount && S.account) {
     const r = await api('/api/oasis/profile', { method: 'POST', body: { language: LANG } });
@@ -128,7 +130,7 @@ async function loadMe() {
     if (!S.account.language) S.account.language = 'en';
     if (!S.deviceLang && S.account.language) await applyLang(S.account.language);
     await syncLibrary();
-  } else if (/Sign in/.test(r.error || '')) { S.session = ''; localStorage.removeItem('oasis.session'); S.account = null; }
+  } else if (r.code === 'signin.first' || /Sign in/.test(r.error || '')) { S.session = ''; localStorage.removeItem('oasis.session'); S.account = null; }
 }
 /* The account keeps the list of games. On the first sign-in on this phone, games saved here go to the account. */
 async function syncLibrary() {
@@ -199,10 +201,14 @@ async function loadFriends() {
 }
 
 /* ---------- views ---------- */
-async function loadStore() {
-  if (S.games.length) return;
+async function loadStore(force = false) {
+  if (S.games.length && !force) return;
   const r = await api('/api/oasis/store');
-  if (r.ok && Array.isArray(r.games)) { S.games = r.games.map(g => ({ ...g, dev: g.developer || t('web.openSourceCommunity') })); setNet(true); }
+  if (r.ok && Array.isArray(r.games)) {
+    S.games = r.games.map(g => ({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
+    S.caravan = r.caravan || [];
+    setNet(true);
+  }
 }
 
 function viewLibrary() {
@@ -250,6 +256,13 @@ function viewStore() {
     el('span', { class: 'coverwrap' }, el('img', { src: g.coverUrl || g.iconUrl, alt: '', loading: 'lazy' }), el('span', { class: 'free-pill', text: t('status.free') }), inLibrary(g.id) ? el('span', { class: 'libtag', text: t('store.inLibrary') }) : null),
     el('b', { text: g.name }),
     el('small', { text: g.dev })))));
+  if (S.caravan.length && S.tabFilter === 'All' && !q) {
+    box.push(el('h2', { text: 'Caravan Games' }));
+    box.push(el('div', { class: 'cover-grid' }, ...S.caravan.map(g => el('button', { class: 'cover-card', type: 'button', onclick: () => openDetail(g.id) },
+      el('span', { class: 'coverwrap' }, el('img', { src: '../art/covers/' + g.id + '.svg', alt: '', loading: 'lazy' }), el('span', { class: 'free-pill', text: t('status.free') })),
+      el('b', { text: g.name }),
+      el('small', { text: g.shortDescription || g.developer || 'Caravan Games', dir: 'auto' })))));
+  }
   return box;
 }
 
@@ -285,15 +298,18 @@ async function loadReviews(gameId) {
   if (!r.ok) return { reviews: [], count: 0, score: 0 };
   return r;
 }
-function reviewList(container, gameId, data) {
+function reviewList(container, gameId, data, onEdit) {
   container.replaceChildren();
   if (!data.reviews.length) { container.append(el('p', { class: 'hint', text: t('web.noReviewsYet') })); return; }
   for (const rev of [...data.reviews].sort((a, b) => b.at - a.at)) {
     const acts = el('div', { class: 'acts' }, el('span', { class: 'hint', text: new Date(rev.at * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) }));
+    if (S.account) acts.append(el('button', { type: 'button', class: rev.helped ? 'on' : '', text: rev.helpfulCount ? t('web.helpfulCount', { n: rev.helpfulCount }) : t('web.helpful'), onclick: async () => { const x = await api('/api/oasis/reviews/' + rev.id + '/helpful', { method: 'POST' }); if (x.ok) container.dispatchEvent(new CustomEvent('reload')); else toast(x.error || t('error.generic')); } }));
+    if (rev.mine && onEdit) acts.append(el('button', { type: 'button', text: t('web.edit'), onclick: () => onEdit(rev) }));
     if (rev.canHide) acts.append(el('button', { type: 'button', text: t('web.hide'), onclick: async () => { const x = await api('/api/oasis/reviews/' + rev.id + '/hide', { method: 'POST' }); if (x.ok) { toast(t('web.reviewHidden')); container.dispatchEvent(new CustomEvent('reload')); } else toast(x.error); } }));
-    else if (S.account) acts.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('web.reportWhy')) || ''; const x = await api('/api/oasis/reviews/' + rev.id + '/report', { method: 'POST', body: { reason } }); toast(x.ok ? t('web.thanksReport') : x.error); } }));
+    if (rev.mine || (S.account && S.account.owner)) acts.append(el('button', { type: 'button', text: t('web.delete'), onclick: async () => { if (!confirm(t('web.deleteReviewConfirm'))) return; const x = await api('/api/oasis/reviews/' + rev.id, { method: 'DELETE' }); if (x.ok) { toast(t('web.reviewDeleted')); container.dispatchEvent(new CustomEvent('reload')); } else toast(x.error || t('error.generic')); } }));
+    if (S.account && !rev.mine) acts.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('web.reportWhy')) || ''; const x = await api('/api/oasis/reviews/' + rev.id + '/report', { method: 'POST', body: { reason } }); toast(x.ok ? t('web.thanksReport') : x.error); } }));
     container.append(el('div', { class: 'review' },
-      el('div', { class: 'top' }, el('b', { text: rev.by + (rev.mine ? ' ' + t('web.you') : '') }), el('span', { class: 'stars', text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) })),
+      el('div', { class: 'top' }, el('b', { text: rev.by + (rev.mine ? ' ' + t('web.you') : '') + (rev.edited ? ' ' + t('web.reviewEditedTag') : '') }), el('span', { class: 'stars', text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) })),
       el('p', { text: rev.text }), acts));
   }
 }
@@ -301,19 +317,19 @@ function reviewBox(gameId) {
   const wrap = el('div', { class: 'form' });
   const list = el('div');
   const summary = el('p', { class: 'hint' });
+  const stars = el('select', {}, ...[5, 4, 3, 2, 1].map(n => el('option', { value: String(n), text: t('reviews.nStars', { n }) })));
+  const text = el('textarea', { rows: '3', maxlength: '600', placeholder: t('reviews.placeholder') });
   const refresh = async () => {
     const data = await loadReviews(gameId);
     summary.textContent = data.count ? t(data.count === 1 ? 'web.averageOne' : 'web.average', { score: data.score, count: data.count }) : t('web.noReviewsYet');
-    reviewList(list, gameId, data);
+    reviewList(list, gameId, data, rev => { S.reviewEditId = rev.id; stars.value = String(rev.stars); text.value = rev.text; toast(t('web.editReviewHint')); text.focus(); });
   };
   list.addEventListener('reload', refresh);
-  const stars = el('select', {}, ...[5, 4, 3, 2, 1].map(n => el('option', { value: String(n), text: t('reviews.nStars', { n }) })));
-  const text = el('textarea', { rows: '3', maxlength: '600', placeholder: t('reviews.placeholder') });
   const form = el('form', { class: 'form', hidden: !S.account, onsubmit: async e => {
     e.preventDefault();
     const r = await api('/api/oasis/games/' + encodeURIComponent(gameId) + '/reviews', { method: 'POST', body: { stars: Number(stars.value), text: text.value } });
     if (!r.ok) return toast(r.error);
-    text.value = ''; toast(t('web.reviewPosted')); refresh();
+    text.value = ''; toast(t(S.reviewEditId ? 'web.reviewUpdated' : 'web.reviewPosted')); S.reviewEditId = ''; refresh();
   } }, el('label', {}, t('web.stars'), stars), el('label', {}, t('web.yourReview'), text), el('button', { class: 'btn primary', type: 'submit', text: t('reviews.post') }));
   wrap.append(summary, form);
   if (!S.account) wrap.append(el('p', { class: 'hint' }, t('web.signInReview') + ' ', el('button', { class: 'btn small', type: 'button', text: t('sign.in'), onclick: () => openAuth('signin') })));
@@ -375,9 +391,16 @@ function viewProfile() {
 /* ---------- game detail ---------- */
 async function openDetail(id) {
   await loadStore();
-  const studio = { id: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', description: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Play it online or offline in the Oasis launcher.', tags: ['Adventure', 'Action', 'Caravan Games'], projectUrl: 'https://road-to-jerusalem.onrender.com/', iconUrl: '../art/covers/jerusalem.svg', coverUrl: '../art/covers/jerusalem.svg', bannerUrl: '../art/jerusalem.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' };
-  const sail = { id: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', description: 'Command a tall ship on golden waters. Age of Sail is a Caravan Games flagship title coming to Oasis.', tags: ['Adventure', 'Caravan Games'], projectUrl: 'https://caravan-game.onrender.com/', iconUrl: '../art/covers/age-of-sail.svg', coverUrl: '../art/covers/age-of-sail.svg', bannerUrl: '../art/age-of-sail.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' };
-  const g = id === 'jerusalem' ? studio : id === 'age-of-sail' ? sail : S.games.find(x => x.id === id);
+  const fallback = {
+    jerusalem: { id: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', description: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Play it online or offline in the Oasis launcher.', tags: ['Adventure', 'Action', 'Caravan Games'], projectUrl: 'https://road-to-jerusalem.onrender.com/', iconUrl: '../art/covers/jerusalem.svg', coverUrl: '../art/covers/jerusalem.svg', bannerUrl: '../art/jerusalem.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' },
+    'age-of-sail': { id: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', description: 'Command a tall ship on golden waters. Age of Sail is a Caravan Games flagship title coming to Oasis.', tags: ['Adventure', 'Caravan Games'], projectUrl: 'https://caravan-game.onrender.com/', iconUrl: '../art/covers/age-of-sail.svg', coverUrl: '../art/covers/age-of-sail.svg', bannerUrl: '../art/age-of-sail.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' },
+  };
+  const art = {
+    jerusalem: { iconUrl: '../art/covers/jerusalem.svg', coverUrl: '../art/covers/jerusalem.svg', bannerUrl: '../art/jerusalem.svg', projectUrl: 'https://road-to-jerusalem.onrender.com/', license: 'Caravan Games' },
+    'age-of-sail': { iconUrl: '../art/covers/age-of-sail.svg', coverUrl: '../art/covers/age-of-sail.svg', bannerUrl: '../art/age-of-sail.svg', projectUrl: 'https://caravan-game.onrender.com/', license: 'Caravan Games' },
+  };
+  const local = S.caravan.find(x => x.id === id);
+  const g = local ? { ...(fallback[id] || {}), ...art[id], ...local, developer: local.developer || 'Caravan Games', downloads: {}, screenshotUrls: [] } : (fallback[id] ? { ...fallback[id], ...art[id] } : S.games.find(x => x.id === id));
   if (!g) return;
   S.detail = g;
   const saved = inLibrary(g.id);
@@ -402,7 +425,8 @@ async function openDetail(id) {
   body.append(el('p', {}, addBtn));
   if (!S.account) body.append(el('p', { class: 'hint', text: t('web.libraryLocalHint') }));
   if (g.id !== 'age-of-sail') body.append(el('p', { class: 'hint', text: t('web.detailPlayHint') }));
-  body.append(el('p', { text: g.description || '' }));
+  if (g.shortDescription) body.append(el('p', { class: 'hint', text: g.shortDescription, dir: 'auto' }));
+  body.append(el('p', { text: g.description || '', dir: 'auto' }));
   if (g.tags?.length) body.append(el('div', { class: 'pill-row' }, ...g.tags.map(tag => el('span', { class: 'pill', text: tag }))));
   if (g.downloads && Object.keys(g.downloads).length) {
     const labels = { mac: 'macOS', win: 'Windows', linux: 'Linux' };

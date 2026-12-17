@@ -1,0 +1,160 @@
+{
+ "tags": {
+  "2D": "2D",
+  "2D Platformer": "2D Platformer",
+  "3D": "3D",
+  "4X": "4X",
+  "Action": "Action",
+  "Action-adventure": "Action-adventure",
+  "Adventure": "Adventure",
+  "Ancient warfare": "Ancient warfare",
+  "Arcade": "Arcade",
+  "Arena": "Arena",
+  "Arena Shooter": "Arena Shooter",
+  "Artillery": "Artillery",
+  "Base Building": "Base Building",
+  "Building": "Building",
+  "Campaigns": "Campaigns",
+  "Capture the Flag": "Capture the Flag",
+  "Caravan Games": "Caravan Games",
+  "Cards": "Cards",
+  "Casino": "Casino",
+  "City Builder": "City Builder",
+  "Classic": "Classic",
+  "Co-op": "Co-op",
+  "Colonization": "Colonization",
+  "Combat": "Combat",
+  "Comedy": "Comedy",
+  "Competitive": "Competitive",
+  "Economy": "Economy",
+  "Exploration": "Exploration",
+  "Family friendly": "Family friendly",
+  "Fantasy": "Fantasy",
+  "Fast-Paced": "Fast-Paced",
+  "First-Person Shooter": "First-Person Shooter",
+  "Flight": "Flight",
+  "Free": "Free",
+  "Game engine": "Game engine",
+  "Historical": "Historical",
+  "In development": "In development",
+  "Isometric": "Isometric",
+  "Java": "Java",
+  "Kart racer": "Kart racer",
+  "Local Multiplayer": "Local Multiplayer",
+  "Local multiplayer": "Local multiplayer",
+  "Moddable": "Moddable",
+  "Modding": "Modding",
+  "Motorsport": "Motorsport",
+  "Multiplayer": "Multiplayer",
+  "Naval": "Naval",
+  "Online": "Online",
+  "Online multiplayer": "Online multiplayer",
+  "Open Source": "Open Source",
+  "Open World": "Open World",
+  "Open world": "Open world",
+  "Pixel art": "Pixel art",
+  "Procedural": "Procedural",
+  "Puzzle": "Puzzle",
+  "RPG": "RPG",
+  "RTS": "RTS",
+  "Racing": "Racing",
+  "Real-Time Strategy": "Real-Time Strategy",
+  "Real-time strategy": "Real-time strategy",
+  "Realistic": "Realistic",
+  "Retro": "Retro",
+  "Sandbox": "Sandbox",
+  "Sci-Fi": "Sci-Fi",
+  "Shooter": "Shooter",
+  "Simulation": "Simulation",
+  "Single Player": "Single Player",
+  "Single-player": "Single-player",
+  "Space": "Space",
+  "Space Sim": "Space Sim",
+  "Story": "Story",
+  "Strategy": "Strategy",
+  "Survival": "Survival",
+  "Sword Fighting": "Sword Fighting",
+  "Tank Battle": "Tank Battle",
+  "Trading": "Trading",
+  "Transport": "Transport",
+  "Turn-Based": "Turn-Based",
+  "Turn-Based Strategy": "Turn-Based Strategy",
+  "Turn-based strategy": "Turn-based strategy",
+  "Tycoon": "Tycoon",
+  "Voxel": "Voxel"
+ },
+ "games": {
+  "supertuxkart": {
+   "shortDescription": "Free open-source 3D kart racer starring Tux the penguin."
+  },
+  "0ad": {
+   "shortDescription": "Free open-source real-time strategy game of ancient warfare."
+  },
+  "wesnoth": {
+   "shortDescription": "Classic open-source turn-based fantasy strategy game."
+  },
+  "veloren": {
+   "shortDescription": "Open-source multiplayer voxel RPG in a huge procedural world."
+  },
+  "luanti": {
+   "shortDescription": "Open-source voxel game engine and sandbox, formerly Minetest."
+  },
+  "openttd": {
+   "shortDescription": "Open-source transport tycoon simulation: build railways, roads, airports and shipping empires."
+  },
+  "endless-sky": {
+   "shortDescription": "Open-source 2D space trading and combat game: explore a galaxy, fly ships, take sides in a war."
+  },
+  "openra": {
+   "shortDescription": "Open-source real-time strategy engine rebuilding Command & Conquer, Red Alert and Dune 2000 for modern systems."
+  },
+  "warzone2100": {
+   "shortDescription": "Free open-source 3D real-time strategy: command The Project to rebuild the world after nuclear war."
+  },
+  "hedgewars": {
+   "shortDescription": "Turn-based artillery comedy with pink hedgehogs, destructible terrain and hundreds of weapons."
+  },
+  "freecol": {
+   "shortDescription": "A free, open-source turn-based strategy game in the spirit of Colonization: settle a new world and win independence."
+  },
+  "unknown-horizons": {
+   "shortDescription": "An open-source real-time economy and city-building strategy game set in the age of discovery."
+  },
+  "widelands": {
+   "shortDescription": "A free, open-source real-time strategy game with settlements, road networks, campaigns and online multiplayer."
+  },
+  "xonotic": {
+   "shortDescription": "A free and fast arena-style first-person shooter with crisp movement and a wide array of weapons."
+  },
+  "bzflag": {
+   "shortDescription": "A free, open-source multiplayer 3D tank battle game built around capture the flag."
+  },
+  "teeworlds": {
+   "shortDescription": "Fast 2D multiplayer arena shooter with grappling hooks, up to 16 players per server."
+  },
+  "flightgear": {
+   "shortDescription": "Free open-source civil flight simulator with hundreds of aircraft and worldwide scenery."
+  },
+  "pioneer": {
+   "shortDescription": "Open-ended space trading, exploration and combat sim set in a procedurally generated galaxy."
+  },
+  "speed-dreams": {
+   "shortDescription": "Open-source motorsport simulator with realistic physics, many car classes and race tracks."
+  },
+  "frozen-bubble": {
+   "shortDescription": "Colourful bubble-shooting puzzle classic with 100 levels, multiplayer and a level editor."
+  },
+  "jerusalem": {
+   "shortDescription": "A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.",
+   "description": "Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline."
+  },
+  "age-of-sail": {
+   "shortDescription": "Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.",
+   "description": "The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build."
+  },
+  "casino": {
+   "shortDescription": "Cards, tables, races, poker and more with pretend chips, never real money. Shared with friends, so it needs the internet.",
+   "description": "Cards, tables, races, poker and more with pretend chips, never real money. Play Chip Casino is shared with friends, so it needs the internet."
+  }
+ }
+}

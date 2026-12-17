@@ -239,3 +239,26 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
   site-lang-check 11/0; site-auth-check 0 problems; site-shot no errors.
 - Not run: Electron window, live newer-release download, native dialog, real installers,
   physical controller, Render deploy.
+
+## Round 10 store languages, localized errors, real-server social, website account pages (Dec 17)
+
+- Store text: `store/i18n/` 11 languages, 82 tags + 23 games (20 store + 3 Caravan); names and
+  studios unchanged; English fallback. Server `/api/oasis/store` localizes short text, Caravan
+  descriptions and tags, returns `caravan`. Launcher catalogue localizes store and built-in
+  titles; shelves use `tagKeys` so Arabic/Hebrew shelves work. Website/PWA reload store on
+  language change; PWA adds Caravan shelf and localized Caravan detail.
+- Errors: `server/i18n/` 44 keys x 11; `fail()` returns `{ok:false, code, error}` localized from
+  `X-Oasis-Lang`/`?lang=`, English fallback. Launcher/website/PWA send the header; offline text
+  localized. Checked wrong password, taken name, rate limit, offline.
+- Social on real server: review edit/helpful toggle/delete/my reviews; review and post report
+  hide after 3 different players; owner-only stats/uploads/hide; website discussion form with
+  reply/report/hide; launcher helpful/edit/delete; PWA helpful/edit/delete.
+- Website account pages: profile grid with avatar upload, bio, library, friends search/add/remove,
+  my reviews edit/delete; phone sign-in and profile; desktop + phone screenshots.
+- Visual fixes: `dir="auto"` on descriptions (launcher/site/PWA), removed duplicate Downloads
+  heading in launcher Settings, styled website file picker, profile scroll offset.
+- i18n: launcher 396 keys, site 239 keys (11 languages). PWA cache v6.
+- Checks: 41 tests pass; shoot 103 no errors; lang-check 11/0; site-lang-check 11/0;
+  site-auth-check 0; site-round10-check 0 problems; site-shot no errors.
+- Not run: Electron window, native dialog, real installers, physical controller, Render deploy,
+  live newer-release download.

@@ -204,7 +204,7 @@ function drawShell() {
 }
 
 /* ---------- views ---------- */
-const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', storeRow: '', shopIndex: 0, searchQuery: '', libFilter: 'all', libSort: 'name', libView: 'grid', libShown: 48, scores: {}, reviews: null, posts: null, replyTo: null, stars: 5, scanningNote: '', andMore: false, storage: null, storageBusy: false, storageError: false, updates: null, updatesBusy: false, updatesError: false };
+const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', storeRow: '', shopIndex: 0, searchQuery: '', libFilter: 'all', libSort: 'name', libView: 'grid', libShown: 48, scores: {}, reviews: null, posts: null, replyTo: null, stars: 5, reviewText: '', reviewEditing: false, scanningNote: '', andMore: false, storage: null, storageBusy: false, storageError: false, updates: null, updatesBusy: false, updatesError: false };
 try { const lv = localStorage.getItem('oasis.libView'); if (lv === 'list' || lv === 'grid') ui.libView = lv; } catch { /* default grid */ }
 let shopTimer = 0;
 
@@ -394,7 +394,7 @@ function storeTile(g, wide) {
     h('div', { class: 'body' },
       h('b', null, g.name),
       h('span', { class: 'sub' }, g.developer),
-      h('span', { class: 'desc' }, g.shortDescription),
+      h('span', { class: 'desc', dir: 'auto' }, g.shortDescription),
       h('div', { class: 'foot' },
         storePlatforms(g),
         h('span', { class: 'foot-end' }, note ? h('span', { class: 'small foot-note' }, note) : null, h('span', { class: 'badge brass' }, t('store.free'))))));
@@ -436,7 +436,7 @@ const STORE_ROWS = [
 function storeRowGames(row) {
   if (row.match) return state.store.filter(row.match);
   const set = new Set(row.tags || []);
-  return state.store.filter(g => (g.tags || []).some(x => set.has(x)));
+  return state.store.filter(g => (g.tagKeys || g.tags || []).some(x => set.has(x)));
 }
 function featuredStore() {
   const want = ['store-0ad', 'store-endless-sky', 'store-supertuxkart', 'store-wesnoth', 'store-flightgear'];
@@ -496,7 +496,7 @@ function viewStore() {
   wrap.append(h('div', { id: 'storeGrid', class: 'section' }, storeGrid()));
   return wrap;
 }
-function openStore(id) { ui.view = 'storeDetail'; ui.storeId = id; ui.storeTab = 'about'; ui.reviews = null; ui.posts = null; ui.stars = 5; $('view').scrollTop = 0; draw(true); setTimeout(() => focusFirst(), 40); }
+function openStore(id) { ui.view = 'storeDetail'; ui.storeId = id; ui.storeTab = 'about'; ui.reviews = null; ui.posts = null; ui.stars = 5; ui.reviewText = ''; ui.reviewEditing = false; $('view').scrollTop = 0; draw(true); setTimeout(() => focusFirst(), 40); }
 async function loadReviews(gameId) {
   let r = null;
   try { r = await bridge.do('getReviews', { game: gameId }); } catch { r = null; }
@@ -524,16 +524,19 @@ function reviewTab(g) {
     const text = $('reviewText')?.value.trim() || '';
     if (text.length < 3) return;
     const r = await act('postReview', { game: g.id, stars: ui.stars, text });
-    if (!r.error) { ui.reviews = { reviews: r.reviews || [], score: r.score || 0, count: r.count || 0 }; draw(true); }
+    if (!r.error) { ui.reviews = { reviews: r.reviews || [], score: r.score || 0, count: r.count || 0 }; ui.reviewText = ''; ui.reviewEditing = false; draw(true); }
   } });
   const pick = h('div', { class: 'starpick' }, ...[1, 2, 3, 4, 5].map(n => h('button', { type: 'button', class: n <= ui.stars ? 'on' : '', 'aria-label': t('reviews.nStars', { n }), onclick: () => { ui.stars = n; draw(true); } }, icon('star'))));
-  form.append(h('h3', null, t('reviews.write')), pick, h('textarea', { id: 'reviewText', maxlength: '600', placeholder: t('reviews.placeholder') }), h('div', { class: 'row end' }, h('button', { class: 'main', type: 'submit' }, t('reviews.post'))));
+  form.append(h('h3', null, t('reviews.write')), pick, h('textarea', { id: 'reviewText', maxlength: '600', placeholder: t('reviews.placeholder'), value: ui.reviewText || '' }), h('div', { class: 'row end' }, h('button', { class: 'main', type: 'submit' }, t('reviews.post'))));
   box.append(form);
   const list = ui.reviews.reviews.slice().sort((a, b) => b.at - a.at);
   if (!list.length) box.append(emptyState('empty-reviews', t('reviews.none')));
   for (const r of list) {
     box.append(h('div', { class: 'review' },
-      h('div', { class: 'rhead' }, h('span', { class: 'stars' }, stars(r.stars)), h('b', null, r.by), h('span', { class: 'small' }, fmtDate(r.at)), h('span', { class: 'grow' }),
+      h('div', { class: 'rhead' }, h('span', { class: 'stars' }, stars(r.stars)), h('b', null, r.by), r.edited ? h('span', { class: 'small' }, t('reviews.edited')) : null, h('span', { class: 'small' }, fmtDate(r.at)), h('span', { class: 'grow' }),
+        h('button', { class: 'text sm' + (r.helped ? ' on' : ''), type: 'button', onclick: async () => { const n = await act('helpfulReview', { id: r.id }); if (!n.error) loadReviews(g.id); } }, r.helpfulCount ? t('reviews.helpfulCount', { n: r.helpfulCount }) : t('reviews.helpful')),
+        r.mine ? h('button', { class: 'text sm', type: 'button', onclick: () => { ui.stars = r.stars; ui.reviewText = r.text; ui.reviewEditing = true; draw(true); setTimeout(() => $('reviewText')?.focus(), 30); } }, t('reviews.edit')) : null,
+        r.mine ? h('button', { class: 'text sm', type: 'button', onclick: async () => { const n = await act('deleteReview', { id: r.id }); if (!n.error) loadReviews(g.id); } }, t('reviews.delete')) : null,
         r.canHide ? h('button', { class: 'text sm', type: 'button', onclick: async () => { const n = await act('hideReview', { id: r.id, game: g.id }); if (!n.error) loadReviews(g.id); } }, t('community.hide')) : null,
         h('button', { class: 'text sm', type: 'button', onclick: async () => { const why = await promptAsk({ title: t('community.report'), text: t('community.reportWhy') }); if (why == null) return; await act('reportReview', { id: r.id, reason: why }); } }, t('community.report'))),
       h('p', null, r.text)));
@@ -639,8 +642,8 @@ function viewStoreDetail() {
   wrap.append(h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label]) => h('button', { class: 'tab focusable' + (ui.storeTab === id ? ' on' : ''), role: 'tab', type: 'button', onclick: () => { ui.storeTab = id; draw(true); if (id === 'reviews' && !ui.reviews) loadReviews(g.id); if (id === 'discussion' && !ui.posts) loadPosts(g.id); } }, label))));
   if (ui.storeTab === 'about') {
     const desc = h('div', { class: 'detaildesc' });
-    const lead = h('p', { class: 'lead' }, g.shortDescription || ''); lead.style.whiteSpace = 'pre-wrap';
-    const body = h('p', null, g.description || ''); body.style.whiteSpace = 'pre-wrap';
+    const lead = h('p', { class: 'lead', dir: 'auto' }, g.shortDescription || ''); lead.style.whiteSpace = 'pre-wrap';
+    const body = h('p', { dir: 'auto' }, g.description || ''); body.style.whiteSpace = 'pre-wrap';
     desc.append(lead, body);
     if (g.tags?.length) desc.append(h('div', { class: 'chips' }, g.tags.map(tag => h('span', { class: 'badge' }, tag))));
     desc.append(h('h3', { class: 'subhead' }, t('store.screenshots')),
@@ -885,7 +888,7 @@ function viewGame() {
     h('div', { class: 'in' }, g.cover ? h('img', { class: 'coverthumb', src: g.cover, alt: '' }) : null, h('div', { class: 'herotext' },
       h('div', { class: 'row' }, h('span', { class: 'badge brass' }, studio), upcoming ? h('span', { class: 'badge warn' }, t('game.inDevelopment')) : null, g.installed ? h('span', { class: 'badge good' }, t('status.installed')) : null),
       h('h1', null, g.name),
-      g.blurb ? h('p', { class: 'heroblurb' }, g.blurb) : null))));
+      g.blurb ? h('p', { class: 'heroblurb', dir: 'auto' }, g.blurb) : null))));
   // One big Play or Install button, platform marks, score and play time stay in the first screen.
   const canPlay = g.installed || g.kind === 'web' || g.kind === 'external';
   const bigBtn = upcoming
@@ -919,8 +922,8 @@ function viewGame() {
   if (g.waiting) meta.append(h('span', { class: 'badge warn' }, t('game.waiting')));
   if (meta.childNodes.length) wrap.append(meta);
   const desc = h('div', { class: 'detaildesc' });
-  if (g.blurb && !g.flagship) desc.append(h('p', { class: 'lead' }, g.blurb));
-  if (g.description && g.description !== g.blurb) desc.append(h('p', null, g.description));
+  if (g.blurb && !g.flagship) desc.append(h('p', { class: 'lead', dir: 'auto' }, g.blurb));
+  if (g.description && g.description !== g.blurb) desc.append(h('p', { dir: 'auto' }, g.description));
   if (g.tags?.length) desc.append(h('div', { class: 'chips' }, g.tags.map(tag => h('span', { class: 'badge' }, tag))));
   if (g.kind === 'external' && g.path) desc.append(h('p', { class: 'small', style: 'margin-top:10px' }, g.path));
   desc.append(h('h3', { class: 'subhead' }, t('store.screenshots')),
@@ -1263,7 +1266,7 @@ function viewSettings() {
   const speedSel = h('select', { id: 'setSpeed', onchange: e => act('updateSettings', { speedLimitKB: Number(e.target.value) }) },
     ...speeds.map(kb => h('option', { value: String(kb), selected: kb === curSpeed }, kb ? (kb >= 1024 ? (kb / 1024) + ' MB/s' : kb + ' KB/s') : t('downloads.noLimit'))));
   wrap.append(sec(t('settings.secDownloads')), h('div', { class: 'settings-grid' },
-    h('div', { class: 'panel' }, h('h3', null, t('downloads.title')),
+    h('div', { class: 'panel' },
       h('label', { class: 'inline' }, h('span', null, t('downloads.speedLimit')), speedSel),
       h('p', { class: 'small', style: 'margin-top:6px' }, t('downloads.queueNote'))),
     h('div', { class: 'panel' }, h('div', { class: 'row' }, h('h3', null, t('storage.installFolder')), h('span', { class: 'badge ' + (s.installDir ? 'brass' : 'dim') }, s.installDir ? t('storage.installFolder') : t('storage.installFolderDefault'))),

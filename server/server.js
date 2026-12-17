@@ -53,7 +53,7 @@ function safeEqual(a, b) {
 const RATE_WINDOW = 10 * 60 * 1000;
 const RATE_MAX = 10;
 const RATE_REGISTER_MAX = 20;
-const TOO_MANY = 'Too many tries. Wait a few minutes and try again.';
+const TOO_MANY = 'rate.limit';
 const tries = new Map();
 function clientIp(req) {
   const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
@@ -120,12 +120,24 @@ function send(res, status, body, headers = {}) {
   res.end(data);
 }
 const ok = (res, extra = {}) => send(res, 200, { ok: true, ...extra });
-const fail = (res, status, error) => send(res, status, { ok: false, error });
+const ERROR_LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+const errorTables = {};
+function errorTable(code) {
+  if (errorTables[code]) return errorTables[code];
+  try { return (errorTables[code] = JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', code + '.json'), 'utf8'))); }
+  catch { return {}; }
+}
+function errorText(res, key) {
+  const lang = ERROR_LANGS.includes(res._oasisLang) ? res._oasisLang : 'en';
+  const table = errorTable(lang);
+  return table[key] || errorTable('en')[key] || 'server.problem';
+}
+const fail = (res, status, code) => send(res, status, { ok: false, error: errorText(res, code), code });
 function readBody(req, limit = 2e6) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > limit) { reject(Object.assign(new Error('Request is too big.'), { status: 413 })); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(Object.assign(new Error('Bad JSON.'), { status: 400 })); } });
+    req.on('data', c => { size += c.length; if (size > limit) { reject(Object.assign(new Error('Request is too big.'), { status: 413, code: 'request.big' })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(Object.assign(new Error('Bad JSON.'), { status: 400, code: 'request.bad' })); } });
     req.on('error', reject);
   });
 }
@@ -142,6 +154,53 @@ function gameById(id) {
   return (catalog().games || []).find(g => g.id === id || g.slug === id);
 }
 
+/* ---------- store text in the player's language (English stays the fallback) ---------- */
+const STORE_LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+const storeLocCache = {};
+function storeLoc(lang) {
+  const code = STORE_LANGS.includes(lang) ? lang : 'en';
+  if (storeLocCache[code]) return storeLocCache[code];
+  try { return (storeLocCache[code] = JSON.parse(fs.readFileSync(path.join(STORE_DIR, 'i18n', code + '.json'), 'utf8'))); }
+  catch { return (storeLocCache[code] = {}); }
+}
+function pickLang(req, url) {
+  const h = String(req.headers['x-oasis-lang'] || '').toLowerCase();
+  const q = String((url && url.searchParams.get('lang')) || '').toLowerCase();
+  const pick = STORE_LANGS.includes(h) ? h : (STORE_LANGS.includes(q) ? q : 'en');
+  return pick;
+}
+const CARAVAN_BASE = [
+  { id: 'jerusalem', slug: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', studio: 'Caravan Games', flagship: true, free: true,
+    shortDescription: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.',
+    description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.',
+    tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'] },
+  { id: 'age-of-sail', slug: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', studio: 'Caravan Games', flagship: true, free: true,
+    shortDescription: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.',
+    description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.',
+    tags: ['Naval', 'Adventure', 'Open World', 'In development', 'Caravan Games'] },
+  { id: 'casino', slug: 'casino', name: 'Play Chip Casino', developer: 'Caravan Games', studio: 'Caravan Games', free: true,
+    shortDescription: 'Cards, tables, races, poker and more with pretend chips, never real money. Shared with friends, so it needs the internet.',
+    description: 'Cards, tables, races, poker and more with pretend chips, never real money. Play Chip Casino is shared with friends, so it needs the internet.',
+    tags: ['Casino', 'Cards', 'Multiplayer', 'Free'] },
+];
+function localizeTags(tags, loc) {
+  const map = (loc && loc.tags) || {};
+  return (Array.isArray(tags) ? tags : []).map(tag => map[tag] || tag);
+}
+function localizedStoreGame(g, lang) {
+  const loc = storeLoc(lang) || {};
+  const t = (loc.games && loc.games[g.slug]) || {};
+  return { ...g, shortDescription: t.shortDescription || g.shortDescription,
+    description: (loc.games && loc.games[g.slug] && t.description) || g.description, tags: localizeTags(g.tags, loc) };
+}
+function caravanGames(lang) {
+  const loc = storeLoc(lang) || {};
+  return CARAVAN_BASE.map(c => {
+    const t = (loc.games && loc.games[c.id]) || {};
+    return { ...c, shortDescription: t.shortDescription || c.shortDescription, description: t.description || c.description, tags: localizeTags(c.tags, loc) };
+  });
+}
+
 /* ---------- API ---------- */
 const routes = [];
 const route = (method, pattern, handler) => routes.push({ method, pattern, handler });
@@ -153,11 +212,11 @@ route('POST', /^\/api\/oasis\/register$/, async (req, res, m, body) => {
   if (tooMany(regLimit)) return fail(res, 429, TOO_MANY);
   noteFail(regLimit);
   const name = String(body.name || '').trim();
-  if (!validName(name)) return fail(res, 400, 'Use 2 to 16 letters, numbers, spaces, - or _.');
-  if (String(body.password || '').length < 8) return fail(res, 400, 'Use a password of 8 characters or more.');
-  if (String(body.password || '').length > MAX_PASSWORD) return fail(res, 400, 'Use a password of 200 characters or less.');
+  if (!validName(name)) return fail(res, 400, 'name.invalid');
+  if (String(body.password || '').length < 8) return fail(res, 400, 'pass.short');
+  if (String(body.password || '').length > MAX_PASSWORD) return fail(res, 400, 'pass.long');
   const id = key(name);
-  if (db.accounts[id]) return fail(res, 409, 'That name is taken. Sign in, or pick another name.');
+  if (db.accounts[id]) return fail(res, 409, 'name.taken');
   const { salt, hash } = hashPassword(body.password);
   const first = Object.keys(db.accounts).length === 0;
   const account = { name, salt, hash, key: rand(24), createdAt: now(), bio: '', avatar: '', background: '', equipped: {}, unlocked: {}, playtime: {}, lastPlayed: {},
@@ -172,18 +231,18 @@ function signInAccount(req, body) {
   const name = String(body.name || '').trim(), id = key(name);
   const account = db.accounts[id];
   const limit = rateKey(req, 'signin', id);
-  if (tooMany(limit)) return { status: 429, error: TOO_MANY };
-  if (!account) { noteFail(limit); return { status: 404, error: 'No account with that name. Choose a name and a password to make one.' }; }
+  if (tooMany(limit)) return { status: 429, code: 'rate.limit' };
+  if (!account) { noteFail(limit); return { status: 404, code: 'signin.noAccount' }; }
   if (body.key && account.key && safeEqual(body.key, account.key)) { clearTries(limit); return { account }; }
-  if (!body.password) return { status: 401, error: 'Enter your password.', needsPassword: true };
-  if (String(body.password).length > MAX_PASSWORD || !checkPassword(account, body.password)) { noteFail(limit); return { status: 401, error: 'That password is not right.' }; }
+  if (!body.password) return { status: 401, code: 'password.enter', needsPassword: true };
+  if (String(body.password).length > MAX_PASSWORD || !checkPassword(account, body.password)) { noteFail(limit); return { status: 401, code: 'password.wrong' }; }
   clearTries(limit);
   return { account };
 }
 
 route('POST', /^\/api\/oasis\/signin$/, async (req, res, m, body) => {
   const got = signInAccount(req, body);
-  if (got.error) return fail(res, got.status, got.error);
+  if (got.code) return fail(res, got.status, got.code);
   const token = newSession(key(got.account.name));
   save();
   ok(res, { session: token, name: got.account.name, key: got.account.key, account: publicAccount(got.account) });
@@ -197,32 +256,32 @@ route('POST', /^\/api\/oasis\/signout$/, async (req, res) => {
 
 route('GET', /^\/api\/oasis\/me$/, async (req, res) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   ok(res, { account: publicAccount(a) });
 });
 
 route('POST', /^\/api\/oasis\/profile$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   if (typeof body.bio === 'string') a.bio = body.bio.slice(0, 300);
   if (body.language !== undefined) {
-    if (!LANGUAGES.includes(body.language)) return fail(res, 400, 'Unknown language.');
+    if (!LANGUAGES.includes(body.language)) return fail(res, 400, 'lang.unknown');
     a.language = body.language;
   }
   if (typeof body.avatar === 'string') {
-    if (body.avatar && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(body.avatar)) return fail(res, 400, 'Use a PNG, JPEG or WebP picture.');
-    if (body.avatar.length > 300000) return fail(res, 400, 'That picture is too big. Use one under 200 KB.');
+    if (body.avatar && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(body.avatar)) return fail(res, 400, 'picture.bad');
+    if (body.avatar.length > 300000) return fail(res, 400, 'picture.big');
     a.avatar = body.avatar;
   }
   if (typeof body.background === 'string') {
-    if (body.background && !/^[a-z0-9_-]{1,60}$/.test(body.background)) return fail(res, 400, 'Unknown background.');
+    if (body.background && !/^[a-z0-9_-]{1,60}$/.test(body.background)) return fail(res, 400, 'background.unknown');
     a.background = body.background;
   }
   if (body.equipped && typeof body.equipped === 'object') {
     a.equipped = {};
     for (const [game, choice] of Object.entries(body.equipped)) {
       if (typeof choice !== 'string' || !/^[a-z0-9_-]{1,40}$/i.test(choice)) continue;
-      if (!a.unlocked?.[game]?.includes(choice)) return fail(res, 403, 'That item is still locked. Play the game to unlock it.');
+      if (!a.unlocked?.[game]?.includes(choice)) return fail(res, 403, 'item.locked');
       a.equipped[game] = choice;
     }
   }
@@ -232,26 +291,26 @@ route('POST', /^\/api\/oasis\/profile$/, async (req, res, m, body) => {
 /* Games a player added to their library. Visible on every device signed in to the same account. */
 route('POST', /^\/api\/oasis\/library$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   let list = cleanLibrary(a.library);
   if (typeof body.add === 'string') {
     const id = body.add;
-    if (!/^[a-z0-9-]{1,60}$/.test(id) || !gameById(id)) return fail(res, 404, 'Unknown game.');
+    if (!/^[a-z0-9-]{1,60}$/.test(id) || !gameById(id)) return fail(res, 404, 'game.unknown');
     if (!list.includes(id)) list.push(id);
   } else if (typeof body.remove === 'string') {
     list = list.filter(x => x !== body.remove);
   } else if (Array.isArray(body.set)) {
     list = cleanLibrary(body.set).filter(id => gameById(id));
-  } else return fail(res, 400, 'Say which game to add or remove.');
+  } else return fail(res, 400, 'library.say');
   a.library = list;
   save(); ok(res, { library: list, account: publicAccount(a) });
 });
 
 route('POST', /^\/api\/oasis\/unlock$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const game = String(body.game || ''), item = String(body.item || '');
-  if (!/^[a-z0-9-]{1,40}$/.test(game) || !/^[a-z0-9_-]{1,40}$/i.test(item)) return fail(res, 400, 'Unknown unlock.');
+  if (!/^[a-z0-9-]{1,40}$/.test(game) || !/^[a-z0-9_-]{1,40}$/i.test(item)) return fail(res, 400, 'unlock.unknown');
   a.unlocked ||= {}; a.unlocked[game] ||= [];
   if (!a.unlocked[game].includes(item)) a.unlocked[game].push(item);
   save(); ok(res, { unlocked: a.unlocked });
@@ -259,9 +318,9 @@ route('POST', /^\/api\/oasis\/unlock$/, async (req, res, m, body) => {
 
 route('POST', /^\/api\/oasis\/playtime$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const game = String(body.game || '').slice(0, 60), seconds = Math.min(86400, Math.max(0, Number(body.seconds) || 0));
-  if (!game) return fail(res, 400, 'Missing game.');
+  if (!game) return fail(res, 400, 'game.missing');
   a.playtime ||= {}; a.lastPlayed ||= {};
   a.playtime[game] = Math.round((a.playtime[game] || 0) + seconds);
   a.lastPlayed[game] = now();
@@ -271,7 +330,7 @@ route('POST', /^\/api\/oasis\/playtime$/, async (req, res, m, body) => {
 /* friends */
 route('GET', /^\/api\/oasis\/friends$/, async (req, res) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const list = (a.friends || []).filter(n => db.accounts[n]).map(n => {
     const f = db.accounts[n];
     return { name: f.name, avatar: f.avatar || '', owner: !!isOwner(f), friends: (f.friends || []).includes(key(a.name)), online: Object.values(db.sessions).some(s => s.name === n && s.expires > now()) };
@@ -280,7 +339,7 @@ route('GET', /^\/api\/oasis\/friends$/, async (req, res) => {
 });
 route('GET', /^\/api\/oasis\/people$/, async (req, res, m, body, url) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const q = key(url.searchParams.get('q') || '');
   if (q.length < 2) return ok(res, { people: [] });
   const me = key(a.name);
@@ -290,28 +349,28 @@ route('GET', /^\/api\/oasis\/people$/, async (req, res, m, body, url) => {
 });
 route('POST', /^\/api\/oasis\/friends\/add$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const other = db.accounts[key(body.name)];
-  if (!other) return fail(res, 404, 'No account with that name.');
-  if (other === a) return fail(res, 400, 'You cannot add yourself.');
+  if (!other) return fail(res, 404, 'friend.none');
+  if (other === a) return fail(res, 400, 'friend.self');
   a.friends ||= [];
   if (!a.friends.includes(key(other.name))) a.friends.push(key(other.name));
   save(); ok(res, { friends: publicAccount(a).friends });
 });
 route('POST', /^\/api\/oasis\/friends\/remove$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   a.friends = (a.friends || []).filter(n => n !== key(body.name));
   save(); ok(res, { friends: a.friends });
 });
 route('POST', /^\/api\/oasis\/messages$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const to = db.accounts[key(body.to)];
-  if (!to) return fail(res, 404, 'No account with that name.');
-  if (!(a.friends || []).includes(key(to.name)) || !(to.friends || []).includes(key(a.name))) return fail(res, 403, 'You both need to add each other first.');
+  if (!to) return fail(res, 404, 'friend.none');
+  if (!(a.friends || []).includes(key(to.name)) || !(to.friends || []).includes(key(a.name))) return fail(res, 403, 'friend.mutual');
   const text = String(body.text || '').trim().slice(0, 500);
-  if (!text) return fail(res, 400, 'Write a message first.');
+  if (!text) return fail(res, 400, 'message.empty');
   const convo = [key(a.name), key(to.name)].sort().join('|');
   db.messages[convo] ||= [];
   db.messages[convo].push({ from: a.name, text, at: now() });
@@ -320,9 +379,9 @@ route('POST', /^\/api\/oasis\/messages$/, async (req, res, m, body) => {
 });
 route('GET', /^\/api\/oasis\/messages$/, async (req, res, m, body, url) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const other = db.accounts[key(url.searchParams.get('with') || '')];
-  if (!other) return fail(res, 404, 'No account with that name.');
+  if (!other) return fail(res, 404, 'friend.none');
   const convo = [key(a.name), key(other.name)].sort().join('|');
   ok(res, { messages: (db.messages[convo] || []).map(x => ({ ...x, mine: x.from === a.name })) });
 });
@@ -331,37 +390,76 @@ route('GET', /^\/api\/oasis\/messages$/, async (req, res, m, body, url) => {
 function visible(item, viewer) {
   return !item.hidden || (viewer && (isOwner(viewer) || key(viewer.name) === key(item.by)));
 }
+function reviewOut(r, viewer) {
+  const helpedBy = Array.isArray(r.helpful) ? r.helpful : [];
+  return { ...r, helpful: undefined, helpfulCount: helpedBy.length, helped: !!viewer && helpedBy.includes(key(viewer.name)),
+    mine: !!viewer && key(viewer.name) === key(r.by), canHide: !!viewer && (isOwner(viewer) || key(viewer.name) === key(r.by)) };
+}
 function summariseReviews(gameId, viewer) {
   const list = (db.reviews[gameId] || []).filter(r => visible(r, viewer));
   const score = list.length ? list.reduce((s, r) => s + r.stars, 0) / list.length : 0;
-  return { reviews: list.map(r => ({ ...r, mine: !!viewer && key(viewer.name) === key(r.by), canHide: !!viewer && (isOwner(viewer) || key(viewer.name) === key(r.by)) })), score: Math.round(score * 10) / 10, count: list.length };
+  return { reviews: list.map(r => reviewOut(r, viewer)), score: Math.round(score * 10) / 10, count: list.length };
 }
+function findReview(id) {
+  const gameId = Object.keys(db.reviews).find(g => db.reviews[g].some(x => x.id === id));
+  if (!gameId) return null;
+  return { gameId, item: db.reviews[gameId].find(x => x.id === id) };
+}
+route('GET', /^\/api\/oasis\/me\/reviews$/, async (req, res) => {
+  const a = sessionAccount(req);
+  if (!a) return fail(res, 401, 'signin.first');
+  const mine = [];
+  for (const [gameId, list] of Object.entries(db.reviews)) {
+    for (const r of list) if (key(r.by) === key(a.name)) mine.push({ ...reviewOut(r, a), gameId, game: gameById(gameId)?.name || gameId });
+  }
+  ok(res, { reviews: mine.sort((x, y) => y.at - x.at) });
+});
 route('GET', /^\/api\/oasis\/games\/([a-z0-9-]{1,60})\/reviews$/, async (req, res, m) => {
   const viewer = sessionAccount(req);
   ok(res, summariseReviews(m[1], viewer));
 });
 route('POST', /^\/api\/oasis\/games\/([a-z0-9-]{1,60})\/reviews$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first to write a review.');
+  if (!a) return fail(res, 401, 'review.signin');
   const gameId = m[1];
-  if (!gameById(gameId)) return fail(res, 404, 'Unknown game.');
+  if (!gameById(gameId)) return fail(res, 404, 'game.unknown');
   const stars = Math.round(Number(body.stars));
   const text = String(body.text || '').trim().slice(0, 600);
-  if (!(stars >= 1 && stars <= 5)) return fail(res, 400, 'Choose 1 to 5 stars.');
-  if (text.length < 3) return fail(res, 400, 'Write a short review.');
+  if (!(stars >= 1 && stars <= 5)) return fail(res, 400, 'review.stars');
+  if (text.length < 3) return fail(res, 400, 'review.short');
   db.reviews[gameId] ||= [];
   const old = db.reviews[gameId].find(r => key(r.by) === key(a.name));
   if (old) Object.assign(old, { stars, text, at: now(), hidden: false, edited: true });
-  else db.reviews[gameId].push({ id: 'r-' + rand(6), by: a.name, stars, text, at: now(), hidden: false });
+  else db.reviews[gameId].push({ id: 'r-' + rand(6), by: a.name, stars, text, at: now(), hidden: false, helpful: [] });
   save(); ok(res, summariseReviews(gameId, a));
+});
+route('POST', /^\/api\/oasis\/reviews\/(r-[0-9a-f]{12})\/helpful$/, async (req, res, m) => {
+  const a = sessionAccount(req);
+  if (!a) return fail(res, 401, 'signin.first');
+  const found = findReview(m[1]);
+  if (!found || !visible(found.item, a)) return fail(res, 404, 'review.gone');
+  if (!Array.isArray(found.item.helpful)) found.item.helpful = [];
+  const who = key(a.name);
+  found.item.helpful = found.item.helpful.includes(who) ? found.item.helpful.filter(x => x !== who) : [...found.item.helpful, who];
+  save(); ok(res, summariseReviews(found.gameId, a));
+});
+route('DELETE', /^\/api\/oasis\/reviews\/(r-[0-9a-f]{12})$/, async (req, res, m) => {
+  const a = sessionAccount(req);
+  if (!a) return fail(res, 401, 'signin.first');
+  const found = findReview(m[1]);
+  if (!found) return fail(res, 404, 'review.gone');
+  if (!isOwner(a) && key(a.name) !== key(found.item.by)) return fail(res, 403, 'hide.denied');
+  db.reviews[found.gameId] = db.reviews[found.gameId].filter(x => x.id !== m[1]);
+  for (const [id, rep] of Object.entries(db.reports)) if (rep && rep.item === m[1]) delete db.reports[id];
+  save(); ok(res, summariseReviews(found.gameId, a));
 });
 function reportItem(res, collection, id, by, reason, viewer) {
   const list = db[collection];
   const gameId = Object.keys(list).find(g => list[g].some(x => x.id === id));
-  if (!gameId) return fail(res, 404, 'That item no longer exists.');
+  if (!gameId) return fail(res, 404, 'item.gone');
   const item = list[gameId].find(x => x.id === id);
-  if (!item) return fail(res, 404, 'That item no longer exists.');
-  if (key(by) === key(item.by)) return fail(res, 400, 'You cannot report your own post.');
+  if (!item) return fail(res, 404, 'item.gone');
+  if (key(by) === key(item.by)) return fail(res, 400, 'report.own');
   // one report per person for each item
   const already = Object.values(db.reports).some(x => x && x.item === id && key(x.by) === key(by));
   if (!already) {
@@ -376,15 +474,15 @@ function reportItem(res, collection, id, by, reason, viewer) {
   save(); ok(res, { reported: true });
 }
 route('POST', /^\/api\/oasis\/reviews\/(r-[0-9a-f]{12})\/report$/, async (req, res, m, body) => {
-  const a = sessionAccount(req); if (!a) return fail(res, 401, 'Sign in first.');
+  const a = sessionAccount(req); if (!a) return fail(res, 401, 'signin.first');
   reportItem(res, 'reviews', m[1], a.name, body.reason, a);
 });
 route('POST', /^\/api\/oasis\/reviews\/(r-[0-9a-f]{12})\/hide$/, async (req, res, m) => {
-  const a = sessionAccount(req); if (!a) return fail(res, 401, 'Sign in first.');
+  const a = sessionAccount(req); if (!a) return fail(res, 401, 'signin.first');
   const gameId = Object.keys(db.reviews).find(g => db.reviews[g].some(x => x.id === m[1]));
-  if (!gameId) return fail(res, 404, 'That review no longer exists.');
+  if (!gameId) return fail(res, 404, 'review.gone');
   const item = db.reviews[gameId].find(x => x.id === m[1]);
-  if (!isOwner(a) && key(a.name) !== key(item.by)) return fail(res, 403, 'Only its author or the owner can hide it.');
+  if (!isOwner(a) && key(a.name) !== key(item.by)) return fail(res, 403, 'hide.denied');
   item.hidden = true; save(); ok(res, summariseReviews(gameId, a));
 });
 function summarisePosts(gameId, viewer) {
@@ -397,39 +495,40 @@ route('GET', /^\/api\/oasis\/games\/([a-z0-9-]{1,60})\/posts$/, async (req, res,
 });
 route('POST', /^\/api\/oasis\/games\/([a-z0-9-]{1,60})\/posts$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first to post.');
+  if (!a) return fail(res, 401, 'post.signin');
   const gameId = m[1];
-  if (!gameById(gameId)) return fail(res, 404, 'Unknown game.');
+  if (!gameById(gameId)) return fail(res, 404, 'game.unknown');
   const text = String(body.text || '').trim().slice(0, 1500);
-  if (text.length < 2) return fail(res, 400, 'Write a message first.');
+  if (text.length < 2) return fail(res, 400, 'message.empty');
   const parent = body.parent ? String(body.parent).slice(0, 30) : null;
   db.posts[gameId] ||= [];
-  if (parent && !db.posts[gameId].some(p => p.id === parent)) return fail(res, 404, 'The post you reply to no longer exists.');
+  if (parent && !db.posts[gameId].some(p => p.id === parent)) return fail(res, 404, 'reply.gone');
   db.posts[gameId].push({ id: 'p-' + rand(6), by: a.name, text, parent, at: now(), hidden: false });
   save(); ok(res, summarisePosts(gameId, a));
 });
 route('POST', /^\/api\/oasis\/posts\/(p-[0-9a-f]{12})\/report$/, async (req, res, m, body) => {
-  const a = sessionAccount(req); if (!a) return fail(res, 401, 'Sign in first.');
+  const a = sessionAccount(req); if (!a) return fail(res, 401, 'signin.first');
   reportItem(res, 'posts', m[1], a.name, body.reason, a);
 });
 route('POST', /^\/api\/oasis\/posts\/(p-[0-9a-f]{12})\/hide$/, async (req, res, m) => {
-  const a = sessionAccount(req); if (!a) return fail(res, 401, 'Sign in first.');
+  const a = sessionAccount(req); if (!a) return fail(res, 401, 'signin.first');
   const gameId = Object.keys(db.posts).find(g => db.posts[g].some(x => x.id === m[1]));
-  if (!gameId) return fail(res, 404, 'That post no longer exists.');
+  if (!gameId) return fail(res, 404, 'post.gone');
   const item = db.posts[gameId].find(x => x.id === m[1]);
-  if (!isOwner(a) && key(a.name) !== key(item.by)) return fail(res, 403, 'Only its author or the owner can hide it.');
+  if (!isOwner(a) && key(a.name) !== key(item.by)) return fail(res, 403, 'hide.denied');
   item.hidden = true; save(); ok(res, summarisePosts(gameId, a));
 });
 
 /* ---------- store, downloads, studio uploads ---------- */
-route('GET', /^\/api\/oasis\/store$/, async (req, res) => {
+route('GET', /^\/api\/oasis\/store$/, async (req, res, m, body, url) => {
+  const lang = pickLang(req, url);
   const games = (catalog().games || []).map(g => ({
-    ...g,
+    ...localizedStoreGame(g, lang),
     downloadsCount: db.downloads[g.id]?.total || 0,
     iconUrl: '/store/' + g.icon, coverUrl: g.cover ? '/store/' + g.cover : '/store/' + g.icon, bannerUrl: g.banner ? '/store/' + g.banner : '', screenshotUrls: (g.screenshots || []).map(s => '/store/' + s),
     licenseText: readLicense(g.licenseFile),
   }));
-  ok(res, { updated: catalog().updated, games });
+  ok(res, { updated: catalog().updated, lang, games, caravan: caravanGames(lang) });
 });
 function readLicense(rel) {
   try {
@@ -441,7 +540,7 @@ function readLicense(rel) {
 route('POST', /^\/api\/oasis\/downloads\/event$/, async (req, res, m, body) => {
   const game = gameById(body.game);
   const platform = ['mac', 'win', 'linux', 'web'].includes(body.platform) ? body.platform : 'unknown';
-  if (!game || !/^(store|jerusalem|age-of-sail|casino)/.test(String(body.game))) return fail(res, 400, 'Unknown game.');
+  if (!game || !/^(store|jerusalem|age-of-sail|casino)/.test(String(body.game))) return fail(res, 400, 'game.unknown');
   db.downloads[body.game] ||= { total: 0, platforms: {} };
   db.downloads[body.game].total++;
   db.downloads[body.game].platforms[platform] = (db.downloads[body.game].platforms[platform] || 0) + 1;
@@ -449,8 +548,8 @@ route('POST', /^\/api\/oasis\/downloads\/event$/, async (req, res, m, body) => {
 });
 route('GET', /^\/api\/oasis\/studio\/stats$/, async (req, res) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
-  if (!isOwner(a)) return fail(res, 403, 'Only the studio owner can see this.');
+  if (!a) return fail(res, 401, 'signin.first');
+  if (!isOwner(a)) return fail(res, 403, 'owner.stats');
   const accounts = Object.values(db.accounts).map(x => ({ name: x.name, createdAt: x.createdAt, owner: !!isOwner(x), playtime: Object.values(x.playtime || {}).reduce((s, n) => s + n, 0), friends: (x.friends || []).length }));
   const store = (catalog().games || []).map(g => ({ id: g.id, name: g.name, downloads: db.downloads[g.id]?.total || 0, platforms: db.downloads[g.id]?.platforms || {}, reviews: (db.reviews[g.id] || []).filter(r => !r.hidden).length }));
   const totals = { accounts: accounts.length, downloads: Object.values(db.downloads).reduce((s, d) => s + d.total, 0), uploads: db.uploads.length, reports: Object.keys(db.reports).length };
@@ -458,20 +557,20 @@ route('GET', /^\/api\/oasis\/studio\/stats$/, async (req, res) => {
 });
 route('GET', /^\/api\/oasis\/studio\/uploads$/, async (req, res) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
+  if (!a) return fail(res, 401, 'signin.first');
   const visibleUploads = isOwner(a) ? db.uploads : db.uploads.filter(u => u.published);
   ok(res, { uploads: visibleUploads });
 });
 route('POST', /^\/api\/oasis\/studio\/uploads$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
-  if (!isOwner(a)) return fail(res, 403, 'Only the studio owner can upload.');
+  if (!a) return fail(res, 401, 'signin.first');
+  if (!isOwner(a)) return fail(res, 403, 'owner.upload');
   const kind = String(body.kind || '');
-  if (!['launcher-build', 'store-game', 'game-art', 'site-update'].includes(kind)) return fail(res, 400, 'Unknown upload kind.');
+  if (!['launcher-build', 'store-game', 'game-art', 'site-update'].includes(kind)) return fail(res, 400, 'upload.kind');
   const title = String(body.title || '').trim().slice(0, 100);
-  if (!title) return fail(res, 400, 'Give the upload a title.');
+  if (!title) return fail(res, 400, 'upload.title');
   const url = String(body.url || '').trim().slice(0, 500);
-  if (url && !/^https:\/\//.test(url)) return fail(res, 400, 'The link must start with https://');
+  if (url && !/^https:\/\//.test(url)) return fail(res, 400, 'upload.link');
   const upload = { id: 'u-' + rand(6), kind, title, version: String(body.version || '').slice(0, 30), notes: String(body.notes || '').slice(0, 2000),
     url, platform: ['mac', 'win', 'linux', 'all'].includes(body.platform) ? body.platform : 'all', game: String(body.game || '').slice(0, 60),
     published: body.published !== false, by: a.name, at: now() };
@@ -481,8 +580,8 @@ route('POST', /^\/api\/oasis\/studio\/uploads$/, async (req, res, m, body) => {
 });
 route('DELETE', /^\/api\/oasis\/studio\/uploads\/(u-[0-9a-f]{12})$/, async (req, res, mm) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in first.');
-  if (!isOwner(a)) return fail(res, 403, 'Only the studio owner can delete uploads.');
+  if (!a) return fail(res, 401, 'signin.first');
+  if (!isOwner(a)) return fail(res, 403, 'owner.delete');
   db.uploads = db.uploads.filter(u => u.id !== mm[1]);
   save(); ok(res);
 });
@@ -490,20 +589,20 @@ route('DELETE', /^\/api\/oasis\/studio\/uploads\/(u-[0-9a-f]{12})$/, async (req,
 /* ---------- old launcher protocol (kept so older launchers still sign in) ---------- */
 route('POST', /^\/api\/studio\/signin$/, async (req, res, m, body) => {
   const name = String(body.name || '').trim();
-  if (!name) return fail(res, 400, 'Enter your name.');
+  if (!name) return fail(res, 400, 'name.enter');
   let account = db.accounts[key(name)];
   if (!account) {
     const regLimit = rateKey(req, 'register', '');
     if (tooMany(regLimit)) return fail(res, 429, TOO_MANY);
     noteFail(regLimit);
-    if (!validName(name)) return fail(res, 400, 'Use 2 to 16 letters, numbers, spaces, - or _.');
-    if (String(body.password || '').length < 8) return fail(res, 400, 'Use a password of 8 characters or more.');
-    if (String(body.password || '').length > MAX_PASSWORD) return fail(res, 400, 'Use a password of 200 characters or less.');
+    if (!validName(name)) return fail(res, 400, 'name.invalid');
+    if (String(body.password || '').length < 8) return fail(res, 400, 'pass.short');
+    if (String(body.password || '').length > MAX_PASSWORD) return fail(res, 400, 'pass.long');
     const made = await onRegister(name, body.password);
     account = made;
   } else {
     const got = signInAccount(req, body);
-    if (got.error) return send(res, got.status, { error: got.error, upgrade: false });
+    if (got.code) return send(res, got.status, { ok: false, code: got.code, error: errorText(res, got.code), upgrade: false });
   }
   const token = newSession(key(account.name));
   save();
@@ -516,9 +615,9 @@ let onRegister = async (name, password) => {
   db.accounts[key(name)] = account;
   return account;
 };
-route('POST', /^\/api\/studio\/launcher$/, async (req, res, m, body) => {
+route('POST', /^\/api\/studio\/launcher$/, async (req, res, m, body, url) => {
   const a = sessionAccount(req);
-  if (!a) return fail(res, 401, 'Sign in again.');
+  if (!a) return fail(res, 401, 'signin.again');
   const other = String(body.name || '').trim();
   if (body.do === 'search' && other) {
     return ok(res, { found: Object.values(db.accounts).filter(x => key(x.name) !== key(a.name) && key(x.name).includes(key(other))).slice(0, 20).map(x => ({ name: x.name })) });
@@ -526,7 +625,7 @@ route('POST', /^\/api\/studio\/launcher$/, async (req, res, m, body) => {
   if (body.do === 'friend' && other) { const o = db.accounts[key(other)]; if (o) { a.friends ||= []; if (!a.friends.includes(key(o.name))) a.friends.push(key(o.name)); save(); } }
   if (body.do === 'unfriend' && other) { a.friends = (a.friends || []).filter(n => n !== key(other)); save(); }
   ok(res, { owner: isOwner(a), people: (a.friends || []).map(n => db.accounts[n]).filter(Boolean).map(x => ({ name: x.name, online: true, picture: 0 })),
-    games: (catalog().games || []).map(g => ({ id: g.id, kind: 'program', name: g.name, blurb: g.shortDescription, url: g.projectUrl, files: {}, run: {}, by: 'Oasis Store' })),
+    games: (catalog().games || []).map(g => ({ id: g.id, kind: 'program', name: g.name, blurb: localizedStoreGame(g, pickLang(req, url)).shortDescription, url: g.projectUrl, files: {}, run: {}, by: 'Oasis Store' })),
     played: a.playtime || {}, picture: 0, upgrade: false });
 });
 
@@ -597,8 +696,9 @@ function serveStatic(req, res, url) {
 
 function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
+  res._oasisLang = pickLang(req, url);
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Oasis-Lang');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
@@ -613,9 +713,9 @@ function handler(req, res) {
         if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
         await r.handler(req, res, m, body, url);
       })
-      .catch(e => { if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'The server hit a problem.'); if (!e.status) console.error(e); });
+      .catch(e => { if (!res.headersSent) fail(res, e.status || 500, e.code || (e.status ? 'server.problem' : 'server.problem')); if (!e.status) console.error(e); });
   }
-  if (url.pathname.startsWith('/api/')) return fail(res, 404, 'No such address.');
+  if (url.pathname.startsWith('/api/')) return fail(res, 404, 'notfound');
   return serveStatic(req, res, url);
 }
 

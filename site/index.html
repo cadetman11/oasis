@@ -106,15 +106,35 @@
           <span id="profileAvatar" class="avatar big"></span>
           <div><h3 id="profileName"></h3><p id="profileMeta" class="hint"></p></div>
         </div>
-        <label><span data-i18n="web.profilePicture">Profile picture</span> <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-        <label><span data-i18n="web.aboutYou">About you</span> <textarea id="profileBio" maxlength="300" rows="3" placeholder="A few words about you…" data-i18n-ph="profile.bioPlaceholder"></textarea></label>
-        <div class="row"><button class="btn primary" id="saveProfile" type="button" data-i18n="common.save">Save</button><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
         <div id="profileStats" class="stats"></div>
-        <div id="profileUnlocks" class="unlocks"></div>
-        <h3 class="acct-lib-title" data-i18n="web.acctLibrary">Your library</h3>
-        <p class="hint" data-i18n="web.acctLibraryHint">Games you add here and in the phone app show on your account.</p>
-        <div id="profileLibrary" class="profile-library"></div>
-        <div id="profileLangToggle"></div>
+        <div class="profile-grid">
+          <section class="acct-card">
+            <h3 data-i18n="web.aboutYou">About you</h3>
+            <label><span data-i18n="web.profilePicture">Profile picture</span> <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <label><span data-i18n="web.aboutYou">About you</span> <textarea id="profileBio" maxlength="300" rows="3" placeholder="A few words about you…" data-i18n-ph="profile.bioPlaceholder"></textarea></label>
+            <div class="row"><button class="btn primary" id="saveProfile" type="button" data-i18n="common.save">Save</button><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
+            <div id="profileUnlocks" class="unlocks"></div>
+            <div id="profileLangToggle"></div>
+          </section>
+          <section class="acct-card">
+            <h3 class="acct-lib-title" data-i18n="web.acctLibrary">Your library</h3>
+            <p class="hint" data-i18n="web.acctLibraryHint">Games you add here and in the phone app show on your account.</p>
+            <div id="profileLibrary" class="profile-library"></div>
+          </section>
+          <section class="acct-card">
+            <h3 data-i18n="web.acctFriends">Your friends</h3>
+            <p class="hint" data-i18n="web.acctFriendsHint">Search for players and add them as friends.</p>
+            <div id="profileFriends" class="profile-friends"></div>
+            <label class="search"><span class="sr" data-i18n="web.peopleSearch">Search for players</span><input id="friendSearch" type="search" placeholder="Search for players" data-i18n-ph="web.peopleSearch" maxlength="16" autocomplete="off"></label>
+            <div id="friendResults" class="profile-friends"></div>
+            <p id="friendNote" class="note" role="status"></p>
+          </section>
+          <section class="acct-card">
+            <h3 data-i18n="web.acctReviews">Your reviews</h3>
+            <p class="hint" data-i18n="web.acctReviewsHint">Reviews you wrote on games. You can edit or delete them here.</p>
+            <div id="profileReviews" class="profile-reviews"></div>
+          </section>
+        </div>
         <p id="profileNote" class="note" role="status"></p>
       </div>
     </div>
@@ -135,7 +155,8 @@
   <div class="dialog-body">
     <img id="dlgBanner" class="dlg-banner" alt="" hidden>
     <div id="dlgShots" class="shots"></div>
-    <p id="dlgDesc" class="desc"></p>
+    <p id="dlgShort" class="hint dlg-short" dir="auto"></p>
+    <p id="dlgDesc" class="desc" dir="auto"></p>
     <div id="dlgTags" class="chips"></div>
     <p id="dlgAddNote" class="note" role="status"></p>
     <div class="dlg-cols">
@@ -158,6 +179,13 @@
           <p id="reviewNote" class="note" role="status"></p>
         </form>
         <ul id="dlgReviews" class="reviews"></ul>
+        <h3 data-i18n="tabs.discussion">Discussion</h3>
+        <form id="postForm" class="review-form">
+          <label><span data-i18n="tabs.discussion">Discussion</span> <textarea id="postText" maxlength="600" rows="2" placeholder="Share a tip, ask a question, find players…" data-i18n-ph="community.placeholder"></textarea></label>
+          <button class="btn primary" type="submit" data-i18n="community.post">Post</button>
+          <p id="postNote" class="note" role="status"></p>
+        </form>
+        <ul id="dlgPosts" class="reviews"></ul>
       </div>
     </div>
   </div>

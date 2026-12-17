@@ -1,0 +1,160 @@
+{
+ "tags": {
+  "2D": "2D",
+  "2D Platformer": "2Dプラットフォーマー",
+  "3D": "3D",
+  "4X": "4X",
+  "Action": "アクション",
+  "Action-adventure": "アクションアドベンチャー",
+  "Adventure": "アドベンチャー",
+  "Ancient warfare": "古代戦争",
+  "Arcade": "アーケード",
+  "Arena": "アリーナ",
+  "Arena Shooter": "アリーナシューター",
+  "Artillery": "砲撃",
+  "Base Building": "拠点建設",
+  "Building": "建設",
+  "Campaigns": "キャンペーン",
+  "Capture the Flag": "フラッグキャプチャー",
+  "Caravan Games": "Caravan Games",
+  "Cards": "カード",
+  "Casino": "カジノ",
+  "City Builder": "都市建設",
+  "Classic": "クラシック",
+  "Co-op": "協力プレイ",
+  "Colonization": "植民地開拓",
+  "Combat": "戦闘",
+  "Comedy": "コメディ",
+  "Competitive": "対戦",
+  "Economy": "経済",
+  "Exploration": "探索",
+  "Family friendly": "家族向け",
+  "Fantasy": "ファンタジー",
+  "Fast-Paced": "スピーディー",
+  "First-Person Shooter": "FPS",
+  "Flight": "フライト",
+  "Free": "無料",
+  "Game engine": "ゲームエンジン",
+  "Historical": "歴史",
+  "In development": "開発中",
+  "Isometric": "アイソメトリック",
+  "Java": "Java",
+  "Kart racer": "カートレース",
+  "Local Multiplayer": "ローカルマルチプレイ",
+  "Local multiplayer": "ローカルマルチプレイ",
+  "Moddable": "MOD対応",
+  "Modding": "MOD制作",
+  "Motorsport": "モータースポーツ",
+  "Multiplayer": "マルチプレイ",
+  "Naval": "海戦",
+  "Online": "オンライン",
+  "Online multiplayer": "オンラインマルチプレイ",
+  "Open Source": "オープンソース",
+  "Open World": "オープンワールド",
+  "Open world": "オープンワールド",
+  "Pixel art": "ピクセルアート",
+  "Procedural": "プロシージャル",
+  "Puzzle": "パズル",
+  "RPG": "RPG",
+  "RTS": "RTS",
+  "Racing": "レース",
+  "Real-Time Strategy": "リアルタイムストラテジー",
+  "Real-time strategy": "リアルタイムストラテジー",
+  "Realistic": "リアル",
+  "Retro": "レトロ",
+  "Sandbox": "サンドボックス",
+  "Sci-Fi": "SF",
+  "Shooter": "シューター",
+  "Simulation": "シミュレーション",
+  "Single Player": "シングルプレイ",
+  "Single-player": "シングルプレイ",
+  "Space": "宇宙",
+  "Space Sim": "宇宙シミュレーター",
+  "Story": "ストーリー",
+  "Strategy": "ストラテジー",
+  "Survival": "サバイバル",
+  "Sword Fighting": "剣戟",
+  "Tank Battle": "戦車戦",
+  "Trading": "交易",
+  "Transport": "輸送",
+  "Turn-Based": "ターン制",
+  "Turn-Based Strategy": "ターン制ストラテジー",
+  "Turn-based strategy": "ターン制ストラテジー",
+  "Tycoon": "タイクーン",
+  "Voxel": "ボクセル"
+ },
+ "games": {
+  "supertuxkart": {
+   "shortDescription": "ペンギンのタックスが主役の、無料オープンソース3Dカートレース。"
+  },
+  "0ad": {
+   "shortDescription": "古代の戦いを描く、オープンソースのリアルタイムストラテジー。"
+  },
+  "wesnoth": {
+   "shortDescription": "クラシックなオープンソースのターン制ファンタジー戦略ゲーム。"
+  },
+  "veloren": {
+   "shortDescription": "広大なプロシージャル世界が舞台の、オープンソース多人数ボクセルRPG。"
+  },
+  "luanti": {
+   "shortDescription": "オープンソースのボクセルゲームエンジン兼サンドボックス。旧名 Minetest。"
+  },
+  "openttd": {
+   "shortDescription": "鉄道、道路、空港、海運帝国を築くオープンソースの輸送経営シミュレーション。"
+  },
+  "endless-sky": {
+   "shortDescription": "銀河を探索し、船を操り、戦争で陣営を選ぶオープンソースの2D宇宙交易・戦闘ゲーム。"
+  },
+  "openra": {
+   "shortDescription": "Command & Conquer、Red Alert、Dune 2000 を現代の環境で再現するオープンソースRTSエンジン。"
+  },
+  "warzone2100": {
+   "shortDescription": "核戦争後の世界を再建するプロジェクトを率いる、無料オープンソースの3Dリアルタイムストラテジー。"
+  },
+  "hedgewars": {
+   "shortDescription": "ピンクのハリネズミ、破壊可能な地形、何百もの武器が登場するターン制砲撃コメディ。"
+  },
+  "freecol": {
+   "shortDescription": "Colonization の精神を受け継ぐ、無料オープンソースのターン制戦略ゲーム。新世界を開拓し独立を勝ち取ろう。"
+  },
+  "unknown-horizons": {
+   "shortDescription": "大航海時代を舞台にした、オープンソースのリアルタイム経済・都市建設ストラテジー。"
+  },
+  "widelands": {
+   "shortDescription": "入植地、道路網、キャンペーン、オンラインマルチプレイを備えた無料オープンソースのリアルタイムストラテジー。"
+  },
+  "xonotic": {
+   "shortDescription": "精密な動きと豊富な武器が特徴の、無料で高速なアリーナ型FPS。"
+  },
+  "bzflag": {
+   "shortDescription": "フラッグキャプチャーを中心とした、無料オープンソースの多人数3D戦車バトル。"
+  },
+  "teeworlds": {
+   "shortDescription": "フックを使う高速な2D多人数アリーナシューター。1サーバー最大16人。"
+  },
+  "flightgear": {
+   "shortDescription": "何百機もの航空機と世界中の風景を備えた、無料オープンソースの民間フライトシミュレーター。"
+  },
+  "pioneer": {
+   "shortDescription": "プロシージャル生成の銀河を舞台にした、オープンな宇宙交易・探索・戦闘シミュレーター。"
+  },
+  "speed-dreams": {
+   "shortDescription": "リアルな物理演算、多彩な車種、レースコースを備えたオープンソースのモータースポーツシミュレーター。"
+  },
+  "frozen-bubble": {
+   "shortDescription": "100ステージ、マルチプレイ、レベルエディターを備えた、色鮮やかなクラシック泡シューティングパズル。"
+  },
+  "jerusalem": {
+   "shortDescription": "1170年ごろのエルサレムを舞台にした3D剣戟アドベンチャー。依頼、長い物語、家の購入、友達とのクエスト。",
+   "description": "1170年ごろの聖地へ。Road to Jerusalem は3Dオープンワールドアドベンチャー。街の人々の依頼を受け、剣と盾で戦い、長い物語を追い、家を買い、友達とクエストに挑みます。Three.js で動作し、一度ダウンロードすればオフラインでも遊べます。"
+  },
+  "age-of-sail": {
+   "shortDescription": "帆船時代の黄金の海で大型帆船を指揮する。Caravan Games の次期フラッグシップ。",
+   "description": "Caravan Games の次期フラッグシップ。大型帆船を指揮し、風を読み、砲門を開き、帆船時代の交易路で名を上げましょう。開発中 — 最初のビルドはこちらと Oasis ストアでお知らせします。"
+  },
+  "casino": {
+   "shortDescription": "カード、テーブル、レース、ポーカーなどをおもちゃのチップで。本物のお金は使いません。友達と共有するのでインターネットが必要です。",
+   "description": "カード、テーブル、レース、ポーカーなどをおもちゃのチップで。本物のお金は使いません。Play Chip Casino は友達と共有するのでインターネットが必要です。"
+  }
+ }
+}

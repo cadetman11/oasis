@@ -1,6 +1,6 @@
 'use strict';
 /* Oasis phone app service worker: the app shell is cached; API calls go to the network first. */
-const CACHE = 'oasis-pwa-v5';
+const CACHE = 'oasis-pwa-v6';
 const SHELL = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest', './offline.html', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './favicon.png', './fonts/fraunces-latin-dded3da90a.woff2', './fonts/plexsans-latin-e2291e842c.woff2'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

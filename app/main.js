@@ -116,21 +116,35 @@ async function dirSize(folder) {
 }
 
 /* ---------- accounts and the Oasis server ---------- */
+function storeLanguage() {
+  return settings.language || system.pickLanguage([app.getLocale(), process.env.LANG, process.env.LC_ALL].filter(Boolean));
+}
+const uiTextCache = {};
+function uiText(key) {
+  const code = storeLanguage();
+  if (!uiTextCache[code]) {
+    try { uiTextCache[code] = JSON.parse(fs.readFileSync(path.join(__dirname, 'ui', 'i18n', code + '.json'), 'utf8')); }
+    catch { uiTextCache[code] = {}; }
+  }
+  if (uiTextCache[code][key]) return uiTextCache[code][key];
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'ui', 'i18n', 'en.json'), 'utf8'))[key] || key; } catch { return key; }
+}
 async function post(base, route, body, token = '') {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': storeLanguage() };
   if (token) headers.Authorization = 'Bearer ' + token;
   const reply = await net.fetch(base + route, { method: 'POST', headers, body: JSON.stringify(body || {}), cache: 'no-store' });
   return { status: reply.status, data: await reply.json().catch(() => ({})) };
 }
 async function get(base, route, token = '') {
-  const headers = token ? { Authorization: 'Bearer ' + token } : {};
+  const headers = { 'X-Oasis-Lang': storeLanguage() };
+  if (token) headers.Authorization = 'Bearer ' + token;
   const reply = await net.fetch(base + route, { headers, cache: 'no-store' });
   return { status: reply.status, data: await reply.json().catch(() => ({})) };
 }
 const api = (route, opts = {}) => (opts.method === 'GET' || !opts.body
   ? get(SERVER, route, opts.token ?? ticket)
   : (async () => {
-    const headers = { 'Content-Type': 'application/json' };
+    const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': storeLanguage() };
     const token = opts.token ?? ticket;
     if (token) headers.Authorization = 'Bearer ' + token;
     const reply = await net.fetch(SERVER + route, { method: opts.method || 'POST', headers, body: JSON.stringify(opts.body), cache: 'no-store' });
@@ -169,19 +183,19 @@ async function signIn(name, password, newPassword) {
         if (made.status === 200) return adoptSession(made.data, 'Your Caravan Games account now works on Oasis.');
       }
     }
-    if (res.status === 404) return { error: 'No account with that name. Pick a name and a password of 8 or more to make one.' };
+    if (res.status === 404) return { error: res.data.error || uiText('error.offline') };
     return { error: res.data.error || 'The server could not sign you in.', upgrade: !!res.data.upgrade, status: res.status };
   } catch {
     // No internet: use the account saved on this computer (key sign-in works next time online).
     // Only with an empty password: a typed password must be checked by the server.
     if (account && same && account.key && !String(password || '').trim()) { online = false; return {}; }
-    return { error: 'No connection to the Oasis server. It can take a minute to wake up; try again.' };
+    return { error: uiText('error.offline') };
   }
 }
 
 /** One call that signs in again with the saved key if the session ran out. */
 async function authed(route, opts = {}) {
-  if (!account) return { error: 'Sign in first.' };
+  if (!account) return { error: uiText('error.signInFirst') || 'Sign in first.' };
   try {
     let res = await api(route, opts);
     if (res.status === 401) {
@@ -193,7 +207,7 @@ async function authed(route, opts = {}) {
     online = true;
     if (res.status !== 200) return { error: res.data.error || 'That did not work.', status: res.status };
     return res.data;
-  } catch { online = false; return { error: 'No connection to the Oasis server.' }; }
+  } catch { online = false; return { error: uiText('error.offline') }; }
 }
 
 async function refresh() {
@@ -249,20 +263,20 @@ const played = id => Math.floor((profile?.playtime?.[id] || 0) + (pending[me()]?
 function faceOf() { return profile?.avatar || ''; }
 
 /* ---------- the game list ---------- */
-const storeGames = () => catalog.list();
+const storeGames = () => catalog.list(storeLanguage());
 function allGames() {
-  const listed = [...BUILT_IN];
+  const listed = BUILT_IN.map(g => catalog.localizeGame(g, storeLanguage()));
   for (const g of legacyCatalog?.games || []) if (/^g-[0-9a-f]{12}$/.test(g.id) && !listed.some(x => x.id === g.id)) listed.push({ ...g, legacy: true });
   for (const [id, kept] of Object.entries(library)) if (!listed.some(g => g.id === id) && kept.game) listed.push(kept.game);
   for (const [id, info] of Object.entries(storeLib)) {
-    const g = catalog.find(id);
+    const g = catalog.find(id, storeLanguage());
     if (g) listed.push({ ...g, addedAt: info.addedAt });
     else listed.push({ id, kind: 'store', name: info.name || id, blurb: '', art: 'art/other.svg', icon: 'art/other.svg' });
   }
   for (const ext of external) listed.push({ ...ext, kind: 'external' });
   return listed;
 }
-const find = id => allGames().find(g => g.id === id) || catalog.find(id) || null;
+const find = id => allGames().find(g => g.id === id) || catalog.find(id, storeLanguage()) || null;
 const activeJob = id => downloads?.list().find(j => j.gameId === id && ['queued', 'downloading', 'paused'].includes(j.state));
 
 function uiGame(g) {
@@ -640,7 +654,7 @@ async function confirmGate(details) {
 }
 
 async function storeAdd(id) {
-  const game = catalog.find(id);
+  const game = catalog.find(id, storeLanguage());
   if (!game) return { error: 'That game is not in the Oasis store.' };
   if (!storeLib[id]) { storeLib[id] = { addedAt: Date.now(), state: 'added' }; write('storelib.json', storeLib); }
   tell();
@@ -648,7 +662,7 @@ async function storeAdd(id) {
 }
 
 async function storeInstall(id, details = {}) {
-  const game = catalog.find(id);
+  const game = catalog.find(id, storeLanguage());
   if (!game) return { error: 'That game is not in the Oasis store.' };
   if (busy.has(id)) return {};
   if (settings.offline) return { error: 'You are offline. Turn off offline mode to download.' };
@@ -1199,11 +1213,13 @@ const actions = {
     return { dir };
   },
   // community
-  getReviews: async ({ game }) => { const r = await api('/api/oasis/games/' + encodeURIComponent(game) + '/reviews'); return r.status === 200 ? r.data : { error: 'Reviews cannot be loaded now.', reviews: [], score: 0, count: 0 }; },
+  getReviews: async ({ game }) => { const r = await api('/api/oasis/games/' + encodeURIComponent(game) + '/reviews'); return r.status === 200 ? r.data : { error: uiText('error.reviewsLoad'), reviews: [], score: 0, count: 0 }; },
   postReview: async ({ game, stars, text }) => { const r = await authed('/api/oasis/games/' + encodeURIComponent(game) + '/reviews', { body: { stars, text } }); return r.ok === false ? r : (r.error ? r : r); },
+  helpfulReview: async ({ id }) => authed('/api/oasis/reviews/' + encodeURIComponent(id) + '/helpful', { body: {} }),
+  deleteReview: async ({ id }) => authed('/api/oasis/reviews/' + encodeURIComponent(id), { method: 'DELETE', body: {} }),
   reportReview: async ({ id, reason }) => authed('/api/oasis/reviews/' + encodeURIComponent(id) + '/report', { body: { reason } }),
   hideReview: async ({ id, game }) => authed('/api/oasis/reviews/' + encodeURIComponent(id) + '/hide', { body: {} }),
-  getPosts: async ({ game }) => { const r = await api('/api/oasis/games/' + encodeURIComponent(game) + '/posts'); return r.status === 200 ? r.data : { error: 'Discussions cannot be loaded now.', posts: [] }; },
+  getPosts: async ({ game }) => { const r = await api('/api/oasis/games/' + encodeURIComponent(game) + '/posts'); return r.status === 200 ? r.data : { error: uiText('error.postsLoad'), posts: [] }; },
   postPost: async ({ game, text, parent }) => authed('/api/oasis/games/' + encodeURIComponent(game) + '/posts', { body: { text, parent } }),
   reportPost: async ({ id, reason }) => authed('/api/oasis/posts/' + encodeURIComponent(id) + '/report', { body: { reason } }),
   hidePost: async ({ id }) => authed('/api/oasis/posts/' + encodeURIComponent(id) + '/hide', { body: {} }),

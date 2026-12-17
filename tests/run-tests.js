@@ -97,7 +97,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(pwa.includes('coverUrl') && pwa.includes('bannerUrl') && pwa.includes('cover-grid'), 'phone app store uses covers and banners');
     assert.ok(pwa.includes("bannerUrl: '../art/jerusalem.svg'"), 'phone app keeps the Caravan banner');
     assert.ok(!/screenshotUrls: \['\.\.\/art\/jerusalem\.svg'\]/.test(pwa), 'phone app does not pass Caravan art off as screenshots');
-    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v5"), 'phone app cache name is bumped');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v6"), 'phone app cache name is bumped');
     const vm = require('vm');
     for (const rel of ['site/site.js', 'site/app/app.js', 'app/ui/app.js', 'app/main.js']) {
       new vm.Script(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
@@ -410,8 +410,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const srv = spawn(process.execPath, [path.join(ROOT, 'server/server.js')], { env: { ...process.env, PORT: String(port), OASIS_DATA: dataDir, OASIS_SITE: path.join(ROOT, 'site'), OASIS_STORE: path.join(ROOT, 'store') }, stdio: 'ignore' });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 40; i++) { try { const r = await fetch(base + '/healthz'); if (r.ok) break; } catch { await sleep(100); } }
-  const call = async (method, route, body, token) => {
-    const headers = { 'Content-Type': 'application/json' };
+  const call = async (method, route, body, token, extra) => {
+    const headers = { 'Content-Type': 'application/json', ...(extra || {}) };
     if (token) headers.Authorization = 'Bearer ' + token;
     const r = await fetch(base + route, { method, headers, body: body ? JSON.stringify(body) : undefined });
     let json = null; try { json = await r.json(); } catch { /* not json */ }
@@ -618,6 +618,135 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.strictEqual(nullBody.status, 404, 'null JSON body does not crash the server');
       assert.strictEqual((await fetch(b2 + '/healthz')).status, 200);
     } finally { s2.kill(); }
+  });
+  await test('round 10: store text, tags and Caravan descriptions are translated in 11 languages with English fallback', async () => {
+    const langs = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+    const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'store/games.json'), 'utf8'));
+    const tags = new Set(cat.games.flatMap(g => g.tags || []));
+    for (const t of ['Adventure', 'Action', 'Story', 'Naval', 'In development', 'Casino', 'Cards', 'Sword Fighting', 'Caravan Games']) tags.add(t);
+    const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'store/i18n/en.json'), 'utf8'));
+    for (const l of langs) {
+      const f = path.join(ROOT, 'store/i18n', l + '.json');
+      assert.ok(fs.existsSync(f), 'missing store/i18n/' + l + '.json');
+      const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+      assert.deepStrictEqual(Object.keys(d.tags).sort(), [...tags].sort(), l + ' tag keys differ');
+      for (const t of tags) assert.ok(typeof d.tags[t] === 'string' && d.tags[t].length > 0, l + ' empty tag ' + t);
+      for (const g of cat.games) {
+        assert.ok(d.games[g.slug] && d.games[g.slug].shortDescription, l + ' missing short text for ' + g.slug);
+        if (l !== 'en') assert.notStrictEqual(d.games[g.slug].shortDescription, en.games[g.slug].shortDescription, l + ' short text not translated for ' + g.slug);
+      }
+      for (const id of ['jerusalem', 'age-of-sail', 'casino']) {
+        assert.ok(d.games[id] && d.games[id].shortDescription && d.games[id].description, l + ' missing Caravan text for ' + id);
+        if (l !== 'en') assert.notStrictEqual(d.games[id].description, en.games[id].description, l + ' Caravan description not translated for ' + id);
+      }
+      if (l !== 'en') {
+        assert.notStrictEqual(d.tags['Racing'], en.tags['Racing'], l + ' Racing tag not translated');
+        assert.notStrictEqual(d.tags['Open Source'], en.tags['Open Source'], l + ' Open Source tag not translated');
+      }
+    }
+    const ar = await call('GET', '/api/oasis/store', null, null, { 'X-Oasis-Lang': 'ar' });
+    assert.strictEqual(ar.status, 200);
+    const stk = ar.data.games.find(g => g.slug === 'supertuxkart');
+    assert.ok(/[\u0600-\u06FF]/.test(stk.shortDescription), 'Arabic short text from the server');
+    assert.ok(stk.tags.some(x => /[\u0600-\u06FF]/.test(x)), 'Arabic tags from the server');
+    const jr = ar.data.caravan.find(g => g.id === 'jerusalem');
+    assert.ok(jr && /[\u0600-\u06FF]/.test(jr.description), 'Arabic Caravan description from the server');
+    assert.strictEqual(jr.name, 'Road to Jerusalem', 'game name stays the same');
+    assert.strictEqual(jr.developer, 'Caravan Games', 'studio name stays the same');
+    const he = await call('GET', '/api/oasis/store?lang=he');
+    assert.ok(/[\u0590-\u05FF]/.test(he.data.games.find(g => g.slug === 'supertuxkart').shortDescription), 'Hebrew via query language');
+    const fallback = await call('GET', '/api/oasis/store', null, null, { 'X-Oasis-Lang': 'xx' });
+    assert.strictEqual(fallback.data.games.find(g => g.slug === 'supertuxkart').shortDescription, en.games.supertuxkart.shortDescription, 'English fallback');
+    const catalog = app('catalog.js');
+    const arGame = catalog.find('store-supertuxkart', 'ar');
+    assert.ok(/[\u0600-\u06FF]/.test(arGame.shortDescription) && arGame.tags.some(x => /[\u0600-\u06FF]/.test(x)), 'launcher catalogue uses translated text');
+    const heBuilt = catalog.localizeGame({ id: 'jerusalem', slug: 'jerusalem', blurb: 'x', description: 'y', tags: ['Adventure', 'Open World'] }, 'he');
+    assert.ok(/[\u0590-\u05FF]/.test(heBuilt.blurb) && /[\u0590-\u05FF]/.test(heBuilt.description), 'launcher Caravan text is translated');
+  });
+  await test('round 10: server errors carry a code and the player language, with English fallback', async () => {
+    const langs = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+    const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/i18n/en.json'), 'utf8'));
+    for (const l of langs) {
+      const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/i18n', l + '.json'), 'utf8'));
+      assert.deepStrictEqual(Object.keys(d).sort(), Object.keys(en).sort(), l + ' error keys differ');
+      for (const k of Object.keys(en)) assert.ok(typeof d[k] === 'string' && d[k].length > 0, l + ' empty error ' + k);
+    }
+    const wrong = await call('POST', '/api/oasis/signin', { name: 'lincoln', password: 'nottheright1' }, null, { 'X-Oasis-Lang': 'ar' });
+    assert.strictEqual(wrong.status, 401); assert.strictEqual(wrong.data.code, 'password.wrong');
+    assert.ok(/[\u0600-\u06FF]/.test(wrong.data.error), 'Arabic wrong-password text');
+    assert.notStrictEqual(wrong.data.error, en['password.wrong']);
+    const taken = await call('POST', '/api/oasis/register', { name: 'lincoln', password: 'another12' }, null, { 'X-Oasis-Lang': 'he' });
+    assert.strictEqual(taken.status, 409); assert.strictEqual(taken.data.code, 'name.taken');
+    assert.ok(/[\u0590-\u05FF]/.test(taken.data.error), 'Hebrew taken-name text');
+    const reg = await call('POST', '/api/oasis/register', { name: 'langrate', password: 'rightpass1' });
+    assert.strictEqual(reg.status, 200);
+    for (let i = 0; i < 10; i++) {
+      const bad = await call('POST', '/api/oasis/signin', { name: 'langrate', password: 'wrongpass' + i }, null, { 'X-Oasis-Lang': 'ru' });
+      assert.strictEqual(bad.status, 401); assert.strictEqual(bad.data.code, 'password.wrong');
+    }
+    const blocked = await call('POST', '/api/oasis/signin', { name: 'langrate', password: 'rightpass1' }, null, { 'X-Oasis-Lang': 'ru' });
+    assert.strictEqual(blocked.status, 429); assert.strictEqual(blocked.data.code, 'rate.limit');
+    assert.ok(/[\u0400-\u04FF]/.test(blocked.data.error), 'Russian rate-limit text');
+    const fallback = await call('POST', '/api/oasis/signin', { name: 'langrate', password: 'rightpass1' });
+    assert.strictEqual(fallback.status, 429); assert.strictEqual(fallback.data.code, 'rate.limit');
+    assert.ok(/Wait a few minutes/.test(fallback.data.error), 'English fallback text');
+    const siteJs = fs.readFileSync(path.join(ROOT, 'site/site.js'), 'utf8');
+    const pwaJs = fs.readFileSync(path.join(ROOT, 'site/app/app.js'), 'utf8');
+    const mainJs = fs.readFileSync(path.join(ROOT, 'app/main.js'), 'utf8');
+    for (const [name, src] of [['site', siteJs], ['pwa', pwaJs], ['launcher', mainJs]]) {
+      assert.ok(src.includes("'X-Oasis-Lang'"), name + ' sends the player language');
+      assert.ok(src.includes('net.offline') || src.includes("uiText('error.offline')"), name + ' has an offline error path');
+    }
+    for (const l of langs) {
+      const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/i18n', l + '.json'), 'utf8'));
+      const ui = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n', l + '.json'), 'utf8'));
+      assert.ok(site['error.network'] && site['error.server'], l + ' site offline/server text');
+      assert.ok(ui['error.offline'] && ui['error.reviewsLoad'] && ui['error.postsLoad'], l + ' launcher offline/load text');
+    }
+  });
+  await test('round 10: reviews edit, helpful, delete, my reviews and owner-only actions on the real server', async () => {
+    const mk = async n => { const r = await call('POST', '/api/oasis/register', { name: n, password: 'reviewpass1' }); assert.strictEqual(r.status, 200, n); return r.data.session; };
+    const a = await mk('r10a'), b = await mk('r10b'), c = await mk('r10c'), d = await mk('r10d');
+    const first = await call('POST', '/api/oasis/games/store-openttd/reviews', { stars: 4, text: 'First version' }, a);
+    assert.strictEqual(first.status, 200);
+    const rid = first.data.reviews.find(r => r.by === 'r10a').id;
+    const edited = await call('POST', '/api/oasis/games/store-openttd/reviews', { stars: 5, text: 'Edited version' }, a);
+    assert.strictEqual(edited.data.count, 1, 'editing does not add a second review');
+    const mine = edited.data.reviews.find(r => r.id === rid);
+    assert.strictEqual(mine.text, 'Edited version'); assert.strictEqual(mine.stars, 5); assert.strictEqual(mine.edited, true);
+    const h1 = await call('POST', `/api/oasis/reviews/${rid}/helpful`, {}, b);
+    assert.strictEqual(h1.status, 200); assert.strictEqual(h1.data.reviews.find(r => r.id === rid).helpfulCount, 1);
+    assert.strictEqual(h1.data.reviews.find(r => r.id === rid).helped, true);
+    const h2 = await call('POST', `/api/oasis/reviews/${rid}/helpful`, {}, b);
+    assert.strictEqual(h2.data.reviews.find(r => r.id === rid).helpfulCount, 0, 'helpful toggles off');
+    await call('POST', `/api/oasis/reviews/${rid}/helpful`, {}, b);
+    await call('POST', `/api/oasis/reviews/${rid}/helpful`, {}, c);
+    const guest = await call('GET', '/api/oasis/games/store-openttd/reviews');
+    const gr = guest.data.reviews.find(r => r.id === rid);
+    assert.strictEqual(gr.helpfulCount, 2); assert.strictEqual(gr.helped, false);
+    const my = await call('GET', '/api/oasis/me/reviews', null, a);
+    assert.strictEqual(my.status, 200); assert.ok(my.data.reviews.some(r => r.id === rid && r.gameId === 'store-openttd' && r.game === 'OpenTTD'));
+    assert.strictEqual((await call('DELETE', `/api/oasis/reviews/${rid}`, null, b)).status, 403, 'only author or owner deletes');
+    const del = await call('DELETE', `/api/oasis/reviews/${rid}`, null, a);
+    assert.strictEqual(del.status, 200); assert.strictEqual(del.data.count, 0);
+    assert.ok(!(await call('GET', '/api/oasis/me/reviews', null, a)).data.reviews.some(r => r.id === rid));
+    // three different players hide a review; owner still sees it and can hide any post
+    const r2 = await call('POST', '/api/oasis/games/store-openttd/reviews', { stars: 1, text: 'Reported review' }, a);
+    const rid2 = r2.data.reviews.find(r => r.by === 'r10a').id;
+    assert.strictEqual((await call('POST', `/api/oasis/reviews/${rid2}/report`, { reason: 'spam' }, a)).status, 400, 'cannot report own review');
+    for (const tok of [b, c, d]) assert.strictEqual((await call('POST', `/api/oasis/reviews/${rid2}/report`, { reason: 'spam' }, tok)).status, 200);
+    const hidden = await call('GET', '/api/oasis/games/store-openttd/reviews');
+    assert.ok(!hidden.data.reviews.some(r => r.id === rid2), 'hidden after 3 different players');
+    const own = await call('GET', '/api/oasis/games/store-openttd/reviews', null, a);
+    assert.ok(own.data.reviews.some(r => r.id === rid2 && r.hidden), 'author still sees hidden review');
+    const ownerView = await call('GET', '/api/oasis/games/store-openttd/reviews', null, ownerTok);
+    assert.ok(ownerView.data.reviews.some(r => r.id === rid2 && r.hidden), 'owner still sees hidden review');
+    const post = await call('POST', '/api/oasis/games/store-openttd/posts', { text: 'Owner action post' }, a);
+    const pid = post.data.posts.find(x => x.by === 'r10a').id;
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/hide`, {}, b)).status, 403, 'non-owner cannot hide another player post');
+    assert.strictEqual((await call('POST', `/api/oasis/posts/${pid}/hide`, {}, ownerTok)).status, 200, 'owner can hide any post');
+    assert.strictEqual((await call('GET', '/api/oasis/studio/stats', null, b)).status, 403, 'admin stats stay owner-only');
+    assert.strictEqual((await call('POST', '/api/oasis/studio/uploads', { kind: 'launcher-build', title: 'x' }, b)).status, 403, 'admin uploads stay owner-only');
   });
   srv.kill();
 

@@ -32,6 +32,7 @@ const external = [
 ];
 const lang = code => { try { return JSON.parse(fs.readFileSync(path.join(REPO, 'app/ui/i18n', code + '.json'), 'utf8')); } catch { return {}; } };
 const strings = {}; for (const c of ['en', 'ar', 'he']) strings[c] = lang(c);
+const storeLoc = {}; for (const c of ['en', 'ar', 'he']) storeLoc[c] = JSON.parse(fs.readFileSync(path.join(REPO, 'store/i18n', c + '.json'), 'utf8'));
 
 const mock = `
 (() => {
@@ -40,6 +41,14 @@ const mock = `
   const storeGames = ${JSON.stringify(storeGames)};
   const external = ${JSON.stringify(external)};
   const strings = ${JSON.stringify(strings)};
+  const storeLoc = ${JSON.stringify(storeLoc)};
+  const localizeOne = (g, loc) => {
+    const key = g.slug || String(g.id).replace(/^store-/, '');
+    const tr = (loc.games && loc.games[key]) || {};
+    return { ...g, blurb: tr.shortDescription || g.blurb, shortDescription: tr.shortDescription || g.shortDescription, description: tr.description || g.description, tags: (g.tags || []).map(x => (loc.tags && loc.tags[x]) || x), tagKeys: g.tags || [] };
+  };
+  const localizedGames = lang => { const loc = storeLoc[lang] || storeLoc.en; return [...studio, ...storeGames, ...external].map(g => localizeOne(g, loc)); };
+  const localizedStore = lang => { const loc = storeLoc[lang] || storeLoc.en; return store.map(g => localizeOne(g, loc)); };
   const reviews = { reviews: [{ id: 'r-1', by: 'maria', stars: 5, text: 'Racing with friends on the couch is the best. Works with a controller out of the box.', at: 1797000000, canHide: false }, { id: 'r-2', by: 'tom', stars: 4, text: 'Great tracks and a lot of fun. The AI is a little easy at first.', at: 1796000000, canHide: false }], score: 4.5, count: 2 };
   const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }, { id: 'p-2', by: 'tom', text: 'I am in! Which track?', at: 1797000500, parent: 'p-1', canHide: false }] };
   const fresh = window.__fresh === true;
@@ -119,7 +128,7 @@ const mock = `
       if (what === 'openReleaseFile') return stateOut({ note: 'Opened the update file.' });
       if (what === 'updatesList') return { games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', have: '1.4.2', latest: '1.5.0' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', have: '0 A.D. 0.0.26 (64-bit)', latest: '0 A.D. 0.27 (64-bit)' } ] };
       if (what === 'chooseInstallDir') { st.settings = { ...st.settings, installDir: '/home/lincoln/Games/Oasis' }; return { dir: st.settings.installDir }; }
-      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; if ('speedLimitKB' in d) st.speedLimitKB = Number(d.speedLimitKB) || 0; return stateOut(); }
+      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; if ('speedLimitKB' in d) st.speedLimitKB = Number(d.speedLimitKB) || 0; if ('language' in d) { st.games = localizedGames(st.settings.language); st.store = localizedStore(st.settings.language); } return stateOut(); }
       if (what === 'enableBiometric') { st.biometric = { ...st.biometric, enabled: d.on }; return stateOut({ said: 'Fingerprint ' + (d.on ? 'is on.' : 'is off.') }); }
       if (what === 'setProfile') { if (d.equipped) st.account = { ...st.account, equipped: d.equipped }; if (d.background) st.account = { ...st.account, background: d.background }; if (d.bio != null) st.account = { ...st.account, bio: d.bio }; return stateOut({ said: 'Profile saved.' }); }
       if (what === 'play') return stateOut({ said: 'Starting the game.' });

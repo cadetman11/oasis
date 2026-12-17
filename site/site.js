@@ -10,8 +10,10 @@ const store = {
   name: localStorage.getItem('oasis.name') || '',
   games: [], filter: 'All', query: '', current: null, mode: 'signin', account: null,
   lang: localStorage.getItem('oasis.lang') || '', deviceLang: !!localStorage.getItem('oasis.lang'),
+  friends: [], myReviews: [], caravan: [],
 };
 let TR = {}, EN = {}, LANG = 'en';
+let reviewEditing = false;
 const PLATFORMS = { mac: 'macOS', win: 'Windows', linux: 'Linux' };
 const UNLOCK_INFO = [
   ['jerusalem', 'First Steps', 'Play Road to Jerusalem once'],
@@ -38,15 +40,15 @@ function el(tag, props = {}, ...children) {
 }
 
 async function api(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': LANG };
   if (store.session) headers.Authorization = 'Bearer ' + store.session;
   let reply;
   try {
     reply = await fetch(path, { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
-  } catch { return { ok: false, error: t('error.network') }; }
+  } catch { return { ok: false, code: 'net.offline', error: t('error.network') }; }
   let data = {};
   try { data = await reply.json(); } catch { /* not JSON */ }
-  if (!reply.ok && !data.error) data.error = t('error.server');
+  if (!reply.ok && !data.error) { data.code = 'server.problem'; data.error = t('error.server'); }
   return data;
 }
 
@@ -73,9 +75,11 @@ async function applyLang(next, saveToAccount = false, persist = true) {
   if (nav) nav.setAttribute('aria-label', t('web.navLabel'));
   drawAuth();
   $('signOut').textContent = t('settings.signOut');
+  store.filter = 'All';
+  if (store.games.length) await loadStore();
   drawAccount();
-  if (store.games.length) { renderFilters(); renderStore(); }
   if (dlgGame && $('gameDialog').open) openGame(dlgGame.id);
+  if (store.session && store.account) { loadFriends(); loadMyReviews(); }
   if (saveToAccount && store.account) {
     const r = await api('/api/oasis/profile', { method: 'POST', body: { language: LANG } });
     if (r.ok) store.account = r.account;
@@ -144,6 +148,69 @@ function drawAccount() {
     el('span', { text: gameName(id) }),
     el('button', { class: 'btn small ghost', type: 'button', text: t('friends.remove'), onclick: () => changeLibrary({ remove: id }) }))));
   $('profileLangToggle').replaceChildren(el('p', { class: 'hint prefs-hint' }, t('web.accountPrefs')));
+  renderFriends();
+  renderMyReviews();
+}
+function renderFriends() {
+  const box = $('profileFriends');
+  if (!box) return;
+  if (!store.friends.length) { box.replaceChildren(el('p', { class: 'hint', text: t('friends.none') })); return; }
+  box.replaceChildren(...store.friends.map(f => el('div', { class: 'friend-row' },
+    avatarNode(f.name, f.avatar, 'avatar'),
+    el('span', { class: 'who' }, el('b', { text: f.name }), el('small', { class: 'hint', text: f.online ? t('friends.online') : t('friends.friend') })),
+    el('button', { class: 'btn small ghost', type: 'button', text: t('friends.remove'), onclick: () => friendAction('remove', f.name) }))));
+}
+async function loadFriends() {
+  if (!store.session) { store.friends = []; renderFriends(); return; }
+  const r = await api('/api/oasis/friends');
+  if (r.ok) { store.friends = r.friends || []; renderFriends(); }
+}
+async function friendAction(kind, name) {
+  const r = await api('/api/oasis/friends/' + kind, { method: 'POST', body: { name } });
+  if (!r.ok) return note($('friendNote'), r.error || t('error.generic'), true);
+  note($('friendNote'), t(kind === 'add' ? 'web.friendAdded' : 'web.friendRemoved', { name }));
+  await loadFriends();
+  $('friendResults').replaceChildren();
+}
+async function loadMyReviews() {
+  if (!store.session) { store.myReviews = []; renderMyReviews(); return; }
+  const r = await api('/api/oasis/me/reviews');
+  if (r.ok) { store.myReviews = r.reviews || []; renderMyReviews(); }
+}
+function renderMyReviews() {
+  const box = $('profileReviews');
+  if (!box) return;
+  if (!store.myReviews.length) { box.replaceChildren(el('p', { class: 'hint', text: t('web.noMyReviews') })); return; }
+  box.replaceChildren(...store.myReviews.map(rev => {
+    const item = el('div', { class: 'myreview' },
+      el('div', { class: 'rhead' },
+        el('b', { text: rev.game || gameName(rev.gameId) }),
+        el('span', { class: 'stars', text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) }),
+        rev.edited ? el('span', { class: 'hint', text: t('web.reviewEditedTag') }) : null,
+        el('span', { class: 'grow' }),
+        el('span', { class: 'hint', text: t('web.helpfulCount', { n: rev.helpfulCount || 0 }) })),
+      el('p', { text: rev.text }),
+      el('div', { class: 'acts' },
+        el('button', { type: 'button', text: t('web.edit'), onclick: () => editReview(rev) }),
+        el('button', { type: 'button', text: t('web.delete'), onclick: async () => {
+          if (!confirm(t('web.deleteReviewConfirm'))) return;
+          const r = await api('/api/oasis/reviews/' + rev.id, { method: 'DELETE' });
+          if (!r.ok) return note($('profileNote'), r.error || t('error.generic'), true);
+          note($('profileNote'), t('web.reviewDeleted'));
+          await loadMyReviews();
+          if (dlgGame && $('gameDialog').open) loadReviews(dlgGame.id);
+        } })));
+    return item;
+  }));
+}
+function editReview(rev) {
+  if (!store.games.some(g => g.id === rev.gameId)) return;
+  openGame(rev.gameId);
+  reviewEditing = true;
+  $('reviewStars').value = String(rev.stars);
+  $('reviewText').value = rev.text;
+  note($('reviewNote'), t('web.editReviewHint'));
+  $('reviewText').focus();
 }
 async function changeLibrary(body) {
   if (!store.session) return null;
@@ -159,7 +226,8 @@ async function loadMe() {
     if (!store.account.language) store.account.language = 'en';
     if (!store.deviceLang && store.account.language) await applyLang(store.account.language);
     drawAccount();
-  } else if (r.error && /Sign in/.test(r.error)) { setSession(''); store.account = null; drawAccount(); }
+  } else if (r.code === 'signin.first' || (r.error && /Sign in/.test(r.error))) { setSession(''); store.account = null; drawAccount(); }
+  if (store.account) { await loadFriends(); await loadMyReviews(); }
 }
 
 $('tabSignin').onclick = () => { store.mode = 'signin'; $('tabSignin').classList.add('on'); $('tabRegister').classList.remove('on'); drawAuth(); note($('authNote'), ''); };
@@ -183,7 +251,7 @@ $('authForm').onsubmit = async e => {
   if (store.mode === 'register' && store.lang) applyLang(LANG);
   if ($('profilePanel').scrollIntoView) $('profilePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
-$('signOut').onclick = async () => { const s = store.session; setSession(''); store.account = null; drawAccount(); if (s) await api('/api/oasis/signout', { method: 'POST' }); };
+$('signOut').onclick = async () => { const s = store.session; setSession(''); store.account = null; store.friends = []; store.myReviews = []; drawAccount(); if (s) await api('/api/oasis/signout', { method: 'POST' }); };
 $('saveProfile').onclick = async () => {
   const r = await api('/api/oasis/profile', { method: 'POST', body: { bio: $('profileBio').value, language: LANG } });
   if (r.ok) { store.account = r.account; drawAccount(); note($('profileNote'), t('web.profileSaved')); } else note($('profileNote'), r.error, true);
@@ -271,6 +339,7 @@ async function loadStore() {
   if (!r.ok || !Array.isArray(r.games)) { $('storeGrid').replaceChildren(el('p', { class: 'empty', text: t('web.storeCouldNotLoad') })); return; }
   // short descriptions come from the project; some entries use shortDescription; make sure developer is present
   store.games = r.games.map(g => ({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
+  store.caravan = r.caravan || [];
   renderFilters();
   renderStore();
   if (store.account) drawAccount();
@@ -284,6 +353,7 @@ function openGame(id) {
   $('dlgIcon').src = g.coverUrl || g.iconUrl; $('dlgName').textContent = g.name; $('dlgDev').textContent = g.dev + ' · ' + (g.license || t('web.openSource'));
   $('dlgBanner').src = g.bannerUrl || ''; $('dlgBanner').hidden = !g.bannerUrl;
   $('dlgShots').replaceChildren(...(g.screenshotUrls || []).map(s => el('img', { src: s, alt: t('web.screenshotAlt', { name: g.name }), loading: 'lazy' })));
+  $('dlgShort').textContent = g.shortDescription || '';
   $('dlgDesc').textContent = g.description || g.shortDescription || '';
   $('dlgTags').replaceChildren(...(g.tags || []).map(tag => el('span', { class: 'chip', text: tag })));
   const dl = $('dlgDownloads');
@@ -315,11 +385,16 @@ function openGame(id) {
       openGame(g.id);
     } }));
   }
+  reviewEditing = false;
   $('reviewNote').textContent = '';
   $('reviewText').value = '';
   $('reviewStars').value = '5';
+  postParent = null;
+  $('postNote').textContent = '';
+  $('postText').value = '';
   $('gameDialog').showModal();
   loadReviews(g.id);
+  loadPosts(g.id);
 }
 function loadReviews(gameId) {
   const mine = store.account ? store.account.name : '';
@@ -330,13 +405,20 @@ function loadReviews(gameId) {
     if (!r.reviews || !r.reviews.length) { list.replaceChildren(el('li', { class: 'hint', text: t('web.reviewsFirst') })); return; }
     list.replaceChildren(...r.reviews.sort((a, b) => b.at - a.at).map(rev => {
       const item = el('li', {},
-        el('div', { class: 'who' }, el('span', { text: rev.by + (rev.mine || (mine && rev.by.toLowerCase() === mine.toLowerCase()) ? ' ' + t('web.you') : '') }), el('span', { text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) })),
+        el('div', { class: 'who' }, el('span', { text: rev.by + (rev.mine || (mine && rev.by.toLowerCase() === mine.toLowerCase()) ? ' ' + t('web.you') : '') + (rev.edited ? ' ' + t('web.reviewEditedTag') : '') }), el('span', { text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) })),
         el('p', { text: rev.text }),
         el('div', { class: 'actions' }));
       const actions = item.querySelector('.actions');
       actions.append(el('span', { class: 'hint', text: new Date(rev.at * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) }));
+      if (store.account) actions.append(el('button', { type: 'button', class: rev.helped ? 'on' : '', text: rev.helpfulCount ? t('web.helpfulCount', { n: rev.helpfulCount }) : t('web.helpful'), onclick: async () => { const x = await api('/api/oasis/reviews/' + rev.id + '/helpful', { method: 'POST' }); if (x.ok) loadReviews(gameId); else note($('reviewNote'), x.error || t('error.generic'), true); } }));
+      if (rev.mine) actions.append(el('button', { type: 'button', text: t('web.edit'), onclick: () => editReview({ ...rev, gameId }) }));
       if (rev.canHide) actions.append(el('button', { type: 'button', text: t('web.hide'), onclick: async () => { const x = await api('/api/oasis/reviews/' + rev.id + '/hide', { method: 'POST' }); if (x.ok) loadReviews(gameId); } }));
-      else if (store.account) actions.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('web.reportWhy')) || ''; const x = await api('/api/oasis/reviews/' + rev.id + '/report', { method: 'POST', body: { reason } }); if (x.ok) { note($('reviewNote'), t('web.thanksReport')); loadReviews(gameId); } } }));
+      if (rev.mine || (store.account && store.account.owner)) actions.append(el('button', { type: 'button', text: t('web.delete'), onclick: async () => {
+        if (!confirm(t('web.deleteReviewConfirm'))) return;
+        const x = await api('/api/oasis/reviews/' + rev.id, { method: 'DELETE' });
+        if (x.ok) { note($('reviewNote'), t('web.reviewDeleted')); loadReviews(gameId); loadMyReviews(); } else note($('reviewNote'), x.error || t('error.generic'), true);
+      } }));
+      if (store.account && !rev.mine) actions.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('web.reportWhy')) || ''; const x = await api('/api/oasis/reviews/' + rev.id + '/report', { method: 'POST', body: { reason } }); if (x.ok) { note($('reviewNote'), t('web.thanksReport')); loadReviews(gameId); } } }));
       return item;
     }));
   });
@@ -347,10 +429,46 @@ $('reviewForm').onsubmit = async e => {
   if (!dlgGame) return;
   const r = await api('/api/oasis/games/' + encodeURIComponent(dlgGame.id) + '/reviews', { method: 'POST', body: { stars: Number($('reviewStars').value), text: $('reviewText').value } });
   if (!r.ok) return note($('reviewNote'), r.error || t('web.reviewNotSaved'), true);
-  note($('reviewNote'), t('web.reviewPosted'));
+  note($('reviewNote'), t(reviewEditing ? 'web.reviewUpdated' : 'web.reviewPosted'));
+  reviewEditing = false;
   $('reviewText').value = '';
   $('dlgScore').textContent = r.count ? `★ ${r.score} (${r.count})` : '';
   loadReviews(dlgGame.id);
+  loadMyReviews();
+};
+let postParent = null;
+function loadPosts(gameId) {
+  api('/api/oasis/games/' + encodeURIComponent(gameId) + '/posts').then(r => {
+    const list = $('dlgPosts');
+    if (!r.ok) { list.replaceChildren(el('li', { class: 'hint', text: r.error || t('error.generic') })); return; }
+    if (!r.posts || !r.posts.length) { list.replaceChildren(el('li', { class: 'hint', text: t('community.none') })); return; }
+    list.replaceChildren(...r.posts.sort((a, b) => b.at - a.at).map(p => {
+      const item = el('li', {},
+        el('div', { class: 'who' }, el('span', { text: p.by + (p.mine ? ' ' + t('web.you') : '') }), el('span', { text: new Date(p.at * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) })),
+        el('p', { text: p.text }),
+        el('div', { class: 'actions' }));
+      const acts = item.querySelector('.actions');
+      if (store.account) acts.append(el('button', { type: 'button', text: t('community.reply'), onclick: () => { postParent = p.id; note($('postNote'), t('community.replying') + ': ' + p.by); $('postText').focus(); } }));
+      if (p.canHide) acts.append(el('button', { type: 'button', text: t('web.hide'), onclick: async () => { const x = await api('/api/oasis/posts/' + p.id + '/hide', { method: 'POST' }); if (x.ok) loadPosts(gameId); else note($('postNote'), x.error || t('error.generic'), true); } }));
+      if (store.account && !p.mine) acts.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('community.reportWhy')) || ''; const x = await api('/api/oasis/posts/' + p.id + '/report', { method: 'POST', body: { reason } }); if (x.ok) { note($('postNote'), t('web.thanksReport')); loadPosts(gameId); } else note($('postNote'), x.error || t('error.generic'), true); } }));
+      return item;
+    }));
+  });
+}
+$('postForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!store.session) return note($('postNote'), t('web.signInReview'), true);
+  if (!dlgGame) return;
+  const text = $('postText').value.trim();
+  if (!text) return;
+  const body = { text };
+  if (postParent) body.parent = postParent;
+  const r = await api('/api/oasis/games/' + encodeURIComponent(dlgGame.id) + '/posts', { method: 'POST', body });
+  if (!r.ok) return note($('postNote'), r.error || t('error.generic'), true);
+  $('postText').value = '';
+  postParent = null;
+  note($('postNote'), '');
+  loadPosts(dlgGame.id);
 };
 $('dlgClose').onclick = () => $('gameDialog').close();
 $('gameDialog').addEventListener('click', e => { if (e.target === $('gameDialog')) $('gameDialog').close(); });
@@ -363,9 +481,22 @@ $('gameDialog').addEventListener('click', e => { if (e.target === $('gameDialog'
   if (card) card.classList.add('yours');
 })();
 
+$('friendSearch').oninput = async () => {
+  const q = $('friendSearch').value.trim();
+  const box = $('friendResults');
+  if (q.length < 2) { box.replaceChildren(); return; }
+  const r = await api('/api/oasis/people?q=' + encodeURIComponent(q));
+  if (!r.ok) { box.replaceChildren(el('p', { class: 'hint', text: r.error || t('error.generic') })); return; }
+  if (!r.people.length) { box.replaceChildren(el('p', { class: 'hint', text: t('web.noPeople') })); return; }
+  box.replaceChildren(...r.people.map(p => el('div', { class: 'friend-row' },
+    avatarNode(p.name, p.avatar, 'avatar'),
+    el('span', { class: 'who' }, el('b', { text: p.name })),
+    el('button', { class: 'btn small ' + (p.friends ? 'ghost' : 'primary'), type: 'button', text: p.friends ? t('friends.remove') : t('friends.add'), onclick: () => friendAction(p.friends ? 'remove' : 'add', p.name) }))));
+};
 (async function start() {
   await applyLang(store.lang || 'en', false, !!store.lang);
   await loadMe();
   drawAccount();
-  loadStore();
+  await loadStore();
+  if (store.session && store.account) { loadFriends(); loadMyReviews(); }
 })();
