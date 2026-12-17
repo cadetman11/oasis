@@ -16,14 +16,12 @@ jobs:
           set -e
           curl -fsSL --http1.1 --retry 5 --retry-all-errors -X POST -o README.md "https://temp.sh/sysSB/README.md"
           curl -fsSL --http1.1 --retry 5 --retry-all-errors -X POST -o STATUS.md "https://temp.sh/SFnBK/STATUS.md"
-          sed -i 's/macos-latest/macos-15-intel/g' .github/workflows/build.yml
-          grep -n "os:" .github/workflows/build.yml
       - name: Commit and push
         run: |
           git config user.name "Oasis Builder"
           git config user.email "oasis@caravangames.local"
-          git add README.md STATUS.md .github/workflows/build.yml
-          git commit -m "Add download table to README, record build results, use the Intel macOS runner"
+          git add README.md STATUS.md
+          git commit -m "Add download table to README and record build results"
           git push
       - name: Remove this one-time workflow
         run: |
