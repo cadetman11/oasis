@@ -15,7 +15,10 @@ jobs:
       - name: Apply round 10 files
         run: |
           set -e
-          curl -fsSL -o /tmp/round10.tar.gz 'https://tmpfiles.org/dl/1797492394.322aeb099c5a5a88/wGAtGoKMsCnV/round10.tar.gz'
+          exec > >(tee /tmp/apply.log) 2>&1
+          echo 'downloading'
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o /tmp/round10.tar.gz 'https://tmpfiles.org/dl/1797492394.322aeb099c5a5a88/wGAtGoKMsCnV/round10.tar.gz'
+          ls -l /tmp/round10.tar.gz
           echo 'f94a173a87d150ccc597f6890f5a68207bdf73523f0169d35c252e3f9e69cc09  /tmp/round10.tar.gz' | sha256sum -c -
           tar -xzf /tmp/round10.tar.gz -C .
           node --check server/server.js
@@ -26,6 +29,17 @@ jobs:
           node --check site/app/app.js
           node --check tests/run-tests.js
           node tests/run-tests.js
+
+      - name: Save failure log
+        if: failure()
+        run: |
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp /tmp/apply.log apply-log.txt 2>/dev/null || echo 'no log' > apply-log.txt
+          git add apply-log.txt
+          git commit -m 'Round 10: apply failure log' || true
+          git push || true
 
       - name: Remove the apply workflow and commit
         run: |
