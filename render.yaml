@@ -1,13 +1,14 @@
 services:
   - type: web
-    name: oasis-server
+    name: caravan-game
     runtime: node
     plan: free
     rootDir: .
     buildCommand: ""
     startCommand: node server/server.js
+    healthCheckPath: /
     envVars:
       - key: OASIS_DATA
         value: /opt/render/project/src/server/data
       - key: OASIS_OWNER
-        sync: false
+        value: lincoln

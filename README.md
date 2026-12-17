@@ -66,12 +66,15 @@ The Mac app is **Oasis by Caravan Games.app** (`games.caravan.oasis`). Existing 
 ## Website and deployment
 
 `server/server.js` serves the website, the PWA and the store art from the same service.
-`render.yaml` describes a Render web service (`node server/server.js`, no build step).
+`render.yaml` describes a Render web service named `caravan-game` (`node server/server.js`,
+no build step, reads `PORT`, health check `/`). It gives `https://caravan-game.onrender.com`.
+The exact one-time Render steps are in [DEPLOY.md](DEPLOY.md).
 On Render's free plan the file system is temporary, so the JSON database resets on deploys and
 restarts. For accounts that must survive, attach a persistent disk and set `OASIS_DATA` to it.
 
-The old https://caravan-game.onrender.com returned "Not Found" when checked. Its old static
-landing page is in `cadetman11/caravan-games-download/site`; the new site is in `site/`.
+On 17 December 2026 nothing used the name `caravan-game` on Render (`404`, `x-render-routing: no-server`).
+The old static landing page is in `cadetman11/caravan-games-download/site`; the new site is in `site/`
+and uses the same camel logo (`site/icon.png` is byte-for-byte the old `site/icon.png`).
 
 ## Admin app (owner only)
 

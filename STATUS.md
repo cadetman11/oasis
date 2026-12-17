@@ -1,7 +1,6 @@
 # Oasis by Caravan Games — status
 
-Updated 17 December 2026. Branch `freebuff/6d0758c708f909cb30d18926` (local commits on top of `main` f2e979d).
-Nothing was pushed (no GitHub credentials here).
+Updated 17 December 2026 (evening). Source is on GitHub: `cadetman11/oasis`, branch `main`.
 
 ## What was found
 
@@ -39,14 +38,22 @@ Nothing was pushed (no GitHub credentials here).
 | 13 | Oasis phone app (PWA) | Done | `site/app/`: add to home screen, manifest, icons, service worker/offline page; login, library, friends, store, reviews, profile. Checked in a 390×844 mobile Chromium session (no JS errors). |
 | 14 | Mac admin app | Built, not visually checked | `admin/`: Electron app, owner-only. Accounts, downloads, reports, uploads (launcher builds, store games; no mods — Bazaar is cancelled). Endpoints tested with curl; the window itself was not rendered in this VM. |
 
-## Builds and deployment (17 December 2026)
+## Builds, release and deployment (17 December 2026)
 
-- GitHub Actions workflow `.github/workflows/build.yml` builds the launcher on real GitHub runners:
-  - Windows: `Oasis-Windows.zip` and `Oasis-Setup.exe` (NSIS) built on a Windows runner and attached to release v3.0.0.
-  - Linux: `Oasis-Linux.zip` built on an Ubuntu runner and attached to release v3.0.0. Downloaded and checked here: 224 entries, `Oasis/oasis` and `install.sh` are executable, app, store and camel logo are inside.
-  - Mac (Apple chip): `Oasis-Setup.dmg` built on a macOS 15 runner (`.github/workflows/mac.yml`, Intel runner because the arm64 macOS runner queue was delayed) and attached to release v3.0.0. The disk image header was checked here; it was not opened on a Mac.
-  - The installers were not run on real Windows or Mac computers here: no such machine is available in this workspace.
-- Website and server deployment to Render: `render.yaml` is ready. Deployment needs Lincoln's Render account (API key or the Render dashboard).
+Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oasis by Caravan Games 3.0.0".
+
+| Asset | Size | Built on | Checked here |
+|---|---|---|---|
+| `Oasis-Setup.dmg` (Mac, Apple chip) | 89,569,096 | macOS 15 runner (`mac.yml`, Intel runner: the arm64 runner queue was delayed) | HTTP 200; download is `89 56 90 00` UDIF disk image. Not opened on a Mac. |
+| `Oasis-Setup.exe` (Windows installer) | 89,439,326 | Windows runner (`build.yml`, NSIS) | HTTP 200; starts with `MZ` (Windows program). Not run on Windows. |
+| `Oasis-Windows.zip` (Windows, no installer) | 127,855,498 | Windows runner | HTTP 200; starts with `PK` (zip). Not run on Windows. |
+| `Oasis-Linux.zip` | 119,190,623 | Ubuntu runner | HTTP 200; downloaded here: 224 entries, zip test OK, `Oasis/oasis` and `install.sh` are executable, app, store and camel logo inside. |
+| `Oasis-by-Caravan-Games.zip` (source) | about 13 MB | GitHub runner from `main` | Downloaded: zip test OK, README download table, fixed `build.py`, website links inside. |
+
+- Website links (`site/index.html`) and README download links point to the four files above; all four URLs answer HTTP 200.
+- Logo: the old Caravan Games logo from `cadetman11/caravan-games-download/site/icon.png` (sha256 `1b63bb29…`) is byte-for-byte the same in `app/icon.png`, `app/ui/art/caravan-logo.png`, `admin/icon.png` and now `site/icon.png`. The PWA icons are the same camel on brown. The unused new drawing `app/ui/art/oasis-logo.svg` was deleted.
+- Render: `render.yaml` is ready — service `caravan-game`, runtime node, plan free, start `node server/server.js`, health check `/`, `OASIS_DATA=/opt/render/project/src/server/data`, `OASIS_OWNER=lincoln`. The server reads `PORT` and listens on `0.0.0.0`. On 17 Dec 2026 `https://caravan-game.onrender.com` answered `404` with `x-render-routing: no-server`, so the name is free for the new service. Exact one-time steps are in `DEPLOY.md`. Not deployed: this workspace has no Render login or API key.
+- The installers were not run on real Windows or Mac computers here: no such machine is available in this workspace.
 
 ## What was verified here
 
