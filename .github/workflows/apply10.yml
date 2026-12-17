@@ -1,0 +1,55 @@
+name: Apply round 8
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch files
+        run: |
+          set -e
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors -o /tmp/round8.tar.gz "https://pomf2.lain.la/f/v70wp69n.tar.gz"
+          tar -xzf /tmp/round8.tar.gz
+          ls -la site/art/covers app/ui/art/covers tools/make-cover-art.js
+          ls store/art/*/cover.svg | wc -l
+      - name: Check
+        run: |
+          set -e
+          node --check app/main.js
+          node --check app/ui/app.js
+          node --check tools/make-cover-art.js
+          node --check site/site.js
+          node --check site/app/app.js
+          node --check tests/run-tests.js
+          node --check tests/ui/shoot.js
+          node --check tests/ui/lang-check.js
+          node tests/run-tests.js
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- README.md STATUS.md app server site store tests tools
+          git commit -m "Round 8: cover and banner art on website and phone app, deeper cover art, storage and install folder, updates page, achievements and screenshot gallery, RTL and contrast fixes"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Remove this workflow
+        run: |
+          set -e
+          git rm -q .github/workflows/apply10.yml
+          git commit -m "Remove round 8 workflow"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Refresh project zip on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git archive --format=zip --prefix=Oasis-by-Caravan-Games/ -o Oasis-by-Caravan-Games.zip HEAD
+          ls -la Oasis-by-Caravan-Games.zip
+          gh release upload v3.0.0 Oasis-by-Caravan-Games.zip --clobber
