@@ -39,6 +39,15 @@ Nothing was pushed (no GitHub credentials here).
 | 13 | Oasis phone app (PWA) | Done | `site/app/`: add to home screen, manifest, icons, service worker/offline page; login, library, friends, store, reviews, profile. Checked in a 390×844 mobile Chromium session (no JS errors). |
 | 14 | Mac admin app | Built, not visually checked | `admin/`: Electron app, owner-only. Accounts, downloads, reports, uploads (launcher builds, store games; no mods — Bazaar is cancelled). Endpoints tested with curl; the window itself was not rendered in this VM. |
 
+## Builds and deployment (17 December 2026)
+
+- GitHub Actions workflow `.github/workflows/build.yml` builds the launcher on real GitHub runners:
+  - Windows: `Oasis-Windows.zip` and `Oasis-Setup.exe` (NSIS) built on a Windows runner and attached to release v3.0.0.
+  - Linux: `Oasis-Linux.zip` built on an Ubuntu runner and attached to release v3.0.0. Downloaded and checked here: 224 entries, `Oasis/oasis` and `install.sh` are executable, app, store and camel logo are inside.
+  - Mac (Apple chip): `Oasis-Setup.dmg` built on a macOS 15 runner (`.github/workflows/mac.yml`, Intel runner because the arm64 macOS runner queue was delayed) and attached to release v3.0.0. The disk image header was checked here; it was not opened on a Mac.
+  - The installers were not run on real Windows or Mac computers here: no such machine is available in this workspace.
+- Website and server deployment to Render: `render.yaml` is ready. Deployment needs Lincoln's Render account (API key or the Render dashboard).
+
 ## What was verified here
 
 - `node tests/run-tests.js`: **22 passed, 0 failed** — catalogue/licences/art, 11 language files, system language,

@@ -12,6 +12,18 @@ Oasis is the game launcher and free store from Caravan Games. Caravan Games is t
 | Tests | `tests/` | `node tests/run-tests.js` (22 checks) and UI screenshot scripts |
 | Builders | `build.py`, `src/installer.nsi`, `publish-update.py` | Installers and launcher updates |
 
+## Download the launcher
+
+Ready-made builds are on the [Oasis releases page](https://github.com/cadetman11/oasis/releases/tag/v3.0.0):
+
+| Computer | File | Start |
+|---|---|---|
+| Mac (Apple chip) | [Oasis-Setup.dmg](https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Setup.dmg) | Open the file, drag Oasis by Caravan Games to Applications, open it. First time: System Settings, Privacy & Security, Open Anyway. |
+| Windows 10 or 11, 64-bit | [Oasis-Setup.exe](https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Setup.exe) | Run it. If Windows warns you: More info, then Run anyway. No installer: [Oasis-Windows.zip](https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Windows.zip), run `Oasis.exe`. |
+| Linux, 64-bit | [Oasis-Linux.zip](https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Linux.zip) | Unzip, run `./oasis` (or `sh install.sh` once for a menu entry). |
+
+The builds are not signed with a paid developer certificate, so the computer warns once. The website and the account server are in the same project; `render.yaml` deploys them to Render.
+
 `STATUS.md` says what is done, what is partial and what was not run.
 
 ## Run the server on a Mac
