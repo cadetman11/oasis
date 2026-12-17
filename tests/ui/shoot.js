@@ -31,7 +31,7 @@ const external = [
   { id: 'ext-2', kind: 'external', name: 'Celeste', source: 'itch', art: '/store/art/teeworlds/icon.png', blurb: '', description: '', tags: ['itch'], builtIn: false, added: true, installed: true, controllerSupport: 'full', steamDeck: 'playable', seconds: 0 },
 ];
 const lang = code => { try { return JSON.parse(fs.readFileSync(path.join(REPO, 'app/ui/i18n', code + '.json'), 'utf8')); } catch { return {}; } };
-const strings = {}; for (const c of ['en', 'ar']) strings[c] = lang(c);
+const strings = {}; for (const c of ['en', 'ar', 'he']) strings[c] = lang(c);
 
 const mock = `
 (() => {
@@ -88,7 +88,8 @@ const mock = `
 (async () => {
   await new Promise(r => server.listen(8890, '127.0.0.1', r));
   const browser = await pw.chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const VW = Number(process.env.SHOOT_W || 1280), VH = Number(process.env.SHOOT_H || 820);
+  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   const step = m => console.log('STEP', m);
@@ -132,6 +133,23 @@ const mock = `
   await page.click('.navbtn >> nth=2'); await page.waitForTimeout(300);
   await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
   console.log('shot', '14-big-picture.png'); await page.screenshot({ path: path.join(OUT, '14-big-picture.png') });
+  await page.click('.bigbar button:last-child'); await page.waitForTimeout(350);
+  await page.click('.navbtn:has-text("Friends")'); await page.waitForTimeout(350);
+  console.log('shot', '15-friends.png'); await page.screenshot({ path: path.join(OUT, '15-friends.png') });
+  await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(300);
+  await page.fill('#storeSearch', 'zzzz'); await page.waitForTimeout(300);
+  console.log('shot', '16-store-empty.png'); await page.screenshot({ path: path.join(OUT, '16-store-empty.png') });
+  await page.fill('#storeSearch', ''); await page.waitForTimeout(200);
+  await page.click('.navbtn:has-text("Settings")'); await page.waitForTimeout(300);
+  await page.selectOption('#setLang', 'he'); await page.waitForTimeout(600);
+  await page.click('.navbtn >> nth=1'); await page.waitForTimeout(350);
+  await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
+  console.log('shot', '17-store-hebrew-rtl.png'); await page.screenshot({ path: path.join(OUT, '17-store-hebrew-rtl.png') });
+  await page.click('.navbtn >> nth=6'); await page.waitForTimeout(300);
+  await page.selectOption('#setLang', 'en'); await page.waitForTimeout(600);
+  await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
+  await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250);
+  console.log('shot', '18-big-focus.png'); await page.screenshot({ path: path.join(OUT, '18-big-focus.png') });
   console.log('screens done. errors:', errors.length ? errors : 'none');
   await browser.close(); server.close();
 })().catch(e => { console.error('SHOOT FAIL', e); process.exit(1); });

@@ -109,3 +109,24 @@ Covers the catalogue, all 11 language files, system language picking, old-data m
 (pause/resume, speed limit, cancel), Road to Jerusalem's incremental `site-manifest.json` sync,
 installers, launcher updates and rollback, the library scan, and the whole Oasis server API.
 UI screenshots: see `tests/ui/shoot.js` and `tests/ui/site-shot.js` (need Playwright + Chromium).
+
+## Look and fonts (round 2)
+
+The launcher uses a warm espresso, Caravan gold and lantern red palette with Fraunces (display),
+IBM Plex Sans (UI) and IBM Plex Mono (numbers). All fonts are self-hosted (OFL) in `app/ui/fonts/`.
+The sign-in panel has a hand-made SVG illustration (`app/ui/art/door-scene.svg`): a desert city at
+dusk with three camels, a palm and a lantern.
+
+Round 2 polish, after studying GOG Galaxy, Playnite, Heroic, Lutris, EA app, Ubisoft Connect,
+Rockstar Launcher and Nintendo eShop:
+
+- Store: search box with icon, result count, platform marks (M/W/L) on every card, clear empty state.
+- Game page: cover hero first, one primary action, meta line (developer, licence, platform build),
+  then tabs. About is a two-column layout: description and screenshots on the left, details, build
+  and features panels on the right. Reviews start with a large score block.
+- Library: smart collection chips with a filtered/total count.
+- Downloads: summary bar (downloading, queued, paused, total speed) and coloured state edges.
+- Friends: online ring on avatars. Profile: stat chips (games, unlocks, play time).
+- Settings: two-column grid on wide windows, one column on small ones.
+- Layout checked at 1024x700, 1280x820 and 1600x1000, in English, Arabic and Hebrew (RTL), and in
+  Big picture mode with controller focus.

@@ -98,3 +98,13 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
 - Store art served at `/store/...`; website at `/`, PWA at `/app/`.
 - Store download buttons on the website currently open the verified official project links; they do not
   proxy downloads through the server.
+
+## Round 2 design polish (Dec 17)
+
+- Sign-in panel: hand-made SVG illustration `app/ui/art/door-scene.svg` (dusk city, dunes, camels, palm, lantern).
+- Store: icon search box, result count, platform marks (M/W/L) per card, reset button in empty state.
+- Game page: hero, actions, meta line, tabs; About in two columns (description + screenshots | details, build, features); reviews score block.
+- Library: count next to smart collections. Downloads: summary bar + state edges. Friends: online ring. Profile: stat chips. Settings: two-column grid.
+- Screenshots looked at: 18 screens at 1280x820, plus 1024x700 and 1600x1000 runs (Friends, store empty state, Hebrew RTL store page, Big picture focus ring). No console errors.
+- Tests: `node tests/run-tests.js` 22 passed, 0 failed.
+- Release assets rebuilt on GitHub runners after this round; local project zip refreshed from main.
