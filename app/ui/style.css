@@ -434,3 +434,5 @@ body.big .focusable:focus { outline: 3px solid var(--focus); outline-offset: 3px
 .panel.row > select { flex: 0 1 220px; width: auto; }
 .detaildesc p, .detaildesc .lead, .review p, .post .pbody { unicode-bidi: plaintext; }
 [dir="rtl"] .detaildesc p, [dir="rtl"] .detaildesc .lead, [dir="rtl"] .review p, [dir="rtl"] .post .pbody { text-align: start; }
+
+[dir="rtl"] .flagship-card .over p { unicode-bidi: plaintext; text-align: right; }
