@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,30 +20,31 @@
     <img src="icons/icon-192.png" alt="" width="30" height="30">
     <div class="brand"><b>Oasis</b><small>by Caravan Games</small></div>
     <span class="grow"></span>
+    <select id="langSelect" class="chip lang" aria-label="Language"></select>
     <span id="net" class="net" title="Connection"></span>
     <button id="openAuth" class="chip">Sign in</button>
   </header>
 
   <main id="view" aria-live="polite"></main>
 
-  <nav class="tabs" aria-label="Oasis sections">
-    <button data-tab="library" class="on"><span aria-hidden="true">▦</span>Library</button>
-    <button data-tab="store"><span aria-hidden="true">◆</span>Store</button>
-    <button data-tab="friends"><span aria-hidden="true">☺</span>Friends</button>
-    <button data-tab="reviews"><span aria-hidden="true">★</span>Reviews</button>
-    <button data-tab="profile"><span aria-hidden="true">●</span>Profile</button>
+  <nav class="tabs" aria-label="Oasis sections" data-i18n-aria="web.sectionsAria">
+    <button data-tab="library" class="on"><span aria-hidden="true">▦</span><span data-i18n="nav.library">Library</span></button>
+    <button data-tab="store"><span aria-hidden="true">◆</span><span data-i18n="nav.store">Store</span></button>
+    <button data-tab="friends"><span aria-hidden="true">☺</span><span data-i18n="friends.title">Friends</span></button>
+    <button data-tab="reviews"><span aria-hidden="true">★</span><span data-i18n="tabs.reviews">Reviews</span></button>
+    <button data-tab="profile"><span aria-hidden="true">●</span><span data-i18n="profile.title">Profile</span></button>
   </nav>
 </div>
 
 <section id="auth" class="sheet" hidden>
   <div class="panel">
-    <button class="x" id="closeAuth" aria-label="Close">×</button>
-    <h1>Sign in to Oasis</h1>
-    <p class="hint">The same account works in the launcher, the website and here.</p>
-    <div class="seg"><button id="modeSignin" class="on">Sign in</button><button id="modeRegister">Create account</button></div>
+    <button class="x" id="closeAuth" aria-label="Close" data-i18n-aria="common.close">×</button>
+    <h1 data-i18n="web.accountTitle">Sign in to Oasis</h1>
+    <p class="hint" data-i18n="web.pwaAuthHint">The same account works in the launcher, the website and here.</p>
+    <div class="seg"><button id="modeSignin" class="on" data-i18n="sign.in">Sign in</button><button id="modeRegister" data-i18n="web.createAccount">Create account</button></div>
     <form id="authForm">
-      <label>Name <input id="authName" maxlength="16" autocomplete="username" autocapitalize="none" required></label>
-      <label>Password <input id="authPass" type="password" maxlength="64" autocomplete="current-password" required></label>
+      <label><span data-i18n="sign.name">Name</span> <input id="authName" maxlength="16" autocomplete="username" autocapitalize="none" required></label>
+      <label><span data-i18n="sign.password">Password</span> <input id="authPass" type="password" maxlength="64" autocomplete="current-password" required></label>
       <button class="primary" id="authGo" type="submit">Sign in</button>
       <p id="authNote" class="note" role="status"></p>
     </form>
@@ -52,7 +53,7 @@
 
 <section id="detail" class="sheet" hidden>
   <div class="panel tall">
-    <button class="x" id="closeDetail" aria-label="Close">×</button>
+    <button class="x" id="closeDetail" aria-label="Close" data-i18n-aria="common.close">×</button>
     <div id="detailBody"></div>
   </div>
 </section>

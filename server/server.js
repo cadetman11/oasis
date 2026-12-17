@@ -80,10 +80,20 @@ function isOwner(account) {
   if (wanted) return key(account.name) === key(wanted);
   return account.owner === true;
 }
+const LANGUAGES = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
 function publicAccount(a) {
   return { name: a.name, owner: !!isOwner(a), bio: a.bio || '', avatar: a.avatar || '', background: a.background || '',
     equipped: a.equipped || {}, unlocked: a.unlocked || {}, playtime: a.playtime || {}, lastPlayed: a.lastPlayed || {},
-    createdAt: a.createdAt, friends: a.friends || [], key: undefined };
+    createdAt: a.createdAt, friends: a.friends || [], language: a.language || 'en', library: a.library || [], key: undefined };
+}
+function cleanLibrary(list) {
+  const out = [];
+  for (const id of Array.isArray(list) ? list : []) {
+    const s = String(id);
+    if (/^[a-z0-9-]{1,60}$/.test(s) && !out.includes(s)) out.push(s);
+    if (out.length >= 200) break;
+  }
+  return out;
 }
 function sessionAccount(req) {
   const auth = String(req.headers.authorization || '');
@@ -151,7 +161,7 @@ route('POST', /^\/api\/oasis\/register$/, async (req, res, m, body) => {
   const { salt, hash } = hashPassword(body.password);
   const first = Object.keys(db.accounts).length === 0;
   const account = { name, salt, hash, key: rand(24), createdAt: now(), bio: '', avatar: '', background: '', equipped: {}, unlocked: {}, playtime: {}, lastPlayed: {},
-    friends: [], owner: first && !process.env.OASIS_OWNER };
+    friends: [], owner: first && !process.env.OASIS_OWNER, language: LANGUAGES.includes(body.language) ? body.language : 'en', library: [] };
   db.accounts[id] = account;
   const token = newSession(id);
   save();
@@ -195,6 +205,10 @@ route('POST', /^\/api\/oasis\/profile$/, async (req, res, m, body) => {
   const a = sessionAccount(req);
   if (!a) return fail(res, 401, 'Sign in first.');
   if (typeof body.bio === 'string') a.bio = body.bio.slice(0, 300);
+  if (body.language !== undefined) {
+    if (!LANGUAGES.includes(body.language)) return fail(res, 400, 'Unknown language.');
+    a.language = body.language;
+  }
   if (typeof body.avatar === 'string') {
     if (body.avatar && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(body.avatar)) return fail(res, 400, 'Use a PNG, JPEG or WebP picture.');
     if (body.avatar.length > 300000) return fail(res, 400, 'That picture is too big. Use one under 200 KB.');
@@ -213,6 +227,24 @@ route('POST', /^\/api\/oasis\/profile$/, async (req, res, m, body) => {
     }
   }
   save(); ok(res, { account: publicAccount(a) });
+});
+
+/* Games a player added to their library. Visible on every device signed in to the same account. */
+route('POST', /^\/api\/oasis\/library$/, async (req, res, m, body) => {
+  const a = sessionAccount(req);
+  if (!a) return fail(res, 401, 'Sign in first.');
+  let list = cleanLibrary(a.library);
+  if (typeof body.add === 'string') {
+    const id = body.add;
+    if (!/^[a-z0-9-]{1,60}$/.test(id) || !gameById(id)) return fail(res, 404, 'Unknown game.');
+    if (!list.includes(id)) list.push(id);
+  } else if (typeof body.remove === 'string') {
+    list = list.filter(x => x !== body.remove);
+  } else if (Array.isArray(body.set)) {
+    list = cleanLibrary(body.set).filter(id => gameById(id));
+  } else return fail(res, 400, 'Say which game to add or remove.');
+  a.library = list;
+  save(); ok(res, { library: list, account: publicAccount(a) });
 });
 
 route('POST', /^\/api\/oasis\/unlock$/, async (req, res, m, body) => {

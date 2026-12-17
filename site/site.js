@@ -1,16 +1,28 @@
 'use strict';
 /* Oasis by Caravan Games website. Plain JavaScript. All text from other people goes in as text. */
 const $ = id => document.getElementById(id);
+const LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 'עברית', es: 'Español', ru: 'Русский', zh: '中文', ja: '日本語', it: 'Italiano', mc: 'Monégasque (best effort)', de: 'Deutsch' };
+const RTL = new Set(['ar', 'he']);
+const PLAYERS = { jerusalem: 'Road to Jerusalem', 'age-of-sail': 'Age of Sail', casino: 'Play Chip Casino' };
 const store = {
   session: localStorage.getItem('oasis.session') || '',
   name: localStorage.getItem('oasis.name') || '',
   games: [], filter: 'All', query: '', current: null, mode: 'signin', account: null,
+  lang: localStorage.getItem('oasis.lang') || '', deviceLang: !!localStorage.getItem('oasis.lang'),
 };
+let TR = {}, EN = {}, LANG = 'en';
 const PLATFORMS = { mac: 'macOS', win: 'Windows', linux: 'Linux' };
 const UNLOCK_INFO = [
   ['jerusalem', 'First Steps', 'Play Road to Jerusalem once'],
   ['age-of-sail', 'Deckhand', 'Play Age of Sail once'],
 ];
+
+function t(key, vars) {
+  let s = TR[key] ?? EN[key] ?? key;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v));
+  return s;
+}
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -31,12 +43,45 @@ async function api(path, options = {}) {
   let reply;
   try {
     reply = await fetch(path, { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
-  } catch { return { ok: false, error: 'No connection. Check your internet and try again.' }; }
+  } catch { return { ok: false, error: t('error.network') }; }
   let data = {};
   try { data = await reply.json(); } catch { /* not JSON */ }
-  if (!reply.ok && !data.error) data.error = 'The server could not do that.';
+  if (!reply.ok && !data.error) data.error = t('error.server');
   return data;
 }
+
+/* ---------- language ---------- */
+async function loadJson(path) {
+  try { const r = await fetch(path); return r.ok ? await r.json() : null; } catch { return null; }
+}
+async function applyLang(next, saveToAccount = false, persist = true) {
+  if (next && !LANGS.includes(next)) next = 'en';
+  LANG = next || 'en';
+  if (next && persist) { store.lang = LANG; localStorage.setItem('oasis.lang', LANG); store.deviceLang = true; }
+  EN = EN && Object.keys(EN).length ? EN : ((await loadJson('i18n/en.json')) || {});
+  TR = LANG === 'en' ? EN : ((await loadJson('i18n/' + LANG + '.json')) || {});
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = RTL.has(LANG) ? 'rtl' : 'ltr';
+  const sel = $('langSelect');
+  if (sel && !sel.options.length) sel.replaceChildren(...LANGS.map(code => el('option', { value: code, text: LANG_NAMES[code] })));
+  if (sel) sel.value = LANG;
+  for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = node.dataset.i18n === 'web.releaseBefore' ? t('web.releaseBefore', { v: '3.0.0' }) : t(node.dataset.i18n);
+  for (const node of document.querySelectorAll('[data-i18n-ph]')) node.setAttribute('placeholder', t(node.dataset.i18nPh));
+  for (const node of document.querySelectorAll('[data-i18n-alt]')) node.setAttribute('alt', t(node.dataset.i18nAlt));
+  for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
+  const nav = document.querySelector('header nav');
+  if (nav) nav.setAttribute('aria-label', t('web.navLabel'));
+  drawAuth();
+  $('signOut').textContent = t('settings.signOut');
+  drawAccount();
+  if (store.games.length) { renderFilters(); renderStore(); }
+  if (dlgGame && $('gameDialog').open) openGame(dlgGame.id);
+  if (saveToAccount && store.account) {
+    const r = await api('/api/oasis/profile', { method: 'POST', body: { language: LANG } });
+    if (r.ok) store.account = r.account;
+  }
+}
+$('langSelect').onchange = () => { applyLang($('langSelect').value, true); };
 
 function initial(name) { return (name || '?').trim().slice(0, 1).toUpperCase(); }
 function avatarNode(name, face, cls = 'avatar') {
@@ -46,11 +91,11 @@ function avatarNode(name, face, cls = 'avatar') {
 }
 function playtimeText(seconds) {
   seconds = Math.floor(seconds || 0);
-  if (seconds < 60) return seconds ? seconds + ' sec' : '0 min';
-  if (seconds < 3600) return Math.floor(seconds / 60) + ' min';
-  return (seconds / 3600).toFixed(1) + ' hours';
+  if (seconds < 60) return seconds ? t('time.seconds', { n: seconds }) : t('web.zeroTime');
+  if (seconds < 3600) return t('time.minutes', { n: Math.floor(seconds / 60) });
+  return t('time.hours', { n: (seconds / 3600).toFixed(1) });
 }
-function note(node, text, bad) { node.textContent = text || ''; node.style.color = bad ? 'var(--bad)' : ''; }
+function note(node, text, bad) { node.textContent = text || ''; node.classList.toggle('bad', !!bad); }
 
 /* ---------- account ---------- */
 function setSession(session, name) {
@@ -58,67 +103,95 @@ function setSession(session, name) {
   if (session) { localStorage.setItem('oasis.session', session); localStorage.setItem('oasis.name', name); }
   else { localStorage.removeItem('oasis.session'); localStorage.removeItem('oasis.name'); }
 }
-
+function drawAuth() {
+  const signin = store.mode !== 'register';
+  $('authSubmit').textContent = signin ? t('sign.in') : t('web.createAccount');
+  $('authHint').textContent = signin ? t('web.signinHint') : t('web.registerHint');
+  $('authPassword').autocomplete = signin ? 'current-password' : 'new-password';
+}
+function gameName(id) {
+  const g = store.games.find(x => x.id === id);
+  return g ? g.name : PLAYERS[id] || id;
+}
 function drawAccount() {
   const signedIn = !!store.session && !!store.account;
   $('authPanel').hidden = signedIn;
-  $('profilePanel').hidden = !signedIn || store.mode === 'hidden';
   $('profilePanel').hidden = !signedIn;
-  $('authPanel').hidden = signedIn;
-  $('navAccount').textContent = signedIn ? store.account.name : 'Sign in';
+  $('navAccount').textContent = signedIn ? store.account.name : t('sign.in');
   if (!signedIn) return;
   const a = store.account;
-  $('profileName').textContent = a.name + (a.owner ? ' (owner)' : '');
-  const joined = a.createdAt ? new Date(a.createdAt * 1000).toLocaleDateString() : '';
-  $('profileMeta').textContent = 'Oasis account' + (joined ? ' since ' + joined : '');
+  $('profileName').textContent = a.name + (a.owner ? ' · ' + t('profile.owner') : '');
+  const joined = a.createdAt ? new Date(a.createdAt * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) : '';
+  $('profileMeta').textContent = t('web.accountMeta') + (joined ? ' · ' + t('web.accountSince', { date: joined }) : '');
   $('profileAvatar').replaceChildren(avatarNode(a.name, a.avatar, 'avatar big').firstChild || document.createTextNode(initial(a.name)));
   if (a.avatar) { const img = el('img', { src: a.avatar, alt: '' }); $('profileAvatar').replaceChildren(img); } else $('profileAvatar').textContent = initial(a.name);
   $('profileBio').value = a.bio || '';
   const total = Object.values(a.playtime || {}).reduce((s, n) => s + n, 0);
   const stats = $('profileStats');
   stats.replaceChildren(
-    el('div', { class: 'stat' }, el('b', { text: playtimeText(total) }), el('span', { text: 'Played in Oasis' })),
-    el('div', { class: 'stat' }, el('b', { text: String((a.friends || []).length) }), el('span', { text: 'Friends' })),
-    el('div', { class: 'stat' }, el('b', { text: String(Object.values(a.unlocked || {}).flat().length) }), el('span', { text: 'Unlocked items' })),
+    el('div', { class: 'stat' }, el('b', { text: playtimeText(total) }), el('span', { text: t('web.statPlayed') })),
+    el('div', { class: 'stat' }, el('b', { text: String((a.friends || []).length) }), el('span', { text: t('web.statFriends') })),
+    el('div', { class: 'stat' }, el('b', { text: String(Object.values(a.unlocked || {}).flat().length) }), el('span', { text: t('web.statUnlocked') })),
   );
   const unlocks = $('profileUnlocks');
   const have = Object.entries(a.unlocked || {}).flatMap(([g, list]) => list.map(i => g + ':' + i));
   unlocks.replaceChildren(...UNLOCK_INFO.map(([g, name, how]) => el('span', { class: 'unlock' + (have.includes(g + ':' + name.toLowerCase().replace(/\s+/g, '-')) ? ' on' : ''), text: name, title: how })),
     ...have.filter(h => !UNLOCK_INFO.some(([g, n]) => h === g + ':' + n.toLowerCase().replace(/\s+/g, '-'))).map(h => el('span', { class: 'unlock on', text: h.replace(':', ' · ') })));
+  const lib = $('profileLibrary');
+  const ids = Array.isArray(a.library) ? a.library : [];
+  if (!ids.length) lib.replaceChildren(el('p', { class: 'hint', text: t('web.acctLibraryEmpty') }));
+  else lib.replaceChildren(...ids.map(id => el('div', { class: 'libitem' },
+    el('span', { text: gameName(id) }),
+    el('button', { class: 'btn small ghost', type: 'button', text: t('friends.remove'), onclick: () => changeLibrary({ remove: id }) }))));
+  $('profileLangToggle').replaceChildren(el('p', { class: 'hint prefs-hint' }, t('web.accountPrefs')));
 }
-
+async function changeLibrary(body) {
+  if (!store.session) return null;
+  const r = await api('/api/oasis/library', { method: 'POST', body });
+  if (r.ok) { store.account = r.account || store.account; drawAccount(); }
+  return r;
+}
 async function loadMe() {
   if (!store.session) return;
   const r = await api('/api/oasis/me');
-  if (r.ok) { store.account = r.account; drawAccount(); }
-  else if (r.error && /Sign in/.test(r.error)) { setSession(''); store.account = null; drawAccount(); }
+  if (r.ok) {
+    store.account = r.account;
+    if (!store.account.language) store.account.language = 'en';
+    if (!store.deviceLang && store.account.language) await applyLang(store.account.language);
+    drawAccount();
+  } else if (r.error && /Sign in/.test(r.error)) { setSession(''); store.account = null; drawAccount(); }
 }
 
-$('tabSignin').onclick = () => { store.mode = 'signin'; $('tabSignin').classList.add('on'); $('tabRegister').classList.remove('on'); $('authSubmit').textContent = 'Sign in'; $('authHint').textContent = 'Use the same name and password as the launcher.'; $('authPassword').autocomplete = 'current-password'; note($('authNote'), ''); };
-$('tabRegister').onclick = () => { store.mode = 'register'; $('tabRegister').classList.add('on'); $('tabSignin').classList.remove('on'); $('authSubmit').textContent = 'Create account'; $('authHint').textContent = 'Pick a name and a password of 8 characters or more that you do not use anywhere else.'; $('authPassword').autocomplete = 'new-password'; note($('authNote'), ''); };
+$('tabSignin').onclick = () => { store.mode = 'signin'; $('tabSignin').classList.add('on'); $('tabRegister').classList.remove('on'); drawAuth(); note($('authNote'), ''); };
+$('tabRegister').onclick = () => { store.mode = 'register'; $('tabRegister').classList.add('on'); $('tabSignin').classList.remove('on'); drawAuth(); note($('authNote'), ''); };
 $('authForm').onsubmit = async e => {
   e.preventDefault();
   const name = $('authName').value.trim(), password = $('authPassword').value;
-  $('authSubmit').disabled = true; note($('authNote'), 'Working...');
+  $('authSubmit').disabled = true; note($('authNote'), t('web.working'));
   const r = await api('/api/oasis/' + (store.mode === 'register' ? 'register' : 'signin'), { method: 'POST', body: { name, password } });
   $('authSubmit').disabled = false;
-  if (!r.ok) return note($('authNote'), r.error || 'That did not work.', true);
+  if (!r.ok) return note($('authNote'), r.error || t('error.generic'), true);
   setSession(r.session, r.name);
   store.account = r.account || null;
+  if (store.mode === 'register' && store.lang && store.account) {
+    const saved = await api('/api/oasis/profile', { method: 'POST', body: { language: LANG } });
+    if (saved.ok) store.account = saved.account;
+  }
   $('authPassword').value = '';
   note($('authNote'), '');
   await loadMe(); drawAccount();
+  if (store.mode === 'register' && store.lang) applyLang(LANG);
   if ($('profilePanel').scrollIntoView) $('profilePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 $('signOut').onclick = async () => { const s = store.session; setSession(''); store.account = null; drawAccount(); if (s) await api('/api/oasis/signout', { method: 'POST' }); };
 $('saveProfile').onclick = async () => {
-  const r = await api('/api/oasis/profile', { method: 'POST', body: { bio: $('profileBio').value } });
-  if (r.ok) { store.account = r.account; drawAccount(); note($('profileNote'), 'Profile saved.'); } else note($('profileNote'), r.error, true);
+  const r = await api('/api/oasis/profile', { method: 'POST', body: { bio: $('profileBio').value, language: LANG } });
+  if (r.ok) { store.account = r.account; drawAccount(); note($('profileNote'), t('web.profileSaved')); } else note($('profileNote'), r.error, true);
 };
 $('avatarFile').onchange = () => {
   const file = $('avatarFile').files[0];
   if (!file) return;
-  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return note($('profileNote'), 'Use a PNG, JPEG or WebP picture.', true);
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return note($('profileNote'), t('web.badPicture'), true);
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
@@ -129,9 +202,9 @@ $('avatarFile').onchange = () => {
       ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192);
       const data = canvas.toDataURL('image/jpeg', 0.85);
       const r = await api('/api/oasis/profile', { method: 'POST', body: { avatar: data } });
-      if (r.ok) { store.account = r.account; drawAccount(); note($('profileNote'), 'Picture saved.'); } else note($('profileNote'), r.error, true);
+      if (r.ok) { store.account = r.account; drawAccount(); note($('profileNote'), t('web.pictureSaved')); } else note($('profileNote'), r.error, true);
     };
-    img.onerror = () => note($('profileNote'), 'That file could not be read as a picture.', true);
+    img.onerror = () => note($('profileNote'), t('web.badPictureRead'), true);
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
@@ -140,9 +213,9 @@ $('avatarFile').onchange = () => {
 /* ---------- store ---------- */
 function renderFilters() {
   const tags = new Set(['All']);
-  for (const g of store.games) for (const t of g.tags || []) tags.add(t);
+  for (const g of store.games) for (const tag of g.tags || []) tags.add(tag);
   const box = $('storeFilters');
-  box.replaceChildren(...[...tags].slice(0, 14).map(t => el('button', { class: 'chip' + (store.filter === t ? ' on' : ''), type: 'button', text: t, onclick: () => { store.filter = t; renderFilters(); renderStore(); } })));
+  box.replaceChildren(...[...tags].slice(0, 14).map(tag => el('button', { class: 'chip' + (store.filter === tag ? ' on' : ''), type: 'button', text: tag === 'All' ? t('web.all') : tag, onclick: () => { store.filter = tag; renderFilters(); renderStore(); } })));
 }
 function matches(g) {
   if (store.filter !== 'All' && !(g.tags || []).includes(store.filter) && g.developer !== store.filter) return false;
@@ -157,37 +230,37 @@ function renderFeature() {
   const g = active ? store.games.find(x => x.bannerUrl && x.coverUrl) : null;
   if (!g) { box.hidden = true; box.replaceChildren(); return; }
   box.hidden = false;
-  box.replaceChildren(el('button', { class: 'feature', type: 'button', onclick: () => openGame(g.id), 'aria-label': 'Open ' + g.name },
+  box.replaceChildren(el('button', { class: 'feature', type: 'button', onclick: () => openGame(g.id), 'aria-label': t('web.openFeature', { name: g.name }) },
     el('img', { class: 'feature-banner', src: g.bannerUrl, alt: '', loading: 'lazy' }),
     el('span', { class: 'feature-shade' }),
     el('span', { class: 'feature-txt' },
       el('img', { class: 'feature-cover', src: g.coverUrl, alt: '', loading: 'lazy' }),
       el('span', { class: 'feature-copy' },
-        el('span', { class: 'tag', text: 'Featured free game' }),
+        el('span', { class: 'tag', text: t('web.featuredFree') }),
         el('b', { text: g.name }),
         el('small', { text: g.shortDescription || '' })),
-      el('span', { class: 'feature-cta', text: 'Open details' }))));
+      el('span', { class: 'feature-cta', text: t('web.openDetails') }))));
 }
 function renderStore() {
   const grid = $('storeGrid');
   renderFeature();
   const list = store.games.filter(matches);
-  if (!store.games.length) { grid.replaceChildren(el('p', { class: 'empty', text: $('storeNote').textContent || 'The store list is not ready yet.' })); return; }
-  $('storeNote').textContent = list.length ? `${list.length} game${list.length === 1 ? '' : 's'} shown. Games are free. Each keeps its own licence and credits.` : 'No games match that search.';
+  if (!store.games.length) { grid.replaceChildren(el('p', { class: 'empty', text: $('storeNote').textContent || t('web.storeNotReady') })); return; }
+  $('storeNote').textContent = list.length ? t(list.length === 1 ? 'web.storeNoteGame' : 'web.storeNoteGames', { n: list.length }) : t('store.none');
   grid.replaceChildren(...list.map(g => {
     const cover = g.coverUrl || g.iconUrl;
     const shot = cover ? el('img', { src: cover, alt: '', loading: 'lazy' }) : null;
     const ready = ['mac', 'win', 'linux', 'web'].filter(k => g.downloads && g.downloads[k] && g.downloads[k].status && g.downloads[k].status !== 'pending');
     const marks = [['mac', 'M', 'macOS'], ['win', 'W', 'Windows'], ['linux', 'L', 'Linux'], ['web', 'Web', 'Web']];
-    return el('button', { class: 'game-card', type: 'button', 'aria-label': 'Open ' + g.name, onclick: () => openGame(g.id) },
-      el('div', { class: 'shot cover' }, shot, el('span', { class: 'free-tag', text: 'Free' })),
+    return el('button', { class: 'game-card', type: 'button', 'aria-label': t('web.openFeature', { name: g.name }), onclick: () => openGame(g.id) },
+      el('div', { class: 'shot cover' }, shot, el('span', { class: 'free-tag', text: t('status.free') })),
       el('div', { class: 'card-body' },
         el('span', { class: 'card-txt' }, el('b', { text: g.name }), el('small', { text: g.dev }))
       ),
       el('p', { class: 'card-desc', text: g.shortDescription || '' }),
       el('div', { class: 'card-foot' },
-        el('span', { class: 'plats', 'aria-label': 'Platforms' }, ...marks.map(([k, s, label]) => el('span', { class: 'plat' + (ready.includes(k) ? ' on' : ''), title: label + (ready.includes(k) ? ': ready' : ': pending'), text: s }))),
-        el('span', { class: 'card-cta', text: 'Open details' }))
+        el('span', { class: 'plats', 'aria-label': t('web.platforms') }, ...marks.map(([k, s, label]) => el('span', { class: 'plat' + (ready.includes(k) ? ' on' : ''), title: t(ready.includes(k) ? 'web.platReady' : 'web.platPending', { label }), text: s }))),
+        el('span', { class: 'card-cta', text: t('web.openDetails') }))
     );
   }));
 }
@@ -195,11 +268,12 @@ $('storeSearch').oninput = () => { store.query = $('storeSearch').value; renderS
 
 async function loadStore() {
   const r = await api('/api/oasis/store');
-  if (!r.ok || !Array.isArray(r.games)) { $('storeGrid').replaceChildren(el('p', { class: 'empty', text: 'The store could not load. Try again later.' })); return; }
+  if (!r.ok || !Array.isArray(r.games)) { $('storeGrid').replaceChildren(el('p', { class: 'empty', text: t('web.storeCouldNotLoad') })); return; }
   // short descriptions come from the project; some entries use shortDescription; make sure developer is present
-  store.games = r.games.map(g => ({ ...g, dev: g.developer || 'Open source community' }));
+  store.games = r.games.map(g => ({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
   renderFilters();
   renderStore();
+  if (store.account) drawAccount();
 }
 
 let dlgGame = null;
@@ -207,26 +281,40 @@ function openGame(id) {
   const g = store.games.find(x => x.id === id);
   if (!g) return;
   dlgGame = g; store.current = id;
-  $('dlgIcon').src = g.coverUrl || g.iconUrl; $('dlgName').textContent = g.name; $('dlgDev').textContent = g.dev + ' · ' + (g.license || 'Open source');
+  $('dlgIcon').src = g.coverUrl || g.iconUrl; $('dlgName').textContent = g.name; $('dlgDev').textContent = g.dev + ' · ' + (g.license || t('web.openSource'));
   $('dlgBanner').src = g.bannerUrl || ''; $('dlgBanner').hidden = !g.bannerUrl;
-  $('dlgShots').replaceChildren(...(g.screenshotUrls || []).map(s => el('img', { src: s, alt: g.name + ' screenshot', loading: 'lazy' })));
+  $('dlgShots').replaceChildren(...(g.screenshotUrls || []).map(s => el('img', { src: s, alt: t('web.screenshotAlt', { name: g.name }), loading: 'lazy' })));
   $('dlgDesc').textContent = g.description || g.shortDescription || '';
-  $('dlgTags').replaceChildren(...(g.tags || []).map(t => el('span', { class: 'chip', text: t })));
+  $('dlgTags').replaceChildren(...(g.tags || []).map(tag => el('span', { class: 'chip', text: tag })));
   const dl = $('dlgDownloads');
   dl.replaceChildren(...Object.entries(PLATFORMS).map(([key, label]) => {
     const d = (g.downloads || {})[key] || { status: 'pending' };
     if (d.status === 'verified') {
-      return el('div', { class: 'dl' }, el('span', {}, el('b', { text: label + ': ' }), d.label || 'Download'), el('a', { href: d.url, target: '_blank', rel: 'noopener', class: 'btn small primary', text: 'Download' }));
+      return el('div', { class: 'dl' }, el('span', {}, el('b', { text: label + ': ' }), d.label || t('store.download')), el('a', { href: d.url, target: '_blank', rel: 'noopener', class: 'btn small primary', text: t('store.download') }));
     }
     if (d.status === 'flatpak') {
-      return el('div', { class: 'dl pending' }, el('b', { text: label + ': ' }), 'Official Flatpak. Run ', el('code', { text: 'flatpak install flathub ' + d.ref }), el('br'), el('a', { href: d.url, target: '_blank', rel: 'noopener', text: 'Open on Flathub' }));
+      return el('div', { class: 'dl pending' }, el('b', { text: label + ': ' }), t('web.officialFlatpak') + ' ', el('code', { text: 'flatpak install flathub ' + d.ref }), el('br'), el('a', { href: d.url, target: '_blank', rel: 'noopener', text: t('web.openOnFlathub') }));
     }
-    return el('div', { class: 'dl pending' }, el('b', { text: label + ': ' }), 'Pending. ', d.note || 'No verified build yet.', ' ', el('a', { href: g.projectUrl, target: '_blank', rel: 'noopener', text: 'Official downloads' }));
+    return el('div', { class: 'dl pending' }, el('b', { text: label + ': ' }), t('web.pending') + '. ', d.note || t('web.noVerifiedBuild'), ' ', el('a', { href: g.projectUrl, target: '_blank', rel: 'noopener', text: t('web.officialDownloads') }));
   }));
-  $('dlgLicense').textContent = `Licence: ${g.license || 'See project'}` + (g.authors ? ` · Authors: ${g.authors}` : '') + ` · ${g.downloadsCount || 0} downloads through Oasis`;
-  $('dlgLicenseText').textContent = g.licenseText || 'The licence text is in the launcher copy of the store. See the project link below.';
+  const licence = [t('web.licence', { x: g.license || t('web.seeProject') })];
+  if (g.authors) licence.push(t('web.authors', { x: g.authors }));
+  licence.push(t('web.downloadsThrough', { n: g.downloadsCount || 0 }));
+  $('dlgLicense').textContent = licence.join(' · ');
+  $('dlgLicenseText').textContent = g.licenseText || t('web.licenceMissing');
   $('dlgProject').href = g.projectUrl || '#';
   $('dlgSource').href = g.sourceUrl || g.projectUrl || '#';
+  const addBox = $('dlgAddNote');
+  if (!store.account) {
+    addBox.replaceChildren(el('span', { class: 'hint', text: t('web.signInToAdd') + ' ' }), el('button', { class: 'btn small', type: 'button', text: t('sign.in'), onclick: () => { $('gameDialog').close(); location.hash = '#account'; } }));
+  } else {
+    const have = (store.account.library || []).includes(g.id);
+    addBox.replaceChildren(el('button', { class: 'btn small ' + (have ? 'ghost' : 'primary'), type: 'button', text: have ? t('game.removeFromLibrary') : t('store.add'), onclick: async () => {
+      const r = await changeLibrary(have ? { remove: g.id } : { add: g.id });
+      if (!r || !r.ok) { note($('dlgAddNote'), (r && r.error) || t('error.generic'), true); return; }
+      openGame(g.id);
+    } }));
+  }
   $('reviewNote').textContent = '';
   $('reviewText').value = '';
   $('reviewStars').value = '5';
@@ -234,31 +322,32 @@ function openGame(id) {
   loadReviews(g.id);
 }
 function loadReviews(gameId) {
+  const mine = store.account ? store.account.name : '';
   api('/api/oasis/games/' + encodeURIComponent(gameId) + '/reviews').then(r => {
     if (!r.ok) return;
-    $('dlgScore').textContent = r.count ? `★ ${r.score} (${r.count})` : 'No reviews yet';
+    $('dlgScore').textContent = r.count ? `★ ${r.score} (${r.count})` : t('game.noReviews');
     const list = $('dlgReviews');
-    if (!r.reviews || !r.reviews.length) { list.replaceChildren(el('li', { class: 'hint', text: 'Be the first to review this game.' })); return; }
+    if (!r.reviews || !r.reviews.length) { list.replaceChildren(el('li', { class: 'hint', text: t('web.reviewsFirst') })); return; }
     list.replaceChildren(...r.reviews.sort((a, b) => b.at - a.at).map(rev => {
       const item = el('li', {},
-        el('div', { class: 'who' }, el('span', { text: rev.by }), el('span', { text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) })),
+        el('div', { class: 'who' }, el('span', { text: rev.by + (rev.mine || (mine && rev.by.toLowerCase() === mine.toLowerCase()) ? ' ' + t('web.you') : '') }), el('span', { text: '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) })),
         el('p', { text: rev.text }),
         el('div', { class: 'actions' }));
       const actions = item.querySelector('.actions');
-      actions.append(el('span', { class: 'hint', text: new Date(rev.at * 1000).toLocaleDateString() }));
-      if (rev.canHide) actions.append(el('button', { type: 'button', text: 'Hide', onclick: async () => { const x = await api('/api/oasis/reviews/' + rev.id + '/hide', { method: 'POST' }); if (x.ok) loadReviews(gameId); } }));
-      else if (store.account) actions.append(el('button', { type: 'button', text: 'Report', onclick: async () => { const reason = prompt('Why are you reporting this review?') || ''; const x = await api('/api/oasis/reviews/' + rev.id + '/report', { method: 'POST', body: { reason } }); if (x.ok) { note($('reviewNote'), 'Thank you. The owner will look at it.'); loadReviews(gameId); } } }));
+      actions.append(el('span', { class: 'hint', text: new Date(rev.at * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) }));
+      if (rev.canHide) actions.append(el('button', { type: 'button', text: t('web.hide'), onclick: async () => { const x = await api('/api/oasis/reviews/' + rev.id + '/hide', { method: 'POST' }); if (x.ok) loadReviews(gameId); } }));
+      else if (store.account) actions.append(el('button', { type: 'button', text: t('web.report'), onclick: async () => { const reason = prompt(t('web.reportWhy')) || ''; const x = await api('/api/oasis/reviews/' + rev.id + '/report', { method: 'POST', body: { reason } }); if (x.ok) { note($('reviewNote'), t('web.thanksReport')); loadReviews(gameId); } } }));
       return item;
     }));
   });
 }
 $('reviewForm').onsubmit = async e => {
   e.preventDefault();
-  if (!store.session) return note($('reviewNote'), 'Sign in to write a review.', true);
+  if (!store.session) return note($('reviewNote'), t('web.signInReview'), true);
   if (!dlgGame) return;
   const r = await api('/api/oasis/games/' + encodeURIComponent(dlgGame.id) + '/reviews', { method: 'POST', body: { stars: Number($('reviewStars').value), text: $('reviewText').value } });
-  if (!r.ok) return note($('reviewNote'), r.error || 'The review was not saved.', true);
-  note($('reviewNote'), 'Review posted. Thank you!');
+  if (!r.ok) return note($('reviewNote'), r.error || t('web.reviewNotSaved'), true);
+  note($('reviewNote'), t('web.reviewPosted'));
   $('reviewText').value = '';
   $('dlgScore').textContent = r.count ? `★ ${r.score} (${r.count})` : '';
   loadReviews(dlgGame.id);
@@ -274,5 +363,9 @@ $('gameDialog').addEventListener('click', e => { if (e.target === $('gameDialog'
   if (card) card.classList.add('yours');
 })();
 
-loadMe();
-loadStore();
+(async function start() {
+  await applyLang(store.lang || 'en', false, !!store.lang);
+  await loadMe();
+  drawAccount();
+  loadStore();
+})();

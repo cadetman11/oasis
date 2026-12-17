@@ -222,3 +222,20 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
   languages 0 problems; site-shot desktop+phone no errors.
 - Not run: Electron window, real folder dialog, installers on real Windows/Mac, physical
   controller, Render deploy.
+
+## Round 9 website/PWA languages + accounts, launcher self-update, achievement hook (Dec 17)
+
+- Website and PWA: 11 languages in `site/i18n/` (213 keys each), picker in header, device + account
+  storage, Arabic/Hebrew RTL, shared keys equal to launcher text. Profile library on account,
+  reviews show signed-in player and (you), sign out; session survives reload. New
+  `POST /api/oasis/library`. PWA cache v5.
+- Launcher: GitHub latest release check, right file per system (exe/dmg/Linux zip), streamed
+  download with size and SHA-256 digest check; Settings update panel with real release notes in
+  What's new, download/open file, verified hash. New release will show as update; 3.0.0 is newest.
+- Achievements: local hook server (`app/achievement-hook.js`, `docs/achievements-hook.md`) with env
+  `OASIS_ACHIEVEMENT_URL` / `OASIS_GAME_ID`; milestones counted by Oasis (first launch, first hour,
+  7 days with a game) with progress; game pages list Oasis-counted and game-reported groups.
+- i18n launcher: 26 keys x 11 (385 each). Tests: 38 pass. shoot 103 no errors; lang-check 11/0;
+  site-lang-check 11/0; site-auth-check 0 problems; site-shot no errors.
+- Not run: Electron window, live newer-release download, native dialog, real installers,
+  physical controller, Render deploy.

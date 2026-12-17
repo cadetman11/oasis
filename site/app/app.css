@@ -143,3 +143,27 @@ details summary { color: var(--brass-light); font-size: 13px; margin: 6px 0; }
 #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 .meter { height: 8px; border-radius: 99px; background: var(--navy-950); border: 1px solid var(--line); overflow: hidden; }
 .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass-light)); width: 0; }
+
+/* Round 9: language picker and right-to-left layout */
+.chip.lang { background: var(--navy-800); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 12px; max-width: 104px; padding: 5px 4px; border-radius: 999px; }
+html[dir="rtl"] .game-row, html[dir="rtl"] .feature-card, html[dir="rtl"] .cover-card { text-align: right; }
+html[dir="rtl"] .dot { margin-right: 0; margin-left: 5px; }
+html[dir="rtl"] .x { right: auto; left: 12px; }
+html[dir="rtl"] .game-row .txt, html[dir="rtl"] .cover-card b, html[dir="rtl"] .cover-card small { text-align: right; }
+
+/* Round 9: close button above art, long text inside cards */
+.x { z-index: 6; box-shadow: 0 4px 14px rgba(0, 0, 0, .65); }
+.cover-card, .cover-card b, .cover-card small, .game-row, .game-row .txt { min-width: 0; }
+.cover-card b, .cover-card small, .game-row .txt b, .game-row .txt small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cover-card small, .game-row .txt small { overflow-wrap: anywhere; }
+.cover-card b, .cover-card small { white-space: normal; overflow-wrap: anywhere; }
+
+/* Round 9: bottom tabs shrink in every language, long words wrap instead of widening the page */
+.tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 100vw; }
+.tabs button { min-width: 0; overflow: hidden; font-size: 10.5px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.tabs button span { flex: none; }
+
+/* Round 9: English game data keeps its punctuation in RTL pages */
+[dir="rtl"] .cover-card b, [dir="rtl"] .cover-card small, [dir="rtl"] .game-row .txt b, [dir="rtl"] .game-row .txt small,
+[dir="rtl"] #detailBody h2, [dir="rtl"] #detailBody .hint, [dir="rtl"] #detailBody p, [dir="rtl"] #detailBody .pill,
+[dir="rtl"] .review p, [dir="rtl"] .review b, [dir="rtl"] .rev-item, [dir="rtl"] .feature-card b, [dir="rtl"] .feature-card small { unicode-bidi: plaintext; }

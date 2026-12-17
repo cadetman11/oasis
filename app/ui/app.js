@@ -83,6 +83,7 @@ async function loadStrings(code) {
 function applyStatic() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
+  if (typeof releaseNotesOpen !== 'undefined') syncWhatsHeader();
   document.title = t('app.name');
   const qk = $('quickKbd'); if (qk) qk.textContent = state?.platform === 'darwin' ? '⌘K' : 'Ctrl K';
 }
@@ -819,29 +820,50 @@ function gameAchievements(g) {
   if (g.kind === 'upcoming' || g.kind === 'external') return [];
   return UNLOCKS[g.id] || UNLOCKS._default;
 }
+function achRow({ id, label, how, unlocked, right, pct, doneText }) {
+  return h('div', { class: 'achrow' + (unlocked ? ' on' : ''), 'data-ach': id },
+    h('div', { class: 'row achline' },
+      h('span', { class: 'badge ' + (unlocked ? 'good' : 'dim') }, icon(unlocked ? 'check' : 'lock'), unlocked ? t('profile.unlocked') : t('profile.locked')),
+      h('b', null, label),
+      h('span', { class: 'grow' }),
+      h('span', { class: 'small' }, right)),
+    how ? h('p', { class: 'small muted achhow' }, how) : null,
+    pct === null ? null : h('div', { class: 'progress achbar' }, h('i', { class: 'bar', style: 'width:' + pct + '%' })),
+    doneText ? h('p', { class: 'small', style: 'margin-top:4px' }, doneText) : null);
+}
 function achievementsPanel(g) {
-  const defs = gameAchievements(g);
   const box = h('div', { class: 'panel achpanel' });
-  if (!defs.length) {
-    box.append(h('p', { class: 'small muted', role: 'note' }, t('game.noAchievements')));
-  } else {
-    const have = unlockedMap()[g.id] || [];
-    const libGame = state.games.find(x => x.id === g.id);
-    const seconds = g.seconds || (libGame && libGame.seconds) || 0;
-    const done = defs.filter(d => have.includes(d.id) || seconds >= d.minutes * 60).length;
-    box.append(h('div', { class: 'row achhead' }, h('span', { class: 'badge brass' }, icon('trophy'), t('game.achCount', { done, total: defs.length }))));
-    for (const d of defs) {
-      const unlocked = have.includes(d.id) || seconds >= d.minutes * 60;
-      const total = d.minutes * 60;
-      const cur = Math.min(seconds, total);
-      const pct = Math.round((unlocked ? 1 : cur / total) * 100);
-      box.append(h('div', { class: 'achrow' + (unlocked ? ' on' : '') },
-        h('div', { class: 'row achline' },
-          h('span', { class: 'badge ' + (unlocked ? 'good' : 'dim') }, icon(unlocked ? 'check' : 'lock'), unlocked ? t('profile.unlocked') : t('profile.locked')),
-          h('b', null, d.label),
-          h('span', { class: 'grow' }),
-          h('span', { class: 'small' }, unlocked ? (seconds ? fmtTime(seconds) : t('profile.unlocked')) : t('game.achProgress', { cur: Math.floor(cur / 60), total: d.minutes }) + ' · ' + pct + '%')),
-        h('div', { class: 'progress achbar' }, h('i', { class: 'bar', style: 'width:' + pct + '%' }))));
+  const reported = Array.isArray(g.reported) ? g.reported : [];
+  const tracked = g.kind !== 'upcoming' && g.kind !== 'external';
+  const seconds = Math.max(0, Number(g.seconds) || 0);
+  const launches = Math.max(0, Number(g.launches) || 0);
+  const days = Math.max(0, Number(g.days) || 0);
+  const milestones = tracked ? [
+    { id: 'first-launch', label: t('ach.firstLaunch'), how: t('ach.firstLaunchHow'), cur: Math.min(launches, 1), total: 1, kind: 'launch' },
+    { id: 'first-hour', label: t('ach.firstHour'), how: t('ach.firstHourHow'), cur: Math.min(seconds, 3600), total: 3600, kind: 'hour' },
+    { id: 'first-week', label: t('ach.firstWeek'), how: t('ach.firstWeekHow'), cur: Math.min(days, 7), total: 7, kind: 'week' },
+  ] : [];
+  if (!milestones.length && !reported.length) {
+    box.append(h('p', { class: 'small muted', role: 'note' }, t(g.kind === 'external' ? 'ach.externalNone' : 'game.noAchievements')));
+  }
+  if (milestones.length) {
+    const done = milestones.filter(m => m.cur >= m.total).length;
+    box.append(h('div', { class: 'row achhead' }, h('span', { class: 'badge brass' }, icon('trophy'), t('game.achCount', { done, total: milestones.length })), h('span', { class: 'small muted' }, t('ach.milestonesLabel'))));
+    for (const m of milestones) {
+      const unlocked = m.cur >= m.total;
+      const pct = Math.round((unlocked ? 1 : m.cur / m.total) * 100);
+      let right = unlocked ? t('profile.unlocked') : t('ach.notYet');
+      if (!unlocked && m.kind === 'hour') right = t('game.achProgress', { cur: Math.floor(m.cur / 60), total: 60 }) + ' · ' + pct + '%';
+      if (!unlocked && m.kind === 'week') right = t('ach.daysProgress', { cur: m.cur, total: 7 }) + ' · ' + pct + '%';
+      box.append(achRow({ id: m.id, label: m.label, how: m.how, unlocked, right, pct }));
+    }
+    box.append(h('p', { class: 'small muted', style: 'margin-top:4px' }, t('ach.clockNote')));
+  }
+  if (reported.length) {
+    box.append(h('h4', { class: 'achsub' }, t('ach.reportedTitle')));
+    for (const r of reported) {
+      box.append(achRow({ id: 'game-' + r.id, label: r.label, how: r.detail || '', unlocked: true, pct: null,
+        right: r.at ? new Date(r.at).toLocaleDateString() : t('ach.reportedByGame') }));
     }
   }
   return h('div', { class: 'achsection' }, h('h3', { class: 'subhead' }, t('game.achievements')), box);
@@ -1278,7 +1300,20 @@ function viewSettings() {
       h('p', { class: 'small' }, t('settings.version', { v: state.version }) + ' · ' + t('settings.platform', { p: state.platform + ' ' + state.system })),
       h('div', { class: 'row', style: 'margin-top:8px' },
         state.update?.version ? h('button', { class: 'main sm', type: 'button', disabled: state.update.busy, onclick: () => act('takeUpdate') }, t('settings.updateTo', { v: state.update.version })) : h('button', { class: 'sm', type: 'button', onclick: () => act('checkUpdate') }, t('settings.checkUpdates')),
-        h('button', { class: 'sm', type: 'button', onclick: () => act('rollbackLauncher') }, t('settings.rollbackLauncher')))),
+        h('button', { class: 'sm', type: 'button', onclick: () => act('rollbackLauncher') }, t('settings.rollbackLauncher'))),
+      state.release ? (() => {
+        const rel = state.release, rd = state.releaseDownload || {};
+        const osName = state.platform === 'win32' ? 'Windows' : state.platform === 'darwin' ? 'Mac' : state.platform === 'linux' ? 'Linux' : state.platform;
+        return h('div', { class: 'relbox', 'data-release': rel.version },
+          h('div', { class: 'row', style: 'margin-top:10px' }, h('span', { class: 'badge brass' }, t('update.available', { v: rel.version })), rel.publishedAt ? h('span', { class: 'small muted' }, new Date(rel.publishedAt).toLocaleDateString()) : null),
+          rel.asset ? h('p', { class: 'small', style: 'margin-top:6px' }, t('update.fileFor', { name: rel.asset.name, size: fmtBytes(rel.asset.size) })) : h('p', { class: 'small', style: 'margin-top:6px;color:var(--warn)' }, t('update.noFile')),
+          h('div', { class: 'row', style: 'margin-top:8px' },
+            h('button', { class: 'main sm focusable', type: 'button', onclick: openReleaseNotes }, icon('update'), t('update.whatsNew')),
+            rel.asset ? (rd.verified && rd.path ? h('button', { class: 'sm main focusable', type: 'button', onclick: () => act('openReleaseFile') }, icon('external'), t('update.openFile')) : h('button', { class: 'sm focusable', type: 'button', disabled: !!rd.busy, onclick: () => act('downloadRelease') }, rd.busy ? t('update.downloading') + (rd.total ? ' ' + Math.round(100 * rd.bytes / rd.total) + '%' : '') : t('update.downloadFor', { os: osName }))) : null),
+          rd.verified && rd.path ? h('p', { class: 'small', style: 'margin-top:6px;color:var(--good)' }, t('update.verified', { hash: String(rd.sha256 || '').slice(0, 12) })) : null,
+          rd.error ? h('p', { class: 'small', style: 'margin-top:6px;color:var(--bad)' }, rd.error) : null,
+          h('p', { class: 'small muted', style: 'margin-top:6px' }, t('update.installHint')));
+      })() : null),
     h('div', { class: 'panel' }, h('h3', null, t('app.studio')),
       h('p', null, t('settings.aboutLine', { v: state.version })),
       h('p', { class: 'small', style: 'margin-top:4px' }, t('settings.aboutText')),
@@ -1311,10 +1346,34 @@ function maybeWhatsNew() {
   const key = JSON.stringify(list.map(e => e.version));
   if (!list.length || key === whatsShownKey) return;
   whatsShownKey = key;
+  releaseNotesOpen = false;
+  syncWhatsHeader();
   $('whatsBody').replaceChildren(...list.map(e => h('div', { class: 'entry' }, h('h3', null, e.title + ' · ' + e.version), h('p', { class: 'small' }, e.date || ''), h('ul', null, (e.changes || []).map(c => h('li', null, c))))));
   if (!$('whatsNew').open) $('whatsNew').showModal();
 }
-$('whatsClose').onclick = () => { $('whatsNew').close(); act('dismissWhatsNew'); };
+let releaseNotesOpen = false;
+function syncWhatsHeader() {
+  $('whatsTitle').textContent = releaseNotesOpen && state?.release ? t('update.whatsNewTitle', { v: state.release.version }) : t('whats.title');
+  $('whatsClose').textContent = releaseNotesOpen ? t('common.close') : t('common.continue');
+}
+/* Release notes come from the GitHub release body as written. Nothing is added or changed. */
+function openReleaseNotes() {
+  const rel = state.release;
+  if (!rel) return;
+  releaseNotesOpen = true;
+  syncWhatsHeader();
+  const body = h('div', { class: 'entry relnotes' },
+    h('p', { class: 'small muted' }, t('update.notesSource', { name: rel.name || rel.version })),
+    h('pre', { class: 'release-notes', tabindex: '0' }, rel.notes && rel.notes.trim() ? rel.notes : t('update.noNotes')),
+    rel.url ? h('p', { class: 'small', style: 'margin-top:6px' }, h('a', { href: rel.url, target: '_blank', rel: 'noopener' }, t('update.openReleasePage'))) : null);
+  $('whatsBody').replaceChildren(body);
+  if (!$('whatsNew').open) $('whatsNew').showModal();
+}
+$('whatsClose').onclick = () => {
+  $('whatsNew').close();
+  if (releaseNotesOpen) { releaseNotesOpen = false; syncWhatsHeader(); }
+  else act('dismissWhatsNew');
+};
 $('shotClose').onclick = () => $('shotDialog').close();
 
 /* ---------- big picture / controller ---------- */
@@ -1380,7 +1439,7 @@ function moveFocusDir(dx, dy) {
 function bigBack() {
   const dlg = document.querySelector('dialog[open]');
   if (dlg) {
-    if (dlg.id === 'whatsNew') { dlg.close(); act('dismissWhatsNew'); }
+    if (dlg.id === 'whatsNew') { dlg.close(); if (releaseNotesOpen) { releaseNotesOpen = false; syncWhatsHeader(); } else act('dismissWhatsNew'); }
     else if (dlg.id === 'prompt') closePrompt(null);
     else dlg.close();
     return;

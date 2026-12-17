@@ -201,7 +201,7 @@ details summary { cursor: pointer; color: var(--brass-light); font-size: 14px; m
   .store-feature .feature-txt { inset: auto 12px 12px 12px; gap: 10px; }
   .store-feature .feature-cover { width: 60px; }
   .store-feature .feature-cta { display: none; }
-  .store-feature .feature-copy small { font-size: 12.5px; -webkit-line-clamp: 1; }
+  .store-feature .feature-copy small { font-size: 12.5px; display: block; -webkit-line-clamp: unset; overflow: visible; }
   .dlg-banner { aspect-ratio: 16 / 7; }
   .flagship { min-height: 280px; }
   .flag-text { padding: 16px 16px; }
@@ -222,3 +222,42 @@ details summary { cursor: pointer; color: var(--brass-light); font-size: 14px; m
   .game-card .card-cta { display: none; }
   .game-card .card-foot { justify-content: flex-start; }
 }
+
+/* Round 9: language picker and right-to-left layout */
+.langpick select { background: var(--navy-800); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; font: inherit; font-size: 13px; max-width: 118px; }
+html[dir="rtl"] .game-card, html[dir="rtl"] .feature, html[dir="rtl"] .feature-copy, html[dir="rtl"] .card-txt, html[dir="rtl"] .flag-text { text-align: right; }
+html[dir="rtl"] .brand small { margin-left: 0; margin-right: 4px; }
+html[dir="rtl"] .score { margin-left: 0; margin-right: 8px; }
+html[dir="rtl"] .systems ol { margin: 18px 20px 0 0; }
+html[dir="rtl"] .feature-txt { flex-direction: row-reverse; }
+html[dir="rtl"] .feature-copy { align-items: flex-start; }
+html[dir="rtl"] .search input { text-align: right; }
+.profile-library .libitem { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.profile-library .libitem:last-child { border-bottom: none; }
+@media (max-width: 720px) {
+  .top nav { flex-wrap: wrap; gap: 6px 10px; }
+  .langpick select { max-width: 104px; font-size: 12px; padding: 6px 6px; }
+  html[dir="rtl"] .feature-txt { flex-direction: row-reverse; }
+}
+
+/* Round 9: long game names and developer names stay inside the card */
+.game-card, .game-card .card-body { min-width: 0; }
+.game-card .card-txt { min-width: 0; overflow: hidden; flex: 1 1 auto; }
+.game-card .card-txt b, .game-card .card-txt small { max-width: 100%; }
+.game-card .card-desc { overflow-wrap: anywhere; }
+.game-card { align-items: stretch; }
+.game-card .card-body, .game-card .card-foot { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+
+.game-card .card-txt small { white-space: normal; display: block; overflow: visible; overflow-wrap: anywhere; line-height: 1.25; }
+
+/* Round 9: English game names and descriptions keep their punctuation in RTL pages */
+[dir="rtl"] .game-card b, [dir="rtl"] .game-card small, [dir="rtl"] .game-card .card-desc,
+[dir="rtl"] .store-feature .feature-copy b, [dir="rtl"] .store-feature .feature-copy small,
+[dir="rtl"] #dlgName, [dir="rtl"] #dlgDev, [dir="rtl"] #dlgDesc, [dir="rtl"] #dlgLicense, [dir="rtl"] #dlgLicenseText,
+[dir="rtl"] .review p, [dir="rtl"] .review b, [dir="rtl"] .chip, [dir="rtl"] #dlgTags span { unicode-bidi: plaintext; }
+
+.note.bad { color: var(--bad); }
+
+.acct-lib-title { margin-top: 14px; }
+
+.prefs-hint { margin-top: 8px; }

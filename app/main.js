@@ -18,6 +18,7 @@ const scanner = require('./library-scan');
 const biometric = require('./biometric');
 const system = require('./system');
 const overlay = require('./overlay');
+const achievementHook = require('./achievement-hook');
 
 const VERSION = config.VERSION;
 const SERVER = config.SERVER;
@@ -56,6 +57,10 @@ let win = null, crashWin = null;
 let ticket = null, online = false;
 let account = null;        // { name, key, session }
 let profile = null;        // from the Oasis server: bio, avatar, background, equipped, unlocked, playtime, lastPlayed, owner
+let hook = null;           // local achievement hook for games that Oasis starts
+let launches = {}, days = {};   // per game: times started, and days with play time (YYYY-MM-DD)
+let release = null;        // newest GitHub release, read from the release page
+let releaseDownload = { busy: false, path: '', bytes: 0, verified: '', error: '' };
 let library = {};          // id -> { game, at } for downloaded web games and old programs
 let storeLib = {};         // id -> { addedAt, state, file, kind, run, version }
 let external = [];         // added external games
@@ -236,7 +241,7 @@ function clock() {
   const open = new Set(openIds());
   if (!account || !open.size || passed > 30) return;
   const mine = (pending[me()] ||= {});
-  for (const id of open) mine[id] = (mine[id] || 0) + passed;
+  for (const id of open) { mine[id] = (mine[id] || 0) + passed; markDay(id); }
   write('played.json', pending);
 }
 const played = id => Math.floor((profile?.playtime?.[id] || 0) + (pending[me()]?.[id] || 0));
@@ -271,6 +276,7 @@ function uiGame(g) {
     installed: g.kind === 'store' ? !!(sl && sl.run) : g.kind === 'external' ? true : !!library[g.id],
     added: g.kind === 'store' ? !!sl : g.kind === 'external' ? true : !!library[g.id] || !!g.builtIn || !!g.legacy,
     open: windows.has(g.id) || running.has(g.id), busy: busyText, seconds: played(g.id), lastPlayed: lastPlayed[g.id] || profile?.lastPlayed?.[g.id] || 0,
+    launches: launches[g.id] || 0, days: (days[g.id] || []).length, reported: hook ? hook.list(g.id) : [],
     controllerSupport: g.controllerSupport || 'unknown', steamDeck: g.steamDeck || 'unknown', developer: g.developer || g.studio || '', waiting: false,
     available: true,
     size: (() => { try { if (g.kind === 'store' && sl && sl.file && fs.existsSync(sl.file)) return fs.statSync(sl.file).size; if (g.kind === 'external' && g.path && fs.existsSync(g.path)) { const st = fs.statSync(g.path); return st.isDirectory() ? 0 : st.size; } } catch { /* size is optional */ } return 0; })(),
@@ -297,6 +303,8 @@ function state(note) {
   return {
     account: account ? { name: account.name, face: faceOf(), bio: profile?.bio || '', background: profile?.background || '', equipped: profile?.equipped || {}, unlocked: profile?.unlocked || {}, owner: !!profile?.owner } : null,
     version: VERSION, update, online: online && !settings.offline, offlineMode: !!settings.offline, owner: !!profile?.owner,
+    release: release && updates.newer(release.version, VERSION) ? { version: release.version, name: release.name, notes: release.notes, url: release.url, publishedAt: release.publishedAt, asset: (() => { const a = updates.assetFor(release.assets, process.platform, process.arch); return a ? { name: a.name, size: a.size, verified: !!a.digest } : null; })() } : null,
+    releaseDownload,
     system: games.SYSTEM, platform: process.platform, note: note || pendingNote, people: friendsCache.map(p => ({ ...p, face: p.avatar || '' })),
     found: found && found.map(p => ({ ...p, face: p.avatar || '' })), chatWith, chat,
     games: allGames().map(uiGame),
@@ -723,8 +731,24 @@ async function storeOpenInstaller(id) {
 }
 
 /* ---------- starting games ---------- */
+/* ---------- achievements Oasis can see itself ---------- */
+function todayKey(t = Date.now()) { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function markDay(id) {
+  const k = todayKey(), list = Array.isArray(days[id]) ? days[id] : [];
+  if (!list.includes(k)) { list.push(k); days[id] = list.slice(-400); write('days.json', days); }
+}
+function noteLaunch(id) {
+  launches[id] = (launches[id] || 0) + 1;
+  write('launches.json', launches);
+  markDay(id);
+}
+function achievementEnv(id) {
+  const url = hook && hook.url();
+  return url ? { OASIS_ACHIEVEMENT_URL: url, OASIS_GAME_ID: id } : {};
+}
+
 function spawnDetached(filePath, args = [], opts = {}) {
-  const child = spawn(filePath, args, { cwd: opts.cwd || path.dirname(filePath), stdio: 'ignore', detached: true, windowsHide: false, shell: !!opts.shell });
+  const child = spawn(filePath, args, { cwd: opts.cwd || path.dirname(filePath), stdio: 'ignore', detached: true, windowsHide: false, shell: !!opts.shell, env: { ...process.env, ...(opts.env || {}) } });
   let ended = false;
   const done = () => { if (!ended) { ended = true; opts.ended && opts.ended(); } };
   child.on('exit', done); child.on('error', done);
@@ -778,12 +802,12 @@ async function launchExternalGame(game) {
     return { stop };
   }
   if (l.type === 'cmd') {
-    const child = spawn('sh', ['-c', l.cmd], { detached: true, stdio: 'ignore' });
+    const child = spawn('sh', ['-c', l.cmd], { detached: true, stdio: 'ignore', env: { ...process.env, ...achievementEnv(game.id) } });
     return { stop: () => { try { process.kill(-child.pid, 'SIGTERM'); } catch { /* ignore */ } } };
   }
   if (l.type === 'run' && l.file && fs.existsSync(l.file)) {
     if (games.SYSTEM !== 'win') fs.chmodSync(l.file, 0o755);
-    const stop = spawnDetached(l.file, l.args || [], { cwd: path.dirname(l.file) });
+    const stop = spawnDetached(l.file, l.args || [], { cwd: path.dirname(l.file), env: achievementEnv(game.id) });
     return { stop };
   }
   return { error: 'Oasis cannot find how to start this game.' };
@@ -799,10 +823,10 @@ async function play(id) {
   try {
     if (game.kind === 'external') {
       const res = await launchExternalGame(game);
-      if (typeof res === 'string') { addPlayTime(id, 1); lastPlayed[id] = Date.now(); tell(res); return {}; }
+      if (typeof res === 'string') { addPlayTime(id, 1); noteLaunch(id); lastPlayed[id] = Date.now(); tell(res); return {}; }
       if (res?.error) return res;
       running.set(id, res.stop || (() => {}));
-      lastPlayed[id] = Date.now(); clock(); refresh(); tell();
+      noteLaunch(id); lastPlayed[id] = Date.now(); clock(); refresh(); tell();
       return {};
     }
     if (game.kind === 'store') {
@@ -810,7 +834,7 @@ async function play(id) {
       if (!sl) return { error: 'Add the game to your library and install it first.' };
       if (sl.run) {
         if (sl.run.type === 'flatpak') {
-          const child = spawn('flatpak', ['run', sl.run.ref], { stdio: 'ignore', detached: true });
+          const child = spawn('flatpak', ['run', sl.run.ref], { stdio: 'ignore', detached: true, env: { ...process.env, ...achievementEnv(id) } });
           child.on('exit', () => { clock(); running.delete(id); refresh(); tell(); });
           child.on('error', () => { clock(); running.delete(id); refresh(); tell(); });
           running.set(id, () => { try { child.kill('SIGTERM'); } catch { /* ignore */ } });
@@ -822,10 +846,10 @@ async function play(id) {
         } else {
           if (!sl.run.file || !fs.existsSync(sl.run.file)) return { error: 'The game files are missing. Use "Verify files" or install it again.' };
           if (games.SYSTEM !== 'win') fs.chmodSync(sl.run.file, 0o755);
-          const stop = spawnDetached(sl.run.file, sl.run.args || [], { ended: () => { clock(); running.delete(id); refresh(); tell(); } });
+          const stop = spawnDetached(sl.run.file, sl.run.args || [], { env: achievementEnv(id), ended: () => { clock(); running.delete(id); refresh(); tell(); } });
           running.set(id, stop);
         }
-        lastPlayed[id] = Date.now(); clock(); refresh(); tell();
+        noteLaunch(id); lastPlayed[id] = Date.now(); clock(); refresh(); tell();
         return {};
       }
       if (['needsInstaller', 'installer-opened', 'error'].includes(sl.state) || sl.file) return storeOpenInstaller(id);
@@ -834,8 +858,8 @@ async function play(id) {
     if (game.kind === 'program') {
       if (!library[id]) return { error: 'Install the game first.' };
       if (!running.has(id)) {
-        const stop = games.startProgram(library[id].game, gameFolder(id), () => { clock(); running.delete(id); refresh(); tell(); });
-        lastPlayed[id] = Date.now();
+        const stop = games.startProgram(library[id].game, gameFolder(id), () => { clock(); running.delete(id); refresh(); tell(); }, achievementEnv(id));
+        noteLaunch(id); lastPlayed[id] = Date.now();
         clock();
         running.set(id, stop);
       }
@@ -846,7 +870,7 @@ async function play(id) {
       if (library[id] && online && !settings.offline && game.offline) await refreshCopy(game);
       if (!account || windows.has(id)) return {};
       const w = gameWindow(game);
-      lastPlayed[id] = Date.now();
+      noteLaunch(id); lastPlayed[id] = Date.now();
       clock();
       windows.set(id, w);
       w.on('closed', () => { clock(); windows.delete(id); refresh(); tell(); });
@@ -917,12 +941,49 @@ function pickExternalFile() {
 
 /* ---------- newer launchers ---------- */
 async function checkUpdate() {
+  const fetch = (address, options) => net.fetch(address, options);
+  let have = '';
   try {
-    const got = await updates.check((address, options) => net.fetch(address, options), VERSION);
+    const got = await updates.check(fetch, VERSION);
     update = { version: got ? got.version : '', busy: false };
+    if (got) have = got.version;
+  } catch { update = { ...update, busy: false }; }
+  let latest = null;
+  try {
+    const got = await updates.latestRelease(fetch);
+    release = got;
+    if (updates.newer(got.version, VERSION)) latest = got.version;
+  } catch { release = release || null; }
+  tell();
+  if (latest) return { said: 'Update available: ' + latest + '.' };
+  if (have) return { said: 'Update available: ' + have + '.' };
+  return release ? { said: 'You have the newest launcher.' } : { error: 'Could not check for updates. Try again later.' };
+}
+async function downloadReleaseUpdate() {
+  if (releaseDownload.busy) return {};
+  if (!release || !updates.newer(release.version, VERSION)) return { error: 'There is no newer version.' };
+  const asset = updates.assetFor(release.assets, process.platform, process.arch);
+  if (!asset) return { error: 'There is no update file for this computer in the release.' };
+  releaseDownload = { busy: true, path: '', bytes: 0, verified: '', error: '' }; tell();
+  try {
+    const res = await updates.downloadRelease((address, options) => net.fetch(address, options), asset, file('updates'), (got, total) => {
+      releaseDownload = { ...releaseDownload, bytes: got, total };
+      if (win && !win.isDestroyed()) tell();
+    });
+    releaseDownload = { busy: false, path: res.path, bytes: res.bytes, verified: res.verified, error: '' };
     tell();
-    return got ? {} : { said: 'You have the newest launcher.' };
-  } catch { return { error: 'Could not check for updates. Try again later.' }; }
+    return { said: 'The update downloaded and passed its check.' };
+  } catch (e) {
+    logger.error('download release', e);
+    releaseDownload = { busy: false, path: '', bytes: 0, verified: '', error: plainError(e, 'The update did not download. Try again later.') };
+    tell();
+    return { error: releaseDownload.error };
+  }
+}
+async function openReleaseFile() {
+  if (!releaseDownload.path || !fs.existsSync(releaseDownload.path)) return { error: 'Download the update first.' };
+  const err = await shell.openPath(releaseDownload.path);
+  return err ? { error: 'The update file could not be opened.' } : {};
 }
 async function takeUpdate() {
   if (update.busy) return {};
@@ -1059,6 +1120,8 @@ const actions = {
   rollback: ({ id }) => rollbackGame(id),
   checkUpdate: () => checkUpdate(),
   takeUpdate: () => takeUpdate(),
+  downloadRelease: () => downloadReleaseUpdate(),
+  openReleaseFile: () => openReleaseFile(),
   rollbackLauncher: async () => {
     try {
       const okRoll = updates.rollback(app.getPath('userData'));
@@ -1218,7 +1281,16 @@ else {
     settings = { ...settings, ...read('settings.json', {}) };
     legacyCatalog = read('catalog.json', null);
     pending = read('played.json', {});
+    launches = read('launches.json', {});
+    days = read('days.json', {});
     Object.assign(lastPlayed, read('lastplayed.json', {}));
+    hook = achievementHook.createHook({
+      load: () => read('achievements.json', {}),
+      save: data => write('achievements.json', data),
+      hasGame: id => !!find(id),
+      log: msg => logger.error(msg),
+    });
+    await hook.start();
     downloads = new Downloads({ dir: pendingDir(), listFile: file('downloads.json'), fetchImpl: (address, options) => net.fetch(address, options), speedLimitKB: settings.speedLimitKB });
     downloads.on('change', () => tell());
     downloads.on('done', job => { handleDownloadDone(job).catch(e => logger.error('download done', e)); });

@@ -296,13 +296,14 @@ async function installProgram(fetch, game, folder, progress) {
 
 /** Start an installed program; `ended` is called when it closes. */
 /** Starts a downloaded program and returns a function that stops it. */
-function startProgram(game, folder, ended) {
+function startProgram(game, folder, ended, extraEnv = {}) {
   const start = inside(folder, game.run[SYSTEM]);
   if (!start || !fs.existsSync(start)) throw new Error('The game is missing. Uninstall it and install it again.');
   if (SYSTEM !== 'win' && fs.statSync(start).isFile()) fs.chmodSync(start, 0o755);
   const app = SYSTEM === 'mac' && start.endsWith('.app');
-  const child = app ? spawn('/usr/bin/open', ['-W', '-n', start], { stdio: 'ignore' })
-    : spawn(start, [], { cwd: path.dirname(start), stdio: 'ignore', detached: true });
+  const env = { ...process.env, ...extraEnv };
+  const child = app ? spawn('/usr/bin/open', ['-W', '-n', start], { stdio: 'ignore', env })
+    : spawn(start, [], { cwd: path.dirname(start), stdio: 'ignore', detached: true, env });
   let done = false;
   const over = () => { if (!done) { done = true; ended(); } };
   child.on('exit', over);

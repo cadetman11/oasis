@@ -39,7 +39,7 @@ const mock = `
   const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }] };
   let st = {
     account: { name: 'lincoln', face: '', bio: 'Making games at Caravan Games.', background: 'dome', equipped: { jerusalem: 'knight' }, unlocked: { jerusalem: ['pilgrim', 'knight'] }, owner: true },
-    version: '3.0.0', update: { version: '', busy: false }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
+    version: '3.0.0', update: { version: '', busy: false }, release: { version: '3.1.0', name: 'Oasis by Caravan Games 3.1.0', notes: ['Real release notes from GitHub.','- Website and phone app in 11 languages.'].join(String.fromCharCode(10)), url: 'https://github.com/cadetman11/oasis/releases/tag/v3.1.0', publishedAt: '2026-12-18T05:00:00Z', asset: { name: 'Oasis-Linux.zip', size: 119550227, verified: true } }, releaseDownload: { busy: false, path: '', bytes: 0, verified: '', error: '' }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
     note: '', people: [{ name: 'maria', avatar: '', online: true }], found: null, chatWith: '', chat: null,
     games: [...studio, ...storeGames], store, downloads: [{ id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 }], speedLimitKB: 0,
     settings: { language: 'en', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: true, guest: false, installDir: '', defaultGamesDir: '/home/lincoln/.local/share/oasis/games' }, changelog: [],

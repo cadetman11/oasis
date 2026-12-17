@@ -97,7 +97,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(pwa.includes('coverUrl') && pwa.includes('bannerUrl') && pwa.includes('cover-grid'), 'phone app store uses covers and banners');
     assert.ok(pwa.includes("bannerUrl: '../art/jerusalem.svg'"), 'phone app keeps the Caravan banner');
     assert.ok(!/screenshotUrls: \['\.\.\/art\/jerusalem\.svg'\]/.test(pwa), 'phone app does not pass Caravan art off as screenshots');
-    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v4"), 'phone app cache name is bumped');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v5"), 'phone app cache name is bumped');
     const vm = require('vm');
     for (const rel of ['site/site.js', 'site/app/app.js', 'app/ui/app.js', 'app/main.js']) {
       new vm.Script(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
@@ -113,7 +113,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ui = fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8');
     assert.ok(ui.includes("['updates', 'i-update', 'nav.updates'], ['storage', 'i-drive', 'nav.storage']"), 'navigation has Updates and Storage');
     assert.ok(ui.includes('function viewUpdates()') && ui.includes('function viewStorage()'), 'views exist');
-    assert.ok(ui.includes('function achievementsPanel(g)') && ui.includes("t('game.noScreenshots')") && ui.includes("t('game.noAchievements')"), 'game pages show achievements and honest empty states');
+    assert.ok(ui.includes('function achievementsPanel(g)') && ui.includes("t('game.noScreenshots')") && ui.includes('ach.externalNone') && ui.includes('ach.reportedTitle') && ui.includes('ach.firstLaunchHow'), 'game pages show achievements and honest empty states');
     assert.ok(ui.includes("act('browse', { id: g.id })") && ui.includes("act('uninstall', { id: g.id })"), 'storage rows have open folder and uninstall');
     const shots = fs.readFileSync(path.join(ROOT, 'tests/ui/shoot.js'), 'utf8');
     assert.ok(shots.includes('manyGames') && shots.includes('storage') && shots.includes('updatesList'), 'visual check covers the new views');
@@ -758,6 +758,155 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(views[0].nameKey, 'library.col.installed');
     assert.strictEqual(views[2].nameKey, 'library.col.playtime');
     assert.strictEqual(views[3].name, 'Long games');
+  });
+
+
+  console.log('\nRound 9: languages on the website and phone app, shared accounts, launcher update and achievement hook');
+  await test('website and phone app have 11 languages, key and placeholder parity, and share launcher keys', () => {
+    const dir = path.join(ROOT, 'site/i18n');
+    const langs = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+    assert.deepStrictEqual(fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort(), [...langs].sort());
+    const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'));
+    const launcher = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n/en.json'), 'utf8'));
+    for (const lang of langs) {
+      const tr = JSON.parse(fs.readFileSync(path.join(dir, lang + '.json'), 'utf8'));
+      assert.deepStrictEqual(Object.keys(tr).sort(), Object.keys(en).sort(), lang + ' keys');
+      const ltr = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n', lang + '.json'), 'utf8'));
+      for (const k of Object.keys(en)) {
+        const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(',');
+        assert.strictEqual(ph(tr[k]), ph(en[k]), lang + ' ' + k + ' placeholders');
+        assert.ok(String(tr[k]).trim().length > 0, lang + ' ' + k + ' empty');
+        if (k in launcher) assert.strictEqual(tr[k], ltr[k], lang + ' ' + k + ' must match the launcher text');
+      }
+    }
+    const siteJs = fs.readFileSync(path.join(ROOT, 'site/site.js'), 'utf8');
+    const pwaJs = fs.readFileSync(path.join(ROOT, 'site/app/app.js'), 'utf8');
+    for (const src of [siteJs, pwaJs]) {
+      assert.ok(src.includes("['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de']"), 'same language list as the launcher');
+      assert.ok(src.includes("new Set(['ar', 'he'])") && src.includes('rtl'), 'right-to-left for Arabic and Hebrew');
+      assert.ok(src.includes('/api/oasis/profile') && src.includes('language: LANG'), 'language saved to the account');
+      assert.ok(src.includes("localStorage.setItem('oasis.lang'"), 'language saved on the device');
+    }
+    assert.ok(siteJs.includes('/api/oasis/library') && pwaJs.includes('/api/oasis/library'), 'library syncs with the account');
+    assert.ok(!pwaJs.includes("view.style.direction = 'ltr'"), 'phone app does not force left-to-right');
+  });
+  await test('server keeps account language and library, and signs out', async () => {
+    const dataDir = tmp('r9server');
+    const port = 20000 + Math.floor(Math.random() * 20000);
+    const srv = spawn(process.execPath, [path.join(ROOT, 'server/server.js')], { env: { ...process.env, PORT: String(port), OASIS_DATA: dataDir, OASIS_SITE: path.join(ROOT, 'site'), OASIS_STORE: path.join(ROOT, 'store') }, stdio: 'ignore' });
+    const base = `http://127.0.0.1:${port}`;
+    const call = async (p, method = 'GET', body, token) => {
+      const r = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      return r.json();
+    };
+    try {
+      for (let i = 0; i < 50; i++) { try { const r = await fetch(base + '/healthz'); if (r.ok) break; } catch { /* wait */ } await sleep(100); }
+      const reg = await call('/api/oasis/register', 'POST', { name: 'lincoln', password: 'caravan123' });
+      assert.ok(reg.ok && reg.session, 'register works');
+      assert.strictEqual(reg.account.language, 'en');
+      const lang = await call('/api/oasis/profile', 'POST', { language: 'ar' }, reg.session);
+      assert.ok(lang.ok && lang.account.language === 'ar', 'language saved');
+      assert.strictEqual((await call('/api/oasis/profile', 'POST', { language: 'xx' }, reg.session)).ok, false, 'unknown language rejected');
+      const add = await call('/api/oasis/library', 'POST', { add: 'store-0ad' }, reg.session);
+      assert.ok(add.ok && add.account.library.includes('store-0ad'), 'library add');
+      assert.strictEqual((await call('/api/oasis/library', 'POST', { add: 'no-such-game' }, reg.session)).ok, false, 'unknown game rejected');
+      const me = await call('/api/oasis/me', 'GET', null, reg.session);
+      assert.ok(me.ok && me.account.language === 'ar' && me.account.library.includes('store-0ad'), 'me returns language and library');
+      const rem = await call('/api/oasis/library', 'POST', { remove: 'store-0ad' }, reg.session);
+      assert.ok(rem.ok && rem.account.library.length === 0, 'library remove');
+      const out = await call('/api/oasis/signout', 'POST', {}, reg.session);
+      assert.ok(out.ok);
+      assert.strictEqual((await call('/api/oasis/me', 'GET', null, reg.session)).ok, false, 'session ends after sign out');
+      const again = await call('/api/oasis/signin', 'POST', { name: 'lincoln', password: 'caravan123' });
+      assert.ok(again.ok && again.account.language === 'ar', 'sign in again keeps language');
+    } finally { srv.kill(); }
+  });
+  await test('launcher update reads real GitHub release notes, picks the file for the system, and verifies the download', async () => {
+    const fileData = Buffer.from('Oasis update file for the test');
+    const goodHash = 'sha256:' + sha(fileData);
+    const state = { digest: goodHash, tag: 'v9.9.9' };
+    let base = '';
+    const srv = http.createServer((req, res) => {
+      if (req.url === '/' || req.url === '/releases/latest') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ tag_name: state.tag, name: 'Oasis by Caravan Games 9.9.9', body: 'Real notes line one.\nLine two from GitHub.', html_url: 'https://github.com/cadetman11/oasis/releases/tag/v9.9.9', published_at: '2026-12-17T00:00:00Z',
+          assets: [
+            { name: 'Oasis-Setup.exe', url: base + 'win', size: fileData.length, digest: state.digest },
+            { name: 'Oasis-Setup.dmg', url: base + 'mac', size: fileData.length, digest: state.digest },
+            { name: 'Oasis-Linux.zip', url: base + 'linux', size: fileData.length, digest: state.digest },
+            { name: 'evil.txt', url: 'https://example.com/evil.txt', size: 1, digest: '' },
+          ] }));
+      } else if (['/win', '/mac', '/linux'].includes(req.url)) { res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); res.end(fileData); }
+      else { res.writeHead(404); res.end('no'); }
+    });
+    const port = await listen(srv);
+    base = `http://127.0.0.1:${port}/`;
+    process.env.OASIS_RELEASES = base;
+    const modPath = require.resolve(path.join(ROOT, 'app/updates.js'));
+    delete require.cache[modPath];
+    const u = require(modPath);
+    const fetchStub = (address) => new Promise((resolve, reject) => {
+      http.get(address, res => { const chunks = []; res.on('data', c => chunks.push(c)); res.on('end', () => { const buf = Buffer.concat(chunks); resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, json: async () => JSON.parse(buf.toString('utf8')), arrayBuffer: async () => buf }); }); }).on('error', reject);
+    });
+    try {
+      const rel = await u.latestRelease(fetchStub);
+      assert.strictEqual(rel.version, '9.9.9');
+      assert.strictEqual(rel.notes, 'Real notes line one.\nLine two from GitHub.');
+      assert.ok(u.newer(rel.version, '3.0.0') && !u.newer('3.0.0', rel.version));
+      assert.ok(!rel.assets.some(a => a.name === 'evil.txt'), 'assets from other hosts are ignored');
+      assert.strictEqual(u.assetFor(rel.assets, 'win32', 'x64').name, 'Oasis-Setup.exe');
+      assert.strictEqual(u.assetFor(rel.assets, 'darwin', 'arm64').name, 'Oasis-Setup.dmg');
+      assert.strictEqual(u.assetFor(rel.assets, 'linux', 'x64').name, 'Oasis-Linux.zip');
+      const folder = tmp('r9update');
+      const got = await u.downloadRelease(fetchStub, u.assetFor(rel.assets, 'linux', 'x64'), folder);
+      assert.strictEqual(got.verified, 'sha256');
+      assert.strictEqual(fs.readFileSync(got.path, 'utf8'), fileData.toString('utf8'));
+      state.digest = 'sha256:' + '0'.repeat(64);
+      const relBad = await u.latestRelease(fetchStub);
+      await assert.rejects(() => u.downloadRelease(fetchStub, u.assetFor(relBad.assets, 'linux', 'x64'), tmp('r9bad')), /check failed/);
+      assert.ok(!fs.existsSync(path.join(folder, 'Oasis-Linux.zip.part')), 'no partial file is left behind');
+      assert.ok(fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8').includes("t('update.notesSource'") && fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8').includes('release-notes'), 'What\'s new shows the release notes');
+      const mainJs = fs.readFileSync(path.join(ROOT, 'app/main.js'), 'utf8');
+      assert.ok(mainJs.includes('downloadReleaseUpdate') && mainJs.includes('openReleaseFile') && mainJs.includes('updates.latestRelease'), 'launcher updates from GitHub');
+    } finally { srv.close(); delete process.env.OASIS_RELEASES; delete require.cache[modPath]; }
+  });
+  await test('achievement hook takes reports from a game over the local address, keeps labels honest, and is documented', async () => {
+    const hookMod = require(path.join(ROOT, 'app/achievement-hook.js'));
+    let saved = null;
+    const hook = hookMod.createHook({ load: () => saved || {}, save: data => { saved = data; }, hasGame: id => id === 'store-0ad' || id === 'jerusalem' });
+    const port = await hook.start();
+    assert.ok(port > 0 && hook.url().startsWith(`http://127.0.0.1:${port}/`), 'hook listens on this computer only');
+    const post = async (url, body) => {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return { status: r.status, data: await r.json() };
+    };
+    try {
+      const url = hook.url();
+      const ping = await fetch(url.replace(/\/achievement$/, '/ping'));
+      assert.strictEqual(ping.status, 200);
+      const ok1 = await post(url, { game: 'store-0ad', id: 'first-boss', label: 'First boss', detail: 'Beat the tutorial' });
+      assert.strictEqual(ok1.status, 200); assert.strictEqual(ok1.data.already, false);
+      const dup = await post(url, { game: 'store-0ad', id: 'first-boss', label: 'First boss' });
+      assert.strictEqual(dup.data.already, true, 'same id is kept once');
+      const listed = hook.list('store-0ad');
+      assert.strictEqual(listed.length, 1);
+      assert.strictEqual(listed[0].label, 'First boss');
+      assert.strictEqual(listed[0].detail, 'Beat the tutorial');
+      assert.ok(saved['store-0ad'].length === 1, 'saved to disk store');
+      assert.strictEqual((await post(url, { game: 'not-a-game', id: 'x', label: 'X' })).status, 400, 'unknown game refused');
+      assert.strictEqual((await post(url, { game: 'store-0ad', id: 'bad id!', label: 'X' })).status, 400, 'bad id refused');
+      const wrong = await post(`http://127.0.0.1:${port}/wrongsecret/achievement`, { game: 'store-0ad', id: 'x', label: 'X' });
+      assert.strictEqual(wrong.status, 404, 'wrong secret refused');
+      assert.strictEqual(hook.list('jerusalem').length, 0, 'games do not share lists');
+    } finally { hook.close(); }
+    const mainJs = fs.readFileSync(path.join(ROOT, 'app/main.js'), 'utf8');
+    assert.ok(mainJs.includes('OASIS_ACHIEVEMENT_URL') && mainJs.includes('OASIS_GAME_ID') && mainJs.includes('noteLaunch(id)') && mainJs.includes('markDay(id)'), 'launcher passes the hook and counts launches and days');
+    assert.ok(mainJs.includes("write('launches.json'") && mainJs.includes("write('days.json'"), 'milestones are saved');
+    const doc = fs.readFileSync(path.join(ROOT, 'docs/achievements-hook.md'), 'utf8');
+    assert.ok(doc.includes('OASIS_ACHIEVEMENT_URL') && doc.includes('OASIS_GAME_ID') && doc.includes('"label"') && doc.includes('First hour'), 'hook is documented');
+    const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n/en.json'), 'utf8'));
+    for (const k of ['ach.firstLaunch', 'ach.firstHour', 'ach.firstWeek', 'ach.clockNote', 'ach.reportedTitle', 'update.available', 'update.whatsNewTitle']) assert.ok(en[k], 'missing ' + k);
+    assert.ok(fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8').includes('Counted by Oasis') === false && /ach\.clockNote/.test(fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8')));
   });
 
   console.log(`\n${passed} passed, ${failed} failed`);

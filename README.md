@@ -322,3 +322,42 @@ Rockstar Launcher and Nintendo eShop:
   with no errors; lang-check 11 languages 0 problems; website and phone app screenshots via
   `tests/ui/site-shot.js` with no errors. Not run: Electron window, native folder dialog on a
   real desktop, installers on real Windows/Mac, physical controller, Render deploy.
+
+## Round 9: 11 languages on the website and phone app, shared accounts, launcher self-update, achievement hook (round 9)
+
+- **Website and phone app languages:** `site/i18n/` holds 11 files (`en pt ar he es ru zh ja it mc de`), 213
+  keys each, with the same list and picker as the launcher. Keys that also exist in the launcher use
+  the same text (`tests/run-tests.js` checks key and placeholder parity and shared English values).
+  Arabic and Hebrew switch the page to `dir="rtl"` with mirrored layout rules. The choice is saved
+  on the device (`localStorage`) and in the account (`language` profile field); a new device with
+  no saved language takes the account language after sign-in. All website and PWA text goes through
+  `t()`. Game names, descriptions, tags and licences stay in English from the store data.
+- **Shared accounts:** the website and phone app sign in and register against the same server as
+  the launcher. Sessions stay after a reload. The new `POST /api/oasis/library` (`add`, `remove`,
+  `set`) stores the game list on the account; the website profile shows the library with Remove,
+  and reviews show the signed-in player name and "(you)" on your own review. Sign out ends the
+  server session and clears the local session.
+- **Launcher self-update:** `app/updates.js` reads `releases/latest` from GitHub, compares the tag
+  with the installed version, picks the file for the system (`Oasis-Setup.exe`, `Oasis-Setup.dmg`,
+  `Oasis-Linux.zip`), and downloads it with progress, size check and SHA-256 check against the
+  release asset digest. Settings shows "Update available", the download size, What's new with the
+  real GitHub release notes (verbatim, or "no notes" text), Download / Open file, and the verified
+  hash. Version 3.0.0 is the newest release today, so the real app shows no update until a newer
+  release is published; the flow is covered by unit tests and UI mocks only.
+- **Achievement hook:** `docs/achievements-hook.md` documents the local HTTP hook (`127.0.0.1`,
+  random secret path, env `OASIS_ACHIEVEMENT_URL` and `OASIS_GAME_ID` passed to games), the JSON
+  report format, limits, dedupe, and what cannot use it (Steam/GOG, web, Flatpak sandbox).
+  The launcher counts its own truthful milestones per game: first launch (`1/1`), first hour
+  (`60 min`), first week (`7` different days, with percent). Game pages show "Counted by Oasis"
+  and "Reported by the game" groups; progress bars stay.
+- **Text and layout fixes from the language checks:** long game and developer names stay inside
+  cards, PWA bottom tabs shrink and wrap instead of widening the page, the PWA close button sits
+  above the banner, English game data keeps punctuation in RTL pages (`unicode-bidi: plaintext`),
+  and the release note shows the version number.
+- **i18n (launcher):** 26 new keys x 11 languages (385 keys each). Site/PWA: 213 keys x 11.
+- **Checks:** `node tests/run-tests.js` 38 passed, 0 failed; launcher `shoot.js` 103 shots, no
+  errors; launcher `lang-check.js` 11 languages, 0 problems; `site-lang-check.js` 11 languages on
+  website, phone site and phone app, 0 problems, no page errors; `site-auth-check.js` 0 problems
+  (register, reload, library, review, language, PWA sign-in, RTL Hebrew, sign-out); `site-shot.js`
+  no errors. Not run: Electron window and the live download of a newer release, native folder
+  dialog, installers on real Windows/Mac, physical controller, Render deploy.

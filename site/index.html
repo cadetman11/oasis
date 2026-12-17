@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,39 +16,40 @@
 <header class="top">
   <a class="brand" href="#top"><img src="icon.png" alt="" width="34" height="34"><span>Oasis <small>by Caravan Games</small></span></a>
   <nav aria-label="Main">
-    <a href="#games">Games</a>
-    <a href="#store">Store</a>
-    <a href="#download">Download</a>
-    <a href="#account" class="pill" id="navAccount">Sign in</a>
+    <a href="#games" data-i18n="web.navGames">Games</a>
+    <a href="#store" data-i18n="nav.store">Store</a>
+    <a href="#download" data-i18n="web.navDownload">Download</a>
+    <label class="langpick"><span class="sr" data-i18n="web.langLabel">Language</span><select id="langSelect" aria-label="Language"></select></label>
+    <a href="#account" class="pill" id="navAccount" data-i18n="sign.in">Sign in</a>
   </nav>
 </header>
 
 <main id="top">
   <section class="hero" aria-label="Featured games">
     <div class="hero-copy">
-      <p class="eyebrow">Caravan Games studio</p>
-      <h1>Two worlds, one launcher.</h1>
-      <p class="lede">Road to Jerusalem and Age of Sail, made by Caravan Games, sit at the top of Oasis. Play them, add free games from the store, and bring your friends.</p>
+      <p class="eyebrow" data-i18n="web.heroEyebrow">Caravan Games studio</p>
+      <h1 data-i18n="web.heroTitle">Two worlds, one launcher.</h1>
+      <p class="lede" data-i18n="web.heroLede">Road to Jerusalem and Age of Sail, made by Caravan Games, sit at the top of Oasis. Play them, add free games from the store, and bring your friends.</p>
       <div class="hero-actions">
-        <a class="btn primary" href="#download">Get Oasis free</a>
-        <a class="btn ghost" href="#store">Browse the free store</a>
+        <a class="btn primary" href="#download" data-i18n="web.getOasis">Get Oasis free</a>
+        <a class="btn ghost" href="#store" data-i18n="web.browseStore">Browse the free store</a>
       </div>
     </div>
     <div class="featured">
       <article class="flagship" id="flagship-jerusalem">
-        <img src="art/jerusalem.svg" alt="The walls and golden dome of Jerusalem at sunset, with a camel caravan on the road">
+        <img src="art/jerusalem.svg" alt="The walls and golden dome of Jerusalem at sunset, with a camel caravan on the road" data-i18n-alt="web.jerusalemAlt">
         <div class="flag-text">
           <span class="tag">Caravan Games</span>
           <h2>Road to Jerusalem</h2>
-          <p>A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Plays online or offline.</p>
+          <p data-i18n="web.jerusalemLede">A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Plays online or offline.</p>
         </div>
       </article>
       <article class="flagship" id="flagship-age">
-        <img src="art/age-of-sail.svg" alt="A tall sailing ship on a golden sea at sunset">
+        <img src="art/age-of-sail.svg" alt="A tall sailing ship on a golden sea at sunset" data-i18n-alt="web.sailAlt">
         <div class="flag-text">
           <span class="tag">Caravan Games</span>
           <h2>Age of Sail</h2>
-          <p>Command a tall ship on golden waters. Coming to Oasis from Caravan Games.</p>
+          <p data-i18n="web.sailLede">Command a tall ship on golden waters. Coming to Oasis from Caravan Games.</p>
         </div>
       </article>
     </div>
@@ -57,46 +58,46 @@
   <section id="store" class="section">
     <div class="section-head">
       <div>
-        <p class="eyebrow">Free store</p>
-        <h2>Twenty free games. No cost, open source.</h2>
+        <p class="eyebrow" data-i18n="web.storeEyebrow">Free store</p>
+        <h2 data-i18n="web.storeTitle">Twenty free games. No cost, open source.</h2>
       </div>
-      <label class="search"><span class="sr">Search the store</span><input id="storeSearch" type="search" placeholder="Search games, genres, tags" autocomplete="off"></label>
+      <label class="search"><span class="sr" data-i18n="store.search">Search the store</span><input id="storeSearch" type="search" placeholder="Search games, genres, tags" data-i18n-ph="web.searchPlaceholder" autocomplete="off"></label>
     </div>
     <div id="storeFeature" class="store-feature" hidden></div>
-    <div id="storeFilters" class="chips" role="group" aria-label="Filter by tag"></div>
-    <div id="storeGrid" class="grid" aria-live="polite"><p class="empty">Loading the store...</p></div>
+    <div id="storeFilters" class="chips" role="group" aria-label="Filter by tag" data-i18n-aria="web.filterTag"></div>
+    <div id="storeGrid" class="grid" aria-live="polite"><p class="empty" data-i18n="web.loadingStore">Loading the store...</p></div>
     <p id="storeNote" class="note" role="status"></p>
   </section>
 
   <section class="section points">
-    <div><h3>One account</h3><p>The same name and password work in the launcher, on this site and in the phone app.</p></div>
-    <div><h3>Built for your computer</h3><p>Oasis runs on Mac, Windows and Linux. Touch ID and Windows Hello keep your account safe.</p></div>
-    <div><h3>Your library</h3><p>Download games once and play offline. Your hours and unlocks follow your account.</p></div>
+    <div><h3 data-i18n="web.point1Title">One account</h3><p data-i18n="web.point1Text">The same name and password work in the launcher, on this site and in the phone app.</p></div>
+    <div><h3 data-i18n="web.point2Title">Built for your computer</h3><p data-i18n="web.point2Text">Oasis runs on Mac, Windows and Linux. Touch ID and Windows Hello keep your account safe.</p></div>
+    <div><h3 data-i18n="web.point3Title">Your library</h3><p data-i18n="web.point3Text">Download games once and play offline. Your hours and unlocks follow your account.</p></div>
   </section>
 
   <section id="download" class="section">
-    <div class="section-head"><div><p class="eyebrow">Download</p><h2>Oasis for Mac, Windows and Linux</h2></div></div>
+    <div class="section-head"><div><p class="eyebrow" data-i18n="web.dlEyebrow">Download</p><h2 data-i18n="web.dlTitle">Oasis for Mac, Windows and Linux</h2></div></div>
     <div class="systems">
-      <article data-os="mac"><h3>Mac</h3><p>Apple chip, M1 or newer</p><a class="btn primary" href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Setup.dmg">Download for Mac</a><ol><li>Open the file and drag <b>Oasis by Caravan Games</b> onto Applications.</li><li>Open it from Applications.</li><li>If the Mac blocks it: System Settings, Privacy &amp; Security, Open Anyway.</li></ol></article>
-      <article data-os="windows"><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p><a class="btn primary" href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Setup.exe">Download for Windows</a><ol><li>Open <b>Oasis-Setup.exe</b>.</li><li>If Windows warns you: More info, then Run anyway.</li><li>Oasis opens from the Start menu or the desktop.</li></ol><p class="hint">No installer? <a href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Windows.zip">Get the zip</a> and run <b>Oasis.exe</b>.</p></article>
-      <article data-os="linux"><h3>Linux</h3><p>64-bit</p><a class="btn primary" href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Linux.zip">Download for Linux</a><ol><li>Unpack it: <b>unzip Oasis-Linux.zip</b></li><li>In the folder, run <b>./oasis</b>.</li><li>Or run <b>sh install.sh</b> once to add it to your menu.</li></ol></article>
+      <article data-os="mac"><h3>Mac</h3><p data-i18n="web.macReq">Apple chip, M1 or newer</p><a class="btn primary" href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Setup.dmg" data-i18n="web.dlMac">Download for Mac</a><ol><li data-i18n="web.macStep1">Open the file and drag Oasis by Caravan Games onto Applications.</li><li data-i18n="web.macStep2">Open it from Applications.</li><li data-i18n="web.macStep3">If the Mac blocks it: System Settings, Privacy &amp; Security, Open Anyway.</li></ol></article>
+      <article data-os="windows"><h3>Windows</h3><p data-i18n="web.winReq">Windows 10 or 11, 64-bit</p><a class="btn primary" href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Setup.exe" data-i18n="web.dlWin">Download for Windows</a><ol><li data-i18n="web.winStep1">Open Oasis-Setup.exe.</li><li data-i18n="web.winStep2">If Windows warns you: More info, then Run anyway.</li><li data-i18n="web.winStep3">Oasis opens from the Start menu or the desktop.</li></ol><p class="hint"><span data-i18n="web.noInstaller">No installer?</span> <a href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Windows.zip" data-i18n="web.getZip">Get the zip</a> <span data-i18n="web.andRun">and run Oasis.exe.</span></p></article>
+      <article data-os="linux"><h3>Linux</h3><p data-i18n="web.linuxReq">64-bit</p><a class="btn primary" href="https://github.com/cadetman11/oasis/releases/download/v3.0.0/Oasis-Linux.zip" data-i18n="web.dlLinux">Download for Linux</a><ol><li data-i18n="web.linuxStep1">Unpack it: unzip Oasis-Linux.zip</li><li data-i18n="web.linuxStep2">In the folder, run ./oasis</li><li data-i18n="web.linuxStep3">Or run sh install.sh once to add it to your menu.</li></ol></article>
     </div>
-    <p class="note">Oasis 3.0.0 builds are published on the <a href="https://github.com/cadetman11/oasis/releases/tag/v3.0.0">Oasis releases page</a>. Oasis is free and not signed with a paid developer certificate, so your computer warns you once. Only download it from this page or the releases page.</p>
+    <p class="note"><span data-i18n="web.releaseBefore">Oasis 3.0.0 builds are published on the</span> <a href="https://github.com/cadetman11/oasis/releases/tag/v3.0.0" data-i18n="web.releasesPage">Oasis releases page</a><span data-i18n="web.releaseAfter">. Oasis is free and not signed with a paid developer certificate, so your computer warns you once. Only download it from this page or the releases page.</span></p>
   </section>
 
   <section id="account" class="section account">
-    <div class="section-head"><div><p class="eyebrow">Account</p><h2>Sign in to Oasis</h2></div></div>
+    <div class="section-head"><div><p class="eyebrow" data-i18n="web.accountEyebrow">Account</p><h2 data-i18n="web.accountTitle">Sign in to Oasis</h2></div></div>
     <div class="account-grid">
       <div id="authPanel" class="card">
         <div class="tabs" role="tablist">
-          <button class="tab on" id="tabSignin" role="tab" aria-selected="true">Sign in</button>
-          <button class="tab" id="tabRegister" role="tab" aria-selected="false">Create account</button>
+          <button class="tab on" id="tabSignin" role="tab" aria-selected="true" data-i18n="sign.in">Sign in</button>
+          <button class="tab" id="tabRegister" role="tab" aria-selected="false" data-i18n="web.createAccount">Create account</button>
         </div>
         <form id="authForm">
-          <label>Name <input id="authName" maxlength="16" autocomplete="username" required></label>
-          <label>Password <input id="authPassword" type="password" maxlength="64" autocomplete="current-password" required></label>
-          <p class="hint" id="authHint">Use the same name and password as the launcher.</p>
-          <button class="btn primary" id="authSubmit" type="submit">Sign in</button>
+          <label><span data-i18n="sign.name">Name</span> <input id="authName" maxlength="16" autocomplete="username" required></label>
+          <label><span data-i18n="sign.password">Password</span> <input id="authPassword" type="password" maxlength="64" autocomplete="current-password" required></label>
+          <p class="hint" id="authHint" data-i18n="web.signinHint">Use the same name and password as the launcher.</p>
+          <button class="btn primary" id="authSubmit" type="submit" data-i18n="sign.in">Sign in</button>
           <p id="authNote" class="note" role="status"></p>
         </form>
       </div>
@@ -105,11 +106,15 @@
           <span id="profileAvatar" class="avatar big"></span>
           <div><h3 id="profileName"></h3><p id="profileMeta" class="hint"></p></div>
         </div>
-        <label>Profile picture <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-        <label>About you <textarea id="profileBio" maxlength="300" rows="3" placeholder="Tell other players a little about yourself"></textarea></label>
-        <div class="row"><button class="btn primary" id="saveProfile" type="button">Save profile</button><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
+        <label><span data-i18n="web.profilePicture">Profile picture</span> <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <label><span data-i18n="web.aboutYou">About you</span> <textarea id="profileBio" maxlength="300" rows="3" placeholder="A few words about you…" data-i18n-ph="profile.bioPlaceholder"></textarea></label>
+        <div class="row"><button class="btn primary" id="saveProfile" type="button" data-i18n="common.save">Save</button><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
         <div id="profileStats" class="stats"></div>
         <div id="profileUnlocks" class="unlocks"></div>
+        <h3 class="acct-lib-title" data-i18n="web.acctLibrary">Your library</h3>
+        <p class="hint" data-i18n="web.acctLibraryHint">Games you add here and in the phone app show on your account.</p>
+        <div id="profileLibrary" class="profile-library"></div>
+        <div id="profileLangToggle"></div>
         <p id="profileNote" class="note" role="status"></p>
       </div>
     </div>
@@ -118,37 +123,38 @@
 
 <footer>
   <span>Oasis by Caravan Games</span>
-  <span>Made by Caravan Games. Free games stay free, under their own licences.</span>
-  <a href="/app/">Open the phone app</a>
+  <span data-i18n="web.footerText">Made by Caravan Games. Free games stay free, under their own licences.</span>
+  <a href="/app/" data-i18n="web.openPhoneApp">Open the phone app</a>
 </footer>
 
 <dialog id="gameDialog" class="game-dialog">
   <div class="dialog-top">
     <div class="dialog-title"><img id="dlgIcon" alt=""><div><h2 id="dlgName"></h2><p id="dlgDev" class="hint"></p></div></div>
-    <button class="btn ghost icon" id="dlgClose" aria-label="Close">Close</button>
+    <button class="btn ghost icon" id="dlgClose" aria-label="Close" data-i18n="common.close">Close</button>
   </div>
   <div class="dialog-body">
     <img id="dlgBanner" class="dlg-banner" alt="" hidden>
     <div id="dlgShots" class="shots"></div>
     <p id="dlgDesc" class="desc"></p>
     <div id="dlgTags" class="chips"></div>
+    <p id="dlgAddNote" class="note" role="status"></p>
     <div class="dlg-cols">
       <div>
-        <h3>Download</h3>
+        <h3 data-i18n="store.download">Download</h3>
         <div id="dlgDownloads" class="downloads"></div>
-        <h3>Licence and credits</h3>
+        <h3 data-i18n="web.licenceCredits">Licence and credits</h3>
         <p id="dlgLicense" class="hint"></p>
-        <details><summary>Licence text</summary><pre id="dlgLicenseText" class="license"></pre></details>
-        <p class="hint"><a id="dlgProject" href="#" target="_blank" rel="noopener">Official website</a> &middot; <a id="dlgSource" href="#" target="_blank" rel="noopener">Source code</a></p>
+        <details><summary data-i18n="web.licenceText">Licence text</summary><pre id="dlgLicenseText" class="license"></pre></details>
+        <p class="hint"><a id="dlgProject" href="#" target="_blank" rel="noopener" data-i18n="web.officialSite">Official website</a> &middot; <a id="dlgSource" href="#" target="_blank" rel="noopener" data-i18n="store.source">Source code</a></p>
       </div>
       <div>
-        <h3>Player reviews <span id="dlgScore" class="score"></span></h3>
+        <h3><span data-i18n="tabs.reviews">Reviews</span> <span id="dlgScore" class="score"></span></h3>
         <form id="reviewForm" class="review-form">
-          <label>Stars
-            <select id="reviewStars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+          <label><span data-i18n="web.starsLabel">Stars</span>
+            <select id="reviewStars"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
           </label>
-          <label>Your review <textarea id="reviewText" maxlength="600" rows="2" placeholder="What do you like about this game?"></textarea></label>
-          <button class="btn primary" type="submit">Post review</button>
+          <label><span data-i18n="web.yourReview">Your review</span> <textarea id="reviewText" maxlength="600" rows="2" placeholder="What did you think of the game?" data-i18n-ph="reviews.placeholder"></textarea></label>
+          <button class="btn primary" type="submit" data-i18n="reviews.post">Post review</button>
           <p id="reviewNote" class="note" role="status"></p>
         </form>
         <ul id="dlgReviews" class="reviews"></ul>
