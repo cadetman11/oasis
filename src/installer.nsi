@@ -20,7 +20,7 @@ SetCompressor /SOLID lzma
 
 Section
   SetOutPath "$INSTDIR"
-  File /r "${SOURCE}/*.*"
+  File /r "${SOURCE}\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Oasis by Caravan Games.lnk" "$INSTDIR\Oasis.exe"
   CreateShortcut "$DESKTOP\Oasis by Caravan Games.lnk" "$INSTDIR\Oasis.exe"

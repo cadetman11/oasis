@@ -127,9 +127,8 @@ def windows(png, work):
     env = dict(os.environ)
     if os.sep in found[0] and 'vendor' in found[0]:
         env['NSISDIR'] = os.path.dirname(os.path.dirname(found[0]))
-    fwd = lambda p: p.replace('\\', '/')   # NSIS wants one kind of slash in a path
-    subprocess.run([found[0], '-V2', f'-DSOURCE={fwd(os.path.join(tree, "Oasis"))}', f'-DICON={fwd(icon)}', f'-DVERSION={VERSION}',
-                    f'-DTARGET={fwd(os.path.join(DIST, "Oasis-Setup.exe"))}', os.path.join(HERE, 'src', 'installer.nsi')],
+    subprocess.run([found[0], '-V2', f'-DSOURCE={os.path.join(tree, "Oasis")}', f'-DICON={icon}', f'-DVERSION={VERSION}',
+                    f'-DTARGET={os.path.join(DIST, "Oasis-Setup.exe")}', os.path.join(HERE, 'src', 'installer.nsi')],
                    check=True, env=env)
 
 
