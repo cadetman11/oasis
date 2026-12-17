@@ -42,7 +42,7 @@ const mock = `
     version: '3.0.0', update: { version: '', busy: false }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
     note: '', people: [{ name: 'maria', avatar: '', online: true }], found: null, chatWith: '', chat: null,
     games: [...studio, ...storeGames], store, downloads: [{ id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 }], speedLimitKB: 0,
-    settings: { language: 'en', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false },
+    settings: { language: 'en', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: true, guest: false }, changelog: [],
     biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcut: 'CommandOrControl+Shift+O' },
     keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: { jerusalem: [{ type: 'install', version: '1.4.2', notes: 'Downloaded the full game.', at: 1796900000 }] }, logs: { file: '/tmp/oasis.log' },
   };

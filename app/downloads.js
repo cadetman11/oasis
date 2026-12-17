@@ -105,6 +105,32 @@ class Downloads extends EventEmitter {
     this.jobs = this.jobs.filter(j => j.id !== id);
     this.save(); this.emit('change');
   }
+  /** Pause the active download and every waiting one. */
+  pauseAll() {
+    for (const job of this.jobs) {
+      if (job.state === 'downloading') {
+        job.state = 'paused'; job.pausedAt = Date.now();
+        const c = this.controllers.get(job.id);
+        if (c) c.abort();
+      } else if (job.state === 'queued') job.state = 'paused';
+    }
+    this.save(); this.emit('change');
+  }
+  /** Put every paused download back in the queue, in the order they were added. */
+  resumeAll() {
+    const paused = this.jobs.filter(j => j.state === 'paused').sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+    for (const job of paused) { job.state = 'queued'; job.error = ''; }
+    this.save(); this.emit('change');
+    this.pump();
+    return paused.length;
+  }
+  /** Remove finished and failed jobs from the list. */
+  clearFinished() {
+    const before = this.jobs.length;
+    this.jobs = this.jobs.filter(j => !['done', 'error'].includes(j.state));
+    if (this.jobs.length !== before) { this.save(); this.emit('change'); }
+    return before - this.jobs.length;
+  }
   async pump() {
     if (this.active) return;
     const next = this.jobs.find(j => j.state === 'queued');
@@ -172,8 +198,7 @@ class Downloads extends EventEmitter {
       fs.closeSync(out); out = null;
       if (job.total && received !== job.total) throw new Error(`The download stopped early (${received} of ${job.total} bytes).`);
       if (!job.total) job.total = received;
-      job.state = 'done'; job.doneAt = Date.now(); job.speed = 0;
-      this._startedAt = 0;
+      job.state = 'done'; job.doneAt = Date.now(); job.speed = 0; job._startedAt = 0;
       this.save(); this.emit('change'); this.emit('done', { ...job });
     } catch (e) {
       if (out !== null) { try { fs.closeSync(out); } catch { /* closed */ } }

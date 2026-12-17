@@ -555,6 +555,145 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   srv.kill();
 
+  console.log('\nRound 6: incremental update, verify and rollback');
+  await test('a game update downloads only changed files, verifies them, and rollback restores the old version', async () => {
+    const games = app('games.js');
+    const backup = app('game-backup.js');
+    const v1 = { '/index.html': '<script src="game.js"></script><link rel="stylesheet" href="ui.css">', '/game.js': 'console.log(1)', '/ui.css': 'body{color:red}', '/old.txt': 'old' };
+    const v2 = { '/index.html': v1['/index.html'], '/game.js': 'console.log(2)', '/ui.css': v1['/ui.css'], '/new.txt': 'new' };
+    let cur = v1, version = 'v1', files = {}, hits = [];
+    const hashAll = src => Object.fromEntries(Object.entries(src).map(([k, v]) => [k.replace(/^\//, ''), sha(Buffer.from(v))]));
+    files = hashAll(v1);
+    const srv2 = http.createServer((req, res) => {
+      if (req.url === '/site-manifest.json') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ version, files })); }
+      let name = req.url.slice(1).split('?')[0]; if (name === '') name = 'index.html';
+      hits.push(name);
+      if (cur['/' + name] === undefined) { res.writeHead(404); return res.end('no'); }
+      res.writeHead(200); res.end(cur['/' + name]);
+    });
+    const port = await listen(srv2);
+    const base = `http://127.0.0.1:${port}/`;
+    const folder = tmp('inc-game'), backupFolder = tmp('inc-backup'), metaFile = path.join(tmp('inc-meta'), 'meta.json');
+    try {
+      const r1 = await games.syncSite(fetch, base, folder, () => {}, null, null);
+      assert.strictEqual(r1.mode, 'incremental'); assert.strictEqual(r1.downloaded, 4);
+      const snap1 = await games.snapshot(folder);
+      assert.deepStrictEqual(await games.damaged(folder, snap1), [], 'fresh copy is intact');
+      // update to v2: keep the v1 copy as the backup, then sync into the game folder
+      assert.strictEqual(backup.keepBackup(folder, backupFolder, metaFile, { version: r1.version, files: r1.files, local: r1.local }), true);
+      cur = v2; version = 'v2'; files = hashAll(v2); hits = [];
+      const r2 = await games.syncSite(fetch, base, folder, () => {}, backupFolder, { version: r1.version, files: r1.files, local: r1.local });
+      assert.strictEqual(r2.mode, 'incremental');
+      assert.strictEqual(r2.downloaded, 2, 'only game.js and new.txt download, got ' + r2.downloaded);
+      assert.deepStrictEqual(hits.sort(), ['game.js', 'new.txt'], 'requested files: ' + hits.join(','));
+      assert.strictEqual(r2.reused, 2, 'index.html and ui.css are reused');
+      assert.ok(!fs.existsSync(path.join(folder, 'old.txt')), 'removed file is gone');
+      assert.strictEqual(fs.readFileSync(path.join(folder, 'game.js'), 'utf8'), 'console.log(2)');
+      assert.deepStrictEqual(r2.removed, ['old.txt']);
+      const snap2 = await games.snapshot(folder);
+      assert.deepStrictEqual(await games.damaged(folder, snap2), [], 'updated copy verifies clean');
+      // damage is found
+      fs.writeFileSync(path.join(folder, 'game.js'), 'tampered');
+      fs.rmSync(path.join(folder, 'new.txt'));
+      assert.deepStrictEqual((await games.damaged(folder, snap2)).sort(), ['game.js', 'new.txt'], 'verify finds changed and missing files');
+      // rollback puts v1 back
+      const meta = backup.restoreBackup(folder, backupFolder, metaFile);
+      assert.strictEqual(meta.version, 'v1');
+      assert.strictEqual(fs.readFileSync(path.join(folder, 'game.js'), 'utf8'), 'console.log(1)');
+      assert.strictEqual(fs.readFileSync(path.join(folder, 'old.txt'), 'utf8'), 'old');
+      assert.ok(!fs.existsSync(path.join(folder, 'new.txt')), 'v2-only file is gone after rollback');
+      assert.deepStrictEqual(await games.damaged(folder, snap1), [], 'rolled back copy matches v1 exactly');
+      assert.ok(!fs.existsSync(metaFile), 'backup meta is used up');
+      assert.strictEqual(backup.restoreBackup(folder, backupFolder, metaFile), null, 'no second rollback without a backup');
+    } finally { srv2.close(); }
+  });
+
+  console.log('\nRound 6: downloads queue, pause all, resume all, speed limit, clear finished');
+  await test('queue runs in order, pause all and resume all keep the order, speed limit throttles, clear finished works', async () => {
+    const { Downloads } = app('downloads.js');
+    const body = Buffer.alloc(32 * 1024, 7);
+    const srv3 = http.createServer((req, res) => {
+      const name = req.url.slice(1);
+      const delay = name === 'a.bin' ? 120 : 10;
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': body.length });
+      let off = 0;
+      const tick = () => {
+        if (off >= body.length) return res.end();
+        res.write(body.subarray(off, off + 4096)); off += 4096;
+        setTimeout(tick, delay);
+      };
+      tick();
+    });
+    const port = await listen(srv3);
+    const dir = tmp('queue');
+    const dm = new Downloads({ dir, listFile: path.join(dir, 'list.json'), fetchImpl: fetch });
+    const order = [];
+    dm.on('done', j => order.push(j.id));
+    try {
+      dm.add({ id: 'a', url: `http://127.0.0.1:${port}/a.bin`, name: 'A', kind: 'zip' });
+      dm.add({ id: 'b', url: `http://127.0.0.1:${port}/b.bin`, name: 'B', kind: 'zip' });
+      dm.add({ id: 'c', url: `http://127.0.0.1:${port}/c.bin`, name: 'C', kind: 'zip' });
+      await sleep(60);
+      assert.strictEqual(dm.list().find(j => j.id === 'a').state, 'downloading');
+      assert.strictEqual(dm.list().find(j => j.id === 'b').state, 'queued');
+      assert.strictEqual(dm.list().find(j => j.id === 'c').state, 'queued');
+      dm.pauseAll();
+      await sleep(80);
+      assert.deepStrictEqual(dm.list().map(j => j.state), ['paused', 'paused', 'paused'], 'pause all stops the active and waiting jobs');
+      assert.strictEqual(order.length, 0);
+      dm.resumeAll();
+      await sleep(60);
+      assert.strictEqual(dm.list().find(j => j.id === 'a').state, 'downloading', 'A starts again first');
+      assert.strictEqual(dm.list().find(j => j.id === 'b').state, 'queued');
+      for (let i = 0; i < 100 && order.length < 3; i++) await sleep(50);
+      assert.deepStrictEqual(order, ['a', 'b', 'c'], 'downloads finish in queue order');
+      assert.ok(dm.list().every(j => j.state === 'done'));
+      assert.strictEqual(dm.clearFinished(), 3);
+      assert.strictEqual(dm.list().length, 0);
+      assert.strictEqual(dm.clearFinished(), 0, 'nothing left to clear');
+      // speed limit: 32 KB at 32 KB/s must take about a second
+      dm.setSpeedLimit(32);
+      const started = Date.now();
+      let doneAt = 0;
+      dm.once('done', () => { doneAt = Date.now(); });
+      dm.add({ id: 'slow', url: `http://127.0.0.1:${port}/s.bin`, name: 'Slow', kind: 'zip' });
+      for (let i = 0; i < 120 && !doneAt; i++) await sleep(50);
+      const took = doneAt - started;
+      assert.ok(doneAt > 0, 'limited download finished');
+      assert.ok(took >= 800, 'speed limit throttles: took ' + took + ' ms');
+      assert.ok(took < 5000, 'speed limit does not stall: took ' + took + ' ms');
+      assert.strictEqual(fs.statSync(path.join(dir, 'slow.bin')).size, body.length);
+    } finally { srv3.close(); }
+  });
+
+  console.log('\nRound 6: smart collections');
+  await test('collections group by tag, play time, controller, installed and source, with counts and saved views', () => {
+    const COL = require(path.join(ROOT, 'app/ui/collections.js'));
+    const games = [
+      { id: '1', name: 'A', kind: 'store', installed: true, controllerSupport: 'full', steamDeck: 'verified', seconds: 7200, tags: ['Racing', 'Arcade'], source: 'oasis' },
+      { id: '2', name: 'B', kind: 'external', installed: true, controllerSupport: 'none', steamDeck: 'unknown', seconds: 300, tags: ['Puzzle'], source: 'steam' },
+      { id: '3', name: 'C', kind: 'store', installed: false, controllerSupport: 'partial', steamDeck: 'playable', seconds: 0, tags: ['Racing'], source: 'oasis' },
+      { id: '4', name: 'D', kind: 'external', installed: false, controllerSupport: 'none', steamDeck: 'unsupported', seconds: 3600, tags: ['Strategy'], source: 'gog' },
+    ];
+    assert.strictEqual(COL.countFor(games, 'all'), 4);
+    assert.strictEqual(COL.countFor(games, 'installed'), 2);
+    assert.strictEqual(COL.countFor(games, 'controller'), 2, 'full and partial count as controller ready');
+    assert.strictEqual(COL.countFor(games, 'deck'), 2);
+    assert.strictEqual(COL.countFor(games, 'playtime'), 2, '60 minutes or more');
+    assert.strictEqual(COL.countFor(games, 'pc'), 2, 'Oasis store titles');
+    assert.strictEqual(COL.countFor(games, 'steam'), 1);
+    assert.strictEqual(COL.countFor(games, 'tag:racing'), 2, 'tag match ignores case');
+    assert.strictEqual(COL.countFor(games, 'tag:puzzle'), 1);
+    const customs = [{ name: 'Long games', rule: 'playtime', value: 30 }, { name: 'Racing only', rule: 'tag', value: 'Racing' }];
+    assert.deepStrictEqual(COL.filterGames(games, 'smart:0', customs).map(g => g.id), ['1', '4']);
+    assert.strictEqual(COL.countFor(games, 'smart:1', customs), 2);
+    const views = COL.savedViews(games, customs);
+    assert.deepStrictEqual(views.map(v => [v.key, v.count]), [['installed', 2], ['controller', 2], ['playtime', 2], ['smart:0', 2], ['smart:1', 2]]);
+    assert.strictEqual(views[0].nameKey, 'library.col.installed');
+    assert.strictEqual(views[2].nameKey, 'library.col.playtime');
+    assert.strictEqual(views[3].name, 'Long games');
+  });
+
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('Test runner hit a problem:', e); process.exit(1); });

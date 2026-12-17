@@ -86,6 +86,47 @@
   </div>
 </div>
 
+<dialog id="welcome" class="dlg welcome">
+  <div class="welcome-head">
+    <p class="studio" data-i18n="app.studio">CARAVAN GAMES</p>
+    <h2 data-i18n="welcome.title">Welcome to Oasis</h2>
+    <p class="small" id="welcomeStepLabel"></p>
+  </div>
+  <div class="wstep" data-step="1">
+    <h3 data-i18n="welcome.langTitle">Choose your language</h3>
+    <p class="muted" data-i18n="welcome.langHint">You can change it later in Settings.</p>
+    <label class="field"><span data-i18n="settings.language">Language</span><select id="welcomeLang"></select></label>
+  </div>
+  <div class="wstep" data-step="2" hidden>
+    <h3 data-i18n="welcome.accountTitle">Sign in or continue offline</h3>
+    <p class="muted" data-i18n="welcome.accountHint">Sign in to sync your profile, friends and play time. Or use Oasis without an account.</p>
+    <div class="row">
+      <button type="button" class="main big" id="welcomeSignIn" data-i18n="sign.in">Sign in</button>
+      <button type="button" class="big" id="welcomeOffline" data-i18n="welcome.offline">Continue offline</button>
+    </div>
+    <p class="small" data-i18n="welcome.offlineHint">Browse the store, scan this computer and play games already on it. Sign in later in Settings.</p>
+  </div>
+  <div class="wstep" data-step="3" hidden>
+    <h3 data-i18n="welcome.scanTitle">Find games on this computer</h3>
+    <p class="muted" data-i18n="welcome.scanHint">Oasis looks for games from Steam, GOG, itch.io and standalone apps.</p>
+    <div class="row">
+      <button type="button" class="main" id="welcomeScan" data-i18n="library.scan">Scan this computer</button>
+      <span id="welcomeScanNote" class="small" role="status"></span>
+    </div>
+  </div>
+  <div class="wstep" data-step="4" hidden>
+    <h3 data-i18n="welcome.doneTitle">You are ready</h3>
+    <p class="muted" data-i18n="welcome.doneHint">Your games, the store and your friends are in the sidebar.</p>
+  </div>
+  <div class="row end welcome-actions">
+    <button type="button" id="welcomeSkip" data-i18n="welcome.skip">Skip</button>
+    <span class="grow"></span>
+    <button type="button" id="welcomeBack" data-i18n="common.back">Back</button>
+    <button type="button" class="main" id="welcomeNext" data-i18n="welcome.next">Next</button>
+    <button type="button" class="main" id="welcomeStart" data-i18n="welcome.start" hidden>Start using Oasis</button>
+  </div>
+</dialog>
+
 <dialog id="chat" class="dlg">
   <div class="dlghead"><span id="chatFace"></span><b id="chatName"></b><span class="grow"></span><button type="button" id="chatClose" data-i18n="common.close">Close</button></div>
   <ul id="messages"></ul>
@@ -137,6 +178,7 @@
   </form>
 </dialog>
 
+<script src="collections.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

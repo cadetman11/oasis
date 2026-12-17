@@ -10,6 +10,7 @@ const { spawn, execFile } = require('child_process');
 const config = require('./config');
 const games = require('./games');
 const updates = require('./updates');
+const gameBackup = require('./game-backup');
 const catalog = require('./catalog');
 const { Downloads } = require('./downloads');
 const installers = require('./installers');
@@ -58,7 +59,7 @@ let profile = null;        // from the Oasis server: bio, avatar, background, eq
 let library = {};          // id -> { game, at } for downloaded web games and old programs
 let storeLib = {};         // id -> { addedAt, state, file, kind, run, version }
 let external = [];         // added external games
-let settings = { language: '', speedLimitKB: 0, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, offline: false, lastVersion: '' };
+let settings = { language: '', speedLimitKB: 0, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, offline: false, lastVersion: '', welcomeDone: false, guest: false };
 let legacyCatalog = null;  // the old server list, kept from the last install
 let found = null, chatWith = '', chat = null;
 let scanFound = null, scanning = false;
@@ -112,6 +113,7 @@ function adoptSession(data, note) {
   account = { name: data.name, key: data.key || account?.key || '', session: data.session };
   write('account.json', account);
   if (data.account) profile = data.account;
+  if (settings.guest) { settings.guest = false; write('settings.json', settings); }
   online = true;
   if (note) pendingNote = note;
   return {};
@@ -273,7 +275,7 @@ function state(note) {
     version: VERSION, update, online: online && !settings.offline, offlineMode: !!settings.offline, owner: !!profile?.owner,
     system: games.SYSTEM, platform: process.platform, note: note || pendingNote, people: friendsCache.map(p => ({ ...p, face: p.avatar || '' })),
     found: found && found.map(p => ({ ...p, face: p.avatar || '' })), chatWith, chat,
-    games: account ? allGames().map(uiGame) : [],
+    games: allGames().map(uiGame),
     store: catalog.list().map(g => {
       const sl = storeLib[g.id];
       const info = g.downloads?.[games.SYSTEM] || { status: 'pending' };
@@ -287,7 +289,8 @@ function state(note) {
     locale: app.getLocale(),
     biometric: { ...bioAvail, enabled: !!settings.biometricEnabled, confirm: !!settings.biometricConfirm, remember: (account?.key ? account.name : read('lastaccount.json', null)?.name) || '' },
     overlay: overlay.status(), keyboard: keyLayout, scan: scanFound ? { results: scanFound } : null, scanning,
-    whatsNew: settings.lastVersion && settings.lastVersion !== VERSION ? changelogSince(settings.lastVersion) : (settings.lastVersion ? [] : changelogSince('0.0.0')),
+    whatsNew: settings.lastVersion && settings.lastVersion !== VERSION ? changelogSince(settings.lastVersion) : [],
+    changelog: changelogSince('0.0.0'),
     patches: read('patches.json', {}),
     logs: { file: logger.file },
   };
@@ -312,6 +315,7 @@ function signOut() {
   // keep the computer's key after signing out so biometric sign-in can use it
   if (account?.key) write('lastaccount.json', { name: account.name, key: account.key });
   account = ticket = profile = found = chat = null; chatWith = ''; friendsCache = [];
+  if (settings.guest) { settings.guest = false; write('settings.json', settings); }
   fs.rmSync(file('account.json'), { force: true });
   tell();
 }
@@ -413,20 +417,16 @@ function saveSiteState(id, result) {
   if (result && result.mode === 'incremental') write(name, { version: result.version, files: result.files, local: result.local });
   else fs.rmSync(file(name), { force: true });
 }
-function snapshotForBackup(id) {
+function backupMeta(id) {
   try {
-    const meta = { at: Date.now(), version: read(siteRecord(id), null)?.version || '', manifest: read(path.join('manifests', id + '.json'), null), site: read(siteRecord(id), null) };
-    write(path.join('backups', id + '.json'), meta);
-  } catch { /* ignore */ }
+    return { at: Date.now(), version: read(siteRecord(id), null)?.version || '', manifest: read(path.join('manifests', id + '.json'), null), site: read(siteRecord(id), null) };
+  } catch { return {}; }
 }
 /** Before a folder is replaced, keep the working copy as the last good one. */
 function keepBackup(id, folder) {
   try {
     if (!fs.existsSync(folder)) return;
-    snapshotForBackup(id);
-    fs.rmSync(backupFolder(id), { recursive: true, force: true });
-    fs.mkdirSync(path.dirname(backupFolder(id)), { recursive: true });
-    fs.renameSync(folder, backupFolder(id));
+    gameBackup.keepBackup(folder, backupFolder(id), file(path.join('backups', id + '.json')), backupMeta(id));
   } catch (e) { logger.error('backup failed ' + id, e); }
 }
 function addPatch(id, entry) {
@@ -439,16 +439,11 @@ async function rollbackGame(id) {
   if (!game || !library[id] && !(storeLib[id]?.run)) return { error: 'There is no copy to roll back to.' };
   if (windows.has(id) || running.has(id) || busy.has(id)) return { error: 'Close the game first.' };
   if (!fs.existsSync(backupFolder(id))) return { error: 'No earlier version is saved for this game.' };
-  const folder = gameFolder(id), broken = folder + '.broken';
+  const folder = gameFolder(id);
   try {
-    fs.rmSync(broken, { recursive: true, force: true });
-    if (fs.existsSync(folder)) fs.renameSync(folder, broken);
-    fs.renameSync(backupFolder(id), folder);
-    if (fs.existsSync(broken)) fs.rmSync(broken, { recursive: true, force: true });
-    const meta = read(path.join('backups', id + '.json'), null);
+    const meta = gameBackup.restoreBackup(folder, backupFolder(id), file(path.join('backups', id + '.json')));
     if (meta?.site) write(siteRecord(id), meta.site);
     if (meta?.manifest) write(path.join('manifests', id + '.json'), meta.manifest);
-    fs.rmSync(path.join('backups', id + '.json'), { force: true });
     addPatch(id, { type: 'rollback', notes: `Rolled back to the previous version${meta?.version ? ' (' + meta.version + ')' : ''}.` });
     tell('Rolled back to the previous version.');
     return {};
@@ -942,6 +937,8 @@ function updateSettings(patch = {}) {
   if ('overlaySafe' in patch) next.overlaySafe = !!patch.overlaySafe;
   if ('biometricConfirm' in patch) next.biometricConfirm = !!patch.biometricConfirm;
   if ('offline' in patch) next.offline = !!patch.offline;
+  if ('welcomeDone' in patch) next.welcomeDone = !!patch.welcomeDone;
+  if ('guest' in patch) next.guest = !!patch.guest;
   settings = next;
   write('settings.json', settings);
   overlay.applySettings({ enabled: settings.overlay, safeMode: settings.overlaySafe });
@@ -1051,9 +1048,11 @@ const actions = {
   storeRefresh: () => ({}),
   downloadPause: ({ id }) => { downloads.pause(id); return {}; },
   downloadResume: ({ id }) => { downloads.resume(id); return {}; },
+  downloadPauseAll: () => { downloads.pauseAll(); return {}; },
+  downloadResumeAll: () => { downloads.resumeAll(); return {}; },
   downloadCancel: ({ id }) => { downloads.cancel(id); if (storeLib[id] && ['downloading', 'queued', 'paused'].includes(storeLib[id].state)) { storeLib[id].state = 'added'; write('storelib.json', storeLib); } return {}; },
   downloadRemove: ({ id, gameId }) => { downloads.remove(id); if (gameId && storeLib[gameId] && storeLib[gameId].state === 'error') { storeLib[gameId].state = 'added'; write('storelib.json', storeLib); } return {}; },
-  downloadsClear: () => { for (const j of downloads.list()) if (['done', 'error'].includes(j.state)) downloads.remove(j.id); return {}; },
+  downloadsClear: () => { downloads.clearFinished(); return {}; },
   // community
   getReviews: async ({ game }) => { const r = await api('/api/oasis/games/' + encodeURIComponent(game) + '/reviews'); return r.status === 200 ? r.data : { error: 'Reviews cannot be loaded now.', reviews: [], score: 0, count: 0 }; },
   postReview: async ({ game, stars, text }) => { const r = await authed('/api/oasis/games/' + encodeURIComponent(game) + '/reviews', { body: { stars, text } }); return r.ok === false ? r : (r.error ? r : r); },

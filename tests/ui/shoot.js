@@ -42,12 +42,14 @@ const mock = `
   const strings = ${JSON.stringify(strings)};
   const reviews = { reviews: [{ id: 'r-1', by: 'maria', stars: 5, text: 'Racing with friends on the couch is the best. Works with a controller out of the box.', at: 1797000000, canHide: false }, { id: 'r-2', by: 'tom', stars: 4, text: 'Great tracks and a lot of fun. The AI is a little easy at first.', at: 1796000000, canHide: false }], score: 4.5, count: 2 };
   const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }, { id: 'p-2', by: 'tom', text: 'I am in! Which track?', at: 1797000500, parent: 'p-1', canHide: false }] };
+  const fresh = window.__fresh === true;
   let st = {
     account: null, version: '3.0.0', update: { version: '', busy: false }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
     note: '', people: [{ name: 'maria', avatar: '', online: true }, { name: 'tom', avatar: '', online: false }], found: null, chatWith: '', chat: null,
     games: [], store, downloads: [], speedLimitKB: 0,
-    settings: { language: '', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false },
-    biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcut: 'CommandOrControl+Shift+O' },
+    changelog: [{ version: '3.0.0', date: '2026-12-17', title: 'Oasis 3.0.0', changes: ['Welcome flow on first launch', 'Saved views on Home', 'Overlay panels fixed', 'Incremental game updates'] }],
+    settings: { language: '', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: !fresh, guest: false },
+    biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcutOk: true, shortcut: 'CommandOrControl+Shift+O' },
     keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: { jerusalem: [{ type: 'install', version: '1.4.2', notes: 'Downloaded the full game.', at: 1796900000 }, { type: 'update', version: '1.4.2', notes: 'Updated to 1.4.2: 12 files changed.', at: 1796950000 }] }, logs: { file: '/tmp/oasis.log' },
   };
   const jobs = [
@@ -86,6 +88,19 @@ const mock = `
         return stateOut();
       }
       if (what === 'signOut') { st = { ...st, account: null, games: [] }; return stateOut(); }
+      if (what === 'freshAccount') { st = { ...st, account: { name: 'lincoln', face: '', bio: '', background: 'dome', equipped: {}, unlocked: {}, owner: false }, games: [...studio.map(g => ({ ...g, installed: false, seconds: 0, lastPlayed: 0 })), ...storeGames.map(g => ({ ...g, installed: false, added: false, downloadState: '', run: null, seconds: 0 }))], downloads: [] }; return stateOut(); }
+      if (what === 'downloadPauseAll') { jobs.forEach(j => { if (['downloading', 'queued'].includes(j.state)) j.state = 'paused'; }); st.downloads = jobs.map(j => ({ ...j })); return stateOut(); }
+      if (what === 'downloadResumeAll') { jobs.forEach(j => { if (j.state === 'paused') j.state = 'queued'; }); st.downloads = jobs.map(j => ({ ...j })); return stateOut(); }
+      if (what === 'downloadsClear') { for (let i = jobs.length - 1; i >= 0; i--) if (['done', 'error'].includes(jobs[i].state)) jobs.splice(i, 1); st.downloads = jobs.map(j => ({ ...j })); return stateOut(); }
+      if (what === 'queueJobs') {
+        jobs.length = 0;
+        jobs.push(
+          { id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 },
+          { id: 'store-widelands', gameId: 'store-widelands', name: 'Widelands', state: 'queued', received: 22000000, total: 180000000, speed: 0, error: '', kind: 'appimage', addedAt: Date.now() - 30000 },
+          { id: 'store-xonotic', gameId: 'store-xonotic', name: 'Xonotic', state: 'queued', received: 0, total: 0, speed: 0, error: '', kind: 'zip', addedAt: Date.now() },
+          { id: 'store-teeworlds', gameId: 'store-teeworlds', name: 'Teeworlds', state: 'done', received: 100, total: 100, speed: 0, error: '', kind: 'zip', addedAt: Date.now() - 90000 });
+        st.downloads = jobs.map(j => ({ ...j })); return stateOut();
+      }
       if (what === 'getReviews') return stateOut(emptyRev ? { reviews: [], score: 0, count: 0 } : reviews);
       if (what === 'emptyReviews') { emptyRev = true; return stateOut(); }
       if (what === 'emptyAll') { st = { ...st, downloads: [], people: [], found: null, games: studio }; return stateOut(); }
@@ -293,6 +308,88 @@ const mock = `
   console.log('KEY escape closes dialog:', !(await page.evaluate(() => document.getElementById('shotDialog').open)));
   await page.click('.backbtn'); await page.waitForTimeout(400);
   console.log('FOCUS after back:', await page.evaluate(() => document.activeElement && document.activeElement.className));
+  // round 6: downloads queue controls, smart collection counts, saved views
+  await page.evaluate(() => { act('queueJobs'); }); await page.waitForTimeout(400);
+  await page.click('.navbtn:has-text("Downloads")'); await page.waitForTimeout(400);
+  console.log('DL queue badges:', await page.locator('.badge.queuepos').allInnerTexts());
+  console.log('shot', '52-downloads-queue.png'); await page.screenshot({ path: path.join(OUT, '52-downloads-queue.png') });
+  await page.click('#view button:has-text("Pause all")'); await page.waitForTimeout(450);
+  console.log('DL after pause all:', await page.locator('.dljob .badge').allInnerTexts());
+  console.log('shot', '53-downloads-paused.png'); await page.screenshot({ path: path.join(OUT, '53-downloads-paused.png') });
+  await page.click('#view button:has-text("Resume all")'); await page.waitForTimeout(450);
+  console.log('DL after resume all:', await page.locator('.dljob .badge').allInnerTexts());
+  console.log('shot', '54-downloads-resumed.png'); await page.screenshot({ path: path.join(OUT, '54-downloads-resumed.png') });
+  await page.click('#view button:has-text("Clear finished")'); await page.waitForTimeout(400);
+  console.log('DL after clear finished:', await page.locator('.dljob').count(), 'jobs');
+  console.log('shot', '55-downloads-cleared.png'); await page.screenshot({ path: path.join(OUT, '55-downloads-cleared.png') });
+  await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(400);
+  console.log('LIB chips:', (await page.locator('.chips .chip').allInnerTexts()).slice(0, 9).join(' | '));
+  console.log('shot', '56-library-counts.png'); await page.screenshot({ path: path.join(OUT, '56-library-counts.png') });
+  await page.click('.navbtn:has-text("Home")'); await page.waitForTimeout(400);
+  await page.locator('.views').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  console.log('HOME views:', (await page.locator('.viewcard').allInnerTexts()).map(s => s.replace(/\n/g, ' ')).join(' | '));
+  console.log('shot', '57-home-saved-views.png'); await page.screenshot({ path: path.join(OUT, '57-home-saved-views.png') });
+  // round 6: first-run welcome flow, guest mode and fresh account Home
+  const freshCtx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const fp = await freshCtx.newPage(); fp.setDefaultTimeout(8000);
+  fp.on('pageerror', e => { errors.push('FRESH PAGEERROR ' + e.message); console.log('FRESH PAGEERROR', e.message); });
+  fp.on('console', m => { if (m.type() === 'error') { errors.push('FRESH CONSOLE ' + m.text().slice(0, 200)); console.log('FRESH CONSOLE', m.text().slice(0, 300)); } });
+  await fp.addInitScript({ content: 'window.__fresh = true;' });
+  await fp.addInitScript({ content: mock });
+  await fp.goto('http://127.0.0.1:8890/app/ui/index.html'); await fp.waitForTimeout(800);
+  console.log('WELCOME open on first run:', await fp.evaluate(() => document.getElementById('welcome').open), 'step:', await fp.locator('#welcomeStepLabel').innerText());
+  console.log('shot', '60-welcome-language.png'); await fp.screenshot({ path: path.join(OUT, '60-welcome-language.png') });
+  await fp.click('#welcomeNext'); await fp.waitForTimeout(350);
+  console.log('shot', '61-welcome-account.png'); await fp.screenshot({ path: path.join(OUT, '61-welcome-account.png') });
+  await fp.click('#welcomeNext'); await fp.waitForTimeout(350);
+  console.log('shot', '62-welcome-scan.png'); await fp.screenshot({ path: path.join(OUT, '62-welcome-scan.png') });
+  await fp.click('#welcomeScan'); await fp.waitForTimeout(600);
+  console.log('WELCOME scan note:', await fp.locator('#welcomeScanNote').innerText());
+  console.log('shot', '63-welcome-scan-done.png'); await fp.screenshot({ path: path.join(OUT, '63-welcome-scan-done.png') });
+  await fp.click('#welcomeNext'); await fp.waitForTimeout(350);
+  console.log('shot', '64-welcome-done.png'); await fp.screenshot({ path: path.join(OUT, '64-welcome-done.png') });
+  await fp.click('#welcomeStart'); await fp.waitForTimeout(500);
+  console.log('WELCOME closed after start:', !(await fp.evaluate(() => document.getElementById('welcome').open)), 'door shown:', await fp.evaluate(() => !document.getElementById('door').hidden));
+  await freshCtx.close();
+  // guest mode: continue offline from the welcome flow
+  const gCtx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const gp = await gCtx.newPage(); gp.setDefaultTimeout(8000);
+  gp.on('pageerror', e => { errors.push('GUEST PAGEERROR ' + e.message); console.log('GUEST PAGEERROR', e.message); });
+  gp.on('console', m => { if (m.type() === 'error') { errors.push('GUEST CONSOLE ' + m.text().slice(0, 200)); console.log('GUEST CONSOLE', m.text().slice(0, 300)); } });
+  await gp.addInitScript({ content: 'window.__fresh = true;' });
+  await gp.addInitScript({ content: mock });
+  await gp.goto('http://127.0.0.1:8890/app/ui/index.html'); await gp.waitForTimeout(700);
+  await gp.click('#welcomeNext'); await gp.waitForTimeout(300);
+  await gp.click('#welcomeOffline'); await gp.waitForTimeout(700);
+  console.log('GUEST shell shown:', await gp.evaluate(() => !document.getElementById('shell').hidden), 'me:', (await gp.locator('#me').innerText()).replace(/\n/g, ' '));
+  console.log('shot', '65-guest-home.png'); await gp.screenshot({ path: path.join(OUT, '65-guest-home.png') });
+  await gp.click('.navbtn:has-text("Friends")'); await gp.waitForTimeout(400);
+  console.log('shot', '66-guest-friends.png'); await gp.screenshot({ path: path.join(OUT, '66-guest-friends.png') });
+  await gp.click('.navbtn:has-text("Settings")'); await gp.waitForTimeout(400);
+  console.log('shot', '67-guest-settings.png'); await gp.screenshot({ path: path.join(OUT, '67-guest-settings.png') });
+  await gCtx.close();
+  // fresh signed-in account: Home should feel alive
+  const fCtx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const ap = await fCtx.newPage(); ap.setDefaultTimeout(8000);
+  ap.on('pageerror', e => { errors.push('ACCOUNT PAGEERROR ' + e.message); console.log('ACCOUNT PAGEERROR', e.message); });
+  ap.on('console', m => { if (m.type() === 'error') { errors.push('ACCOUNT CONSOLE ' + m.text().slice(0, 200)); console.log('ACCOUNT CONSOLE', m.text().slice(0, 300)); } });
+  await ap.addInitScript({ content: 'window.__fresh = true;' });
+  await ap.addInitScript({ content: mock });
+  await ap.goto('http://127.0.0.1:8890/app/ui/index.html'); await ap.waitForTimeout(700);
+  await ap.click('#welcomeSkip'); await ap.waitForTimeout(400);
+  console.log('WELCOME skipped -> door:', await ap.evaluate(() => !document.getElementById('door').hidden));
+  await ap.fill('#name', 'lincoln'); await ap.fill('#password', 'caravan123'); await ap.click('#signButton');
+  await ap.waitForSelector('#shell:not([hidden])'); await ap.waitForTimeout(400);
+  await ap.evaluate(() => { act('freshAccount'); }); await ap.waitForTimeout(600);
+  console.log('FRESH HOME sections:', (await ap.locator('#view h2').allInnerTexts()).join(' | '));
+  console.log('shot', '68-fresh-home.png'); await ap.screenshot({ path: path.join(OUT, '68-fresh-home.png') });
+  await ap.locator('.whatsnew').scrollIntoViewIfNeeded(); await ap.waitForTimeout(350);
+  console.log('shot', '69-fresh-home-lower.png'); await ap.screenshot({ path: path.join(OUT, '69-fresh-home-lower.png') });
+  await ap.locator('.viewcard >> nth=0').scrollIntoViewIfNeeded(); await ap.waitForTimeout(200);
+  await ap.click('.viewcard >> nth=0'); await ap.waitForTimeout(450);
+  console.log('SAVED VIEW opened:', await ap.locator('#view h1').innerText(), 'chips:', (await ap.locator('.chips .chip').allInnerTexts()).slice(0, 5).join(' | '));
+  console.log('shot', '70-saved-view-open.png'); await ap.screenshot({ path: path.join(OUT, '70-saved-view-open.png') });
+  await fCtx.close();
   for (const [w, h, name] of [[940, 620, '50-small-window.png'], [1920, 1080, '51-large-window.png']]) {
     const c2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const p2 = await c2.newPage(); await p2.addInitScript({ content: mock });

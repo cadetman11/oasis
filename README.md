@@ -226,3 +226,33 @@ Rockstar Launcher and Nintendo eShop:
   rewritten for a first-time user.
 - **Checks:** `node tests/run-tests.js` 28 passed, 0 failed; 51 launcher screenshots (incl. edge
   cases and keyboard checks), 11-language check with 0 problems, no console errors.
+
+## First hour round (round 6)
+
+- **First run:** a 4-step welcome flow opens on the first launch: choose language, sign in or
+  continue offline, scan this computer, done. Skip works on every step and Escape skips. Settings
+  keep `welcomeDone` and `guest`, so the flow appears once.
+- **Guest mode:** "Continue offline" opens Oasis without an account. Library, store, downloads,
+  overlay, scan and play work; Friends and Profile show a sign-in card; Settings shows a Guest card
+  with a Sign in button. Signing in clears guest mode.
+- **Home on a fresh account:** flagship Caravan titles, a "Start here" panel (scan or store) when no
+  game is installed, store picks spread across the catalogue, saved views with counts, "What's new"
+  from the changelog, and "Your games" when games exist.
+- **Smart collections:** `app/ui/collections.js` groups by tag, play time (60 minutes or more),
+  controller support, handheld/Deck, installed status and source. Library chips show counts. Saved
+  views on Home: Installed here, Controller ready, Most played, then each saved collection.
+- **Overlay (`app/overlay.js`, `app/ui/overlay.*`):** fixed the state merge so achievements and chat
+  reach the window; notepad now loads saved text; browser has Back, Forward, Reload, a plain load
+  error line and opens on the Oasis GitHub page; friends list and chat refresh; FPS panel says it
+  measures the overlay window; state sends on show; close hides; shortcut failure is reported in
+  Settings; window centers in safe mode. What it cannot do: draw inside a game window, show over
+  exclusive fullscreen, or read the game's frame rate (needs native code per system).
+- **Incremental updates:** test proves a v1 to v2 site update downloads only the 2 changed files,
+  reuses 2 unchanged files, removes the deleted file, `snapshot`/`damaged` catch a changed and a
+  missing file, and `app/game-backup.js` restores the v1 folder and meta on rollback.
+- **Downloads:** queue position badges, Pause all, Resume all, Clear finished (disabled when
+  nothing is finished), speed limit measured in the test (32 KB at 32 KB/s took about a second).
+- **Checks:** `node tests/run-tests.js` 31 passed, 0 failed; 69 launcher screenshots
+  (`tests/ui/shoot.js`), 6 overlay screenshots (`tests/ui/overlay-shot.js`), 11-language check with
+  0 problems, no console errors. Not run: Electron window and real overlay over a game (no display
+  in the build machine), installers on real Windows/Mac, physical controller.

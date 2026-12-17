@@ -150,3 +150,33 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
   title marked "(now Oasis)"; README and DEPLOY.md exact for a first-time user.
 - Not run: Electron window (no display), installers on real Windows/Mac, physical controller, Render
   deploy (needs RENDER_API_KEY and GitHub connected in Render).
+
+## Round 6 first hour, overlay, incremental updates, collections, downloads (Dec 17)
+
+- Welcome flow: 4 steps (language, account or offline, scan, done), Skip/Back/Next, Escape skips,
+  shown once via `settings.welcomeDone`; 29 new keys in all 11 languages (309 keys each).
+- Guest mode: `settings.guest` shows the shell without an account; Friends/Profile show a sign-in
+  card; Settings shows a Guest card; signing in clears guest.
+- Fresh Home: flagship hero, Start here panel when nothing is installed, store picks spread across
+  the catalogue, saved views (Installed here, Controller ready, Most played + customs) with counts,
+  What's new from the changelog; fixed `state.games` to always return games (guest needs it) and
+  `whatsNew` to show only after a version change.
+- Overlay: fixed `wire()` dropping handler results (achievements, chat never reached the window),
+  added state push on show, close handler, centering, `shortcutOk` in status and Settings warning,
+  notepad load, browser toolbar + load error + GitHub default page, chat/friends refresh, FPS panel
+  wording, focus styles. Limits stated in Settings and overlay: separate window only, no game FPS,
+  no exclusive fullscreen.
+- Incremental updates: `app/game-backup.js` (keepBackup/restoreBackup); main.js backup meta and
+  rollback use it. New test: v1 to v2 downloads only changed files (2 of 4), reuses 2, removes
+  `old.txt`, snapshot/damaged detects tamper and missing, rollback restores v1 exactly.
+- Smart collections: `app/ui/collections.js` (DEFAULTS, matchRule, ruleFor, filterGames, countFor,
+  savedViews); Library chips show counts; Home saved views open the filtered Library.
+- Downloads: `pauseAll`, `resumeAll` (addedAt order), `clearFinished`; UI queue badges, Pause all,
+  Resume all, Clear finished; test covers queue order A/B/C, pause/resume all, clear, and speed
+  limit timing.
+- Checks: 31 tests pass; `tests/ui/shoot.js` 69 shots (welcome 1-4, guest Home/Friends/Settings,
+  fresh account Home, saved views, downloads queue/pause/resume/clear, library counts); new
+  `tests/ui/overlay-shot.js` 6 shots (browser, achievements, notepad, FPS, friends chat, narrow);
+  lang-check 11 languages 0 problems; no console errors.
+- Not run: Electron window, overlay over a real game, installers on real Windows/Mac, physical
+  controller, Render deploy.

@@ -7,7 +7,8 @@ const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 
 const RTL = new Set(['ar', 'he']);
 let state = null, STR = {}, EN = {}, LANG = 'en', note = '', shownNote = '', noteKind = '';
 let bigMode = false, typingTimer = 0, whatsShownKey = '', gamepadEdge = {}, padPrev = [];
-const smartDefaults = [{ id: 'all', rule: 'all' }, { id: 'installed', rule: 'installed' }, { id: 'controller', rule: 'controller' }, { id: 'deck', rule: 'deck' }, { id: 'playtime', rule: 'playtime' }, { id: 'pc', rule: 'source', value: 'oasis' }, { id: 'steam', rule: 'source', value: 'steam' }];
+const COL = window.OasisCollections;
+const smartDefaults = COL.DEFAULTS;
 
 const UNLOCKS = {
   jerusalem: [
@@ -137,9 +138,10 @@ function fillLangSelect(sel) {
   sel.value = state.settings.language || '';
 }
 function drawDoor() {
-  $('door').hidden = !!state.account;
-  $('shell').hidden = !state.account;
-  if (state.account) return;
+  const inApp = !!state.account || !!state.settings.guest;
+  $('door').hidden = inApp;
+  $('shell').hidden = !inApp;
+  if (inApp) return;
   fillLangSelect($('doorLang'));
   const bio = $('bioSignIn');
   const b = state.biometric || {};
@@ -185,12 +187,13 @@ function navTo(id) {
 }
 function drawShell() {
   const s = state;
-  if (!s || !s.account) return;
+  if (!s || (!s.account && !s.settings.guest)) return;
   const onlineTxt = s.offlineMode ? t('status.offlineMode') : s.online ? t('status.online') : t('status.offline');
   $('connection').textContent = onlineTxt;
   $('connection').className = s.offlineMode ? 'off' : s.online ? 'on' : 'off';
   $('version').textContent = t('settings.version', { v: s.version });
-  $('me').replaceChildren(avatar(s.account.name, s.account.face), h('span', null, s.account.name + (s.account.owner ? ' · ' + t('profile.owner') : '')));
+  const who = s.account ? s.account.name + (s.account.owner ? ' · ' + t('profile.owner') : '') : t('guest.name');
+  $('me').replaceChildren(avatar(s.account?.name || 'G', s.account?.face || ''), h('span', null, who));
   drawNav();
   const qb = $('quickSearch'); if (qb) qb.classList.toggle('on', ui.view === 'search');
   if (bigMode) ensureBigBars();
@@ -207,7 +210,7 @@ function draw(force) {
     return;
   }
   drawDoor();
-  if (!state.account) { applyStatic(); if (note) $('doorNote').textContent = note; return; }
+  if (!state.account && !state.settings.guest) { applyStatic(); if (note) $('doorNote').textContent = note; return; }
   const active = document.activeElement;
   const typing = active && $('view').contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
   if (typing && !force) { drawShell(); drawNote(); updateDownloadBars(); return; }
@@ -275,6 +278,9 @@ function flagshipCard(g, extra) {
       h('span', { class: 'row' }, h('span', { class: 'badge ' + (g.kind === 'upcoming' ? 'warn' : 'good') }, g.kind === 'upcoming' ? t('game.follow') : g.installed ? t('status.installed') : t('status.free')), g.kind !== 'upcoming' ? h('span', { class: 'small' }, t('home.open')) : null),
     ));
 }
+function openLibraryView(filter) {
+  ui.view = 'library'; ui.libFilter = filter || 'all'; draw(true); $('view').scrollTop = 0; setTimeout(() => focusFirst(), 40);
+}
 function viewHome() {
   const wrap = h('div');
   const flags = state.games.filter(g => g.flagship);
@@ -285,18 +291,39 @@ function viewHome() {
   }
   const installed = state.games.filter(g => g.installed && !g.flagship && ['store', 'external', 'program', 'web'].includes(g.kind)).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || (b.seconds || 0) - (a.seconds || 0) || String(a.name).localeCompare(String(b.name)));
   if (installed.length) wrap.append(h('section', { class: 'section' },
-    h('div', { class: 'section-head' }, h('h2', null, t('home.yourGames')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
+    h('div', { class: 'section-head' }, h('h2', null, t('home.yourGames')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
     h('div', { class: 'rail' }, installed.slice(0, 5).map(gameTile))));
+  else wrap.append(h('section', { class: 'section' }, h('div', { class: 'panel startpanel' },
+    h('div', { class: 'grow' }, h('h3', null, t('home.startTitle')), h('p', { class: 'small' }, t('home.startHint'))),
+    h('div', { class: 'row' },
+      h('button', { class: 'main focusable', type: 'button', disabled: state.scanning, onclick: () => act('scan') }, icon('scan'), state.scanning ? t('library.scanning') : t('home.scanNow')),
+      h('button', { class: 'focusable', type: 'button', onclick: () => { ui.view = 'store'; draw(true); } }, icon('store'), t('home.seeStore'))))));
   const recent = state.games.filter(g => (g.seconds > 0 || g.open) && !g.flagship).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || b.seconds - a.seconds).slice(0, 4);
   if (recent.length) wrap.append(h('section', { class: 'section' },
-    h('div', { class: 'section-head' }, h('h2', null, t('home.jumpBack')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
+    h('div', { class: 'section-head' }, h('h2', null, t('home.jumpBack')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
     h('div', { class: 'rail' }, recent.map(gameTile))));
-  wrap.append(h('section', { class: 'section' },
+  const picks = state.store.filter((_, i) => i % 5 === 0).slice(0, 4);
+  const storePicks = picks.length >= 4 ? picks : state.store.slice(0, 4);
+  if (storePicks.length) wrap.append(h('section', { class: 'section' },
     h('div', { class: 'section-head' }, h('h2', null, t('home.storeTitle')), h('button', { class: 'text', onclick: () => { ui.view = 'store'; draw(true); } }, t('home.seeStore'))),
-    h('div', { class: 'rail' }, state.store.slice(0, 4).map(storeTile))));
+    h('div', { class: 'rail' }, storePicks.map(storeTile))));
+  const views = COL.savedViews(state.games, smartList());
+  if (views.length) wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.savedViews')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
+    h('div', { class: 'views' }, views.slice(0, 6).map(v => h('button', { class: 'viewcard focusable', type: 'button', onclick: () => openLibraryView(v.key) },
+      h('b', null, v.nameKey ? t(v.nameKey) : v.name),
+      h('span', { class: 'viewcount' }, String(v.count)),
+      h('span', { class: 'small' }, t('home.openView')))))));
+  const latest = (state.changelog || [])[0];
+  if (latest) wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.whatsNew'))),
+    h('div', { class: 'panel whatsnew' },
+      h('div', { class: 'row' }, h('span', { class: 'badge brass' }, t('settings.version', { v: latest.version })), h('span', { class: 'small' }, latest.date || '')),
+      h('h3', null, latest.title || ''),
+      h('ul', null, (latest.changes || []).slice(0, 4).map(c => h('li', null, c))))));
   const inLib = state.games.filter(g => !g.flagship && ['store', 'external', 'program', 'web'].includes(g.kind) && g.added);
   if (inLib.length) wrap.append(h('section', { class: 'section' },
-    h('div', { class: 'section-head' }, h('h2', null, t('home.libraryTitle')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
+    h('div', { class: 'section-head' }, h('h2', null, t('home.libraryTitle')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
     h('div', { class: 'rail' }, inLib.slice(0, 4).map(gameTile))));
   return wrap;
 }
@@ -597,7 +624,7 @@ function viewSearch() {
   return wrap;
 }
 function openQuickSearch() {
-  if (!state || !state.account) return;
+  if (!state || (!state.account && !state.settings.guest)) return;
   ui.view = 'search'; ui.searchQuery = ''; $('view').scrollTop = 0;
   draw(true);
   setTimeout(() => { const el = $('globalSearch'); if (el) el.focus(); }, 40);
@@ -605,27 +632,9 @@ function openQuickSearch() {
 
 /* ---------- library ---------- */
 function smartList() { try { return JSON.parse(localStorage.getItem('oasis.smart') || '[]'); } catch { return []; } }
-function matchRule(g, rule, value) {
-  const v = String(value || '').toLowerCase();
-  switch (rule) {
-    case 'all': return true;
-    case 'installed': return !!g.installed;
-    case 'controller': return ['full', 'partial'].includes(g.controllerSupport);
-    case 'deck': return ['verified', 'playable'].includes(g.steamDeck);
-    case 'playtime': return g.seconds >= (Number(value) || 0) * 60;
-    case 'tag': return (g.tags || []).some(x => x.toLowerCase().includes(v));
-    case 'source': return v === 'oasis' ? ['store', 'web', 'program', 'upcoming'].includes(g.kind) && g.source !== 'steam' && g.source !== 'epic' && g.source !== 'gog' && g.source !== 'itch' && g.source !== 'standalone' || (g.kind === 'store') || g.builtIn : g.source === v || (g.tags || []).some(x => x.toLowerCase() === v);
-    default: return true;
-  }
-}
+function matchRule(g, rule, value) { return COL.matchRule(g, rule, value); }
 function filterLibrary() {
-  const games = state.games.slice();
-  const f = ui.libFilter;
-  let rule = 'all', value = '';
-  if (f.startsWith('tag:')) { rule = 'tag'; value = f.slice(4); }
-  else if (f.startsWith('smart:')) { const c = smartList()[Number(f.slice(6))]; if (c) { rule = c.rule; value = c.value; } }
-  else { const d = smartDefaults.find(x => x.id === f); if (d) { rule = d.rule; value = d.value || ''; } }
-  const list = games.filter(g => matchRule(g, rule, value));
+  const list = COL.filterGames(state.games, ui.libFilter, smartList());
   const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), LANG === 'en' ? undefined : LANG);
   const sort = ui.libSort || 'name';
   if (sort === 'playtime') list.sort((a, b) => (b.seconds || 0) - (a.seconds || 0) || byName(a, b));
@@ -664,10 +673,11 @@ function viewLibrary() {
   for (const g of state.games) for (const tag of g.tags || []) if (!/^(free|caravan games)$/i.test(tag)) tags[tag] = (tags[tag] || 0) + 1;
   const topTags = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
   const customs = smartList();
+  const count = f => COL.countFor(state.games, f, customs);
   const chips = h('div', { class: 'chips' },
-    smartDefaults.map(d => h('button', { class: 'chip focusable' + (ui.libFilter === d.id ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = d.id; draw(true); } }, t('library.col.' + d.id))),
-    topTags.map(tag => h('button', { class: 'chip focusable' + (ui.libFilter === 'tag:' + tag ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = 'tag:' + tag; draw(true); } }, tag)),
-    customs.map((c, i) => h('button', { class: 'chip focusable' + (ui.libFilter === 'smart:' + i ? ' on' : ''), type: 'button', title: t('library.removeSmart'), onclick: async e => { if (e.altKey) { const list = smartList(); list.splice(i, 1); localStorage.setItem('oasis.smart', JSON.stringify(list)); ui.libFilter = 'all'; draw(true); } else { ui.libFilter = 'smart:' + i; draw(true); } } }, '★ ' + c.name)),
+    smartDefaults.map(d => h('button', { class: 'chip focusable' + (ui.libFilter === d.id ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = d.id; draw(true); } }, t('library.col.' + d.id) + ' · ' + count(d.id))),
+    topTags.map(tag => h('button', { class: 'chip focusable' + (ui.libFilter === 'tag:' + tag ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = 'tag:' + tag; draw(true); } }, tag + ' · ' + count('tag:' + tag))),
+    customs.map((c, i) => h('button', { class: 'chip focusable' + (ui.libFilter === 'smart:' + i ? ' on' : ''), type: 'button', title: t('library.removeSmart'), onclick: async e => { if (e.altKey) { const list = smartList(); list.splice(i, 1); localStorage.setItem('oasis.smart', JSON.stringify(list)); ui.libFilter = 'all'; draw(true); } else { ui.libFilter = 'smart:' + i; draw(true); } } }, '★ ' + c.name + ' · ' + count('smart:' + i))),
     h('button', { class: 'chip focusable', type: 'button', onclick: () => $('smartDialog').showModal() }, icon('plus'), t('library.newSmart')));
   const list = filterLibrary();
   wrap.append(h('div', { class: 'section' }, h('div', { class: 'store-bar' }, chips, h('span', { class: 'store-count' }, list.length + ' / ' + state.games.length)), h('p', { class: 'small', style: 'margin-top:8px' }, t('library.smartTip'))));
@@ -764,11 +774,11 @@ function viewGame() {
 }
 
 /* ---------- downloads ---------- */
-function jobRow(j) {
+function jobRow(j, queuePos) {
   const pct = j.total ? Math.min(100, Math.round(j.received / j.total * 100)) : 0;
   const stateLabel = t('downloads.' + j.state);
   return h('div', { class: 'dljob state-' + j.state, 'data-job': j.id },
-    h('div', { class: 'dlhead' }, h('b', null, j.name), h('span', { class: 'badge ' + (j.state === 'done' ? 'good' : j.state === 'error' ? 'warn' : 'brass') }, stateLabel), h('span', { class: 'small' }, j.kind || '')),
+    h('div', { class: 'dlhead' }, h('b', null, j.name), queuePos ? h('span', { class: 'badge queuepos' }, t('downloads.queuePos', { n: queuePos })) : null, h('span', { class: 'badge ' + (j.state === 'done' ? 'good' : j.state === 'error' ? 'warn' : 'brass') }, stateLabel), h('span', { class: 'small' }, j.kind || '')),
     h('div', { class: 'progress' }, h('i', { class: 'bar', style: 'width:' + pct + '%' })),
     h('div', { class: 'dlmeta' },
       h('span', { class: 'amt' }, fmtBytes(j.received) + (j.total ? ' / ' + fmtBytes(j.total) : '') + (j.total ? ' · ' + pct + '%' : '')),
@@ -786,13 +796,20 @@ function viewDownloads() {
   const wrap = h('div');
   wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('downloads.title')), h('p', null, t('downloads.subtitle')))));
   const speed = h('input', { id: 'speedInput', type: 'number', min: '0', max: '1048576', value: state.speedLimitKB || 0, style: 'width:140px' });
+  const all = state.downloads || [];
+  const active = all.filter(j => ['downloading', 'queued'].includes(j.state)).length;
+  const paused = all.filter(j => j.state === 'paused').length;
+  const finished = all.filter(j => ['done', 'error'].includes(j.state)).length;
   wrap.append(h('div', { class: 'panel row' },
     h('label', { class: 'row' }, h('span', { class: 'muted' }, t('downloads.speedLimit')), speed, h('span', { class: 'small' }, 'KB/s (0 = ' + t('downloads.noLimit') + ')')),
     h('button', { type: 'button', class: 'sm focusable', onclick: () => act('updateSettings', { speedLimitKB: $('speedInput').value }) }, t('common.apply')),
     h('span', { class: 'grow' }),
-    h('button', { type: 'button', class: 'sm focusable', onclick: () => act('downloadsClear') }, t('downloads.clearFinished'))));
+    h('button', { type: 'button', class: 'sm focusable', disabled: !active, onclick: () => act('downloadPauseAll') }, icon('pause'), t('downloads.pauseAll')),
+    h('button', { type: 'button', class: 'sm focusable', disabled: !paused, onclick: () => act('downloadResumeAll') }, icon('play'), t('downloads.resumeAll')),
+    h('button', { type: 'button', class: 'sm focusable', disabled: !finished, onclick: () => act('downloadsClear') }, t('downloads.clearFinished'))));
   const order = { downloading: 0, queued: 1, paused: 2, error: 3, done: 4 };
-  const jobs = state.downloads.slice().sort((a, b) => (order[a.state] ?? 9) - (order[b.state] ?? 9) || a.addedAt - b.addedAt);
+  const jobs = all.slice().sort((a, b) => (order[a.state] ?? 9) - (order[b.state] ?? 9) || a.addedAt - b.addedAt);
+  const queue = all.filter(j => j.state === 'queued').sort((a, b) => a.addedAt - b.addedAt);
   if (jobs.length) {
     const speedNow = jobs.reduce((a, j) => a + (j.state === 'downloading' ? (j.speed || 0) : 0), 0);
     const n = st => jobs.filter(j => j.state === st).length;
@@ -800,10 +817,11 @@ function viewDownloads() {
       h('span', null, h('i', { class: 'dot downloading' }), n('downloading') + ' ' + t('downloads.downloading')),
       h('span', null, h('i', { class: 'dot queued' }), n('queued') + ' ' + t('downloads.queued')),
       h('span', null, h('i', { class: 'dot paused' }), n('paused') + ' ' + t('downloads.paused')),
+      n('done') ? h('span', null, h('i', { class: 'dot done' }), n('done') + ' ' + t('downloads.done')) : null,
       speedNow ? h('span', { class: 'dl-speed' }, fmtBytes(speedNow) + '/s') : null));
   }
   wrap.append(h('div', { class: 'section' },
-    jobs.length ? h('div', null, jobs.map(jobRow)) : emptyState('empty-downloads', t('downloads.none')),
+    jobs.length ? h('div', null, jobs.map(j => jobRow(j, j.state === 'queued' ? queue.indexOf(j) + 1 : 0))) : emptyState('empty-downloads', t('downloads.none')),
     h('p', { class: 'small', style: 'margin-top:10px' }, t('downloads.queueNote'))));
   return wrap;
 }
@@ -828,9 +846,15 @@ function personRow(p, mine) {
     mine ? h('button', { class: 'sm', type: 'button', onclick: () => openChat(p.name) }, t('friends.message')) : null,
     mine ? h('button', { class: 'sm', type: 'button', onclick: () => act('unfriend', { name: p.name }) }, t('friends.remove')) : h('button', { class: 'sm main', type: 'button', onclick: async () => { await act('friend', { name: p.name }); if (ui.friendQuery) act('search', { q: ui.friendQuery }); } }, p.friends ? t('common.added') : t('friends.add')));
 }
+function guestPanel(text) {
+  return h('div', { class: 'panel guestpanel' },
+    h('p', null, text),
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'main focusable', type: 'button', onclick: () => act('updateSettings', { guest: false }) }, t('sign.in'))));
+}
 function viewFriends() {
   const wrap = h('div');
   wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('friends.title')), h('p', null, t('friends.subtitle')))));
+  if (!state.account) { wrap.append(guestPanel(t('guest.signInHint'))); return wrap; }
   const search = h('input', { type: 'search', placeholder: t('friends.search'), 'aria-label': t('friends.search'), value: ui.friendQuery || '', oninput: e => { ui.friendQuery = e.target.value; clearTimeout(typingTimer); typingTimer = setTimeout(() => { if ((ui.friendQuery || '').trim().length >= 2) act('search', { q: ui.friendQuery }); }, 300); } });
   wrap.append(h('form', { class: 'panel row', onsubmit: e => { e.preventDefault(); act('search', { q: ui.friendQuery || '' }); } }, search, h('button', { class: 'main', type: 'submit' }, t('friends.searchBtn'))));
   if (state.found) wrap.append(h('section', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, t('friends.results'))), state.found.length ? h('div', { class: 'panel' }, state.found.map(p => personRow(p, false))) : emptyState('empty-search', t('friends.nobody'))));
@@ -859,8 +883,9 @@ function drawChat() {
 
 /* ---------- profile ---------- */
 function unlockDefs(id) { return UNLOCKS[id] || UNLOCKS._default; }
-function unlockedMap() { return state.account.unlocked || {}; }
+function unlockedMap() { return state.account?.unlocked || {}; }
 function autoUnlock() {
+  if (!state.account) return;
   const um = unlockedMap();
   for (const g of state.games) {
     if (g.kind === 'upcoming') continue;
@@ -887,7 +912,11 @@ function unlockCard(g, d, unlocked) {
     btag);
 }
 function viewProfile() {
-  if (!state.account) return h('div');
+  if (!state.account) {
+    const wrap = h('div');
+    wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('profile.title')), h('p', null, t('profile.subtitle')))), guestPanel(t('guest.signInHint')));
+    return wrap;
+  }
   autoUnlock();
   const wrap = h('div');
   const bgCls = state.account.background ? ' bg-' + state.account.background : '';
@@ -946,13 +975,20 @@ function viewSettings() {
   fillLangSelect(langSel);
   const acct = state.account || {};
   wrap.append(sec(t('settings.secAccount')), h('div', { class: 'settings-grid' },
-    h('div', { class: 'panel' },
+    state.account ? h('div', { class: 'panel' },
       h('div', { class: 'row', style: 'gap:12px;align-items:center' },
         avatar(acct.name, acct.face, 'xl'),
         h('div', { class: 'grow', style: 'min-width:0' },
           h('b', { style: 'color:var(--heading);font-size:15px' }, acct.name + (acct.owner ? ' · ' + t('profile.owner') : '')),
           h('div', { class: 'small' }, t('settings.aboutLine', { v: state.version }))),
-        h('button', { class: 'focusable', type: 'button', onclick: async () => { await act('signOut'); let next = null; try { next = await bridge.do('state', {}); } catch { next = null; } if (next) { state = next; draw(true); } } }, t('settings.signOut')))),
+        h('button', { class: 'focusable', type: 'button', onclick: async () => { await act('signOut'); let next = null; try { next = await bridge.do('state', {}); } catch { next = null; } if (next) { state = next; draw(true); } } }, t('settings.signOut'))))
+      : h('div', { class: 'panel' },
+        h('div', { class: 'row', style: 'gap:12px;align-items:center' },
+          avatar('G', '', 'xl'),
+          h('div', { class: 'grow', style: 'min-width:0' },
+            h('b', { style: 'color:var(--heading);font-size:15px' }, t('guest.name')),
+            h('div', { class: 'small' }, t('guest.signInHint'))),
+          h('button', { class: 'main focusable', type: 'button', onclick: () => act('updateSettings', { guest: false }) }, t('sign.in')))),
     h('div', { class: 'panel' }, h('h3', null, t('settings.offline')),
       checkRow('setOffline', t('settings.offlineLabel'), !!s.offline, on => act('updateSettings', { offline: on })),
       h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.offlineHint'))),
@@ -977,6 +1013,8 @@ function viewSettings() {
       checkRow('setOverlaySafe', t('settings.overlaySafe'), !!o.safeMode, on => act('updateSettings', { overlaySafe: on })),
       h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.overlayHint', { keys: (state.platform === 'darwin' ? '⌘⇧O' : 'Ctrl+Shift+O') })),
       h('p', { class: 'small' }, t('settings.overlaySafeHint')),
+      h('p', { class: 'small' }, t('settings.overlayLimits')),
+      s.overlay && o.shortcutOk === false ? h('p', { class: 'small', style: 'color:var(--warn)' }, t('settings.overlayShortcutBusy')) : null,
       h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm', type: 'button', disabled: !s.overlay, onclick: () => act('overlay') }, t('settings.overlayOpen'))))));
   wrap.append(sec(t('settings.language')), h('div', { class: 'settings-grid' },
     h('div', { class: 'panel' },
@@ -1021,6 +1059,7 @@ $('chatForm').onsubmit = async e => {
 
 /* ---------- what's new ---------- */
 function maybeWhatsNew() {
+  if ($('welcome')?.open) return;
   const list = state.whatsNew || [];
   const key = JSON.stringify(list.map(e => e.version));
   if (!list.length || key === whatsShownKey) return;
@@ -1142,7 +1181,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || String(e.key).toLowerCase() !== 'k') return;
-  if (!state || !state.account) return;
+  if (!state || (!state.account && !state.settings.guest)) return;
   e.preventDefault();
   const input = $('globalSearch');
   if (ui.view === 'search' && input) { input.focus(); input.select(); }
@@ -1157,8 +1196,53 @@ async function applyLanguage() {
   await loadStrings(code);
   LANG = code;
   const st = $('doorLang'); if (st && st.offsetParent !== null) fillLangSelect(st);
-  applyStatic(); if (state?.account) drawShell(); draw(true);
+  const wl = $('welcomeLang'); if (wl && $('welcome')?.open) fillLangSelect(wl);
+  applyStatic(); if (state?.account || state?.settings?.guest) drawShell(); draw(true);
+  if ($('welcome')?.open) updateWelcomeLabel();
 }
+
+/* ---------- first-run welcome ---------- */
+let welcomeStep = 1;
+function updateWelcomeLabel() { $('welcomeStepLabel').textContent = t('welcome.step', { n: welcomeStep }); }
+function showWelcomeStep(n) {
+  welcomeStep = Math.max(1, Math.min(4, n));
+  for (const el of document.querySelectorAll('#welcome .wstep')) el.hidden = Number(el.dataset.step) !== welcomeStep;
+  $('welcomeBack').hidden = welcomeStep === 1;
+  $('welcomeNext').hidden = welcomeStep === 4;
+  $('welcomeStart').hidden = welcomeStep !== 4;
+  updateWelcomeLabel();
+  const first = document.querySelector('#welcome .wstep:not([hidden]) button, #welcome .wstep:not([hidden]) select');
+  if (first) setTimeout(() => first.focus(), 30);
+}
+function openWelcome() {
+  if (!state || state.settings.welcomeDone || state.account || state.settings.guest) return;
+  applyStatic();
+  fillLangSelect($('welcomeLang'));
+  $('welcomeScanNote').textContent = '';
+  showWelcomeStep(1);
+  if (!$('welcome').open) $('welcome').showModal();
+}
+function closeWelcome() { if ($('welcome').open) $('welcome').close(); }
+async function finishWelcome(extra = {}) {
+  closeWelcome();
+  await act('updateSettings', { welcomeDone: true, ...extra });
+}
+$('welcomeLang').onchange = async () => { await act('updateSettings', { language: $('welcomeLang').value }); await applyLanguage(); };
+$('welcomeNext').onclick = () => showWelcomeStep(welcomeStep + 1);
+$('welcomeBack').onclick = () => showWelcomeStep(welcomeStep - 1);
+$('welcomeSkip').onclick = () => { finishWelcome(); };
+$('welcomeSignIn').onclick = () => { finishWelcome({ guest: false }); };
+$('welcomeOffline').onclick = () => { finishWelcome({ guest: true, offline: true }); };
+$('welcomeScan').onclick = async () => {
+  $('welcomeScan').disabled = true;
+  $('welcomeScanNote').textContent = t('library.scanning');
+  await act('scan');
+  $('welcomeScan').disabled = false;
+  const n = state?.scan?.results?.length || 0;
+  $('welcomeScanNote').textContent = t('welcome.scanDone', { n });
+};
+$('welcomeStart').onclick = () => { finishWelcome(); };
+$('welcome').addEventListener('cancel', e => { e.preventDefault(); finishWelcome(); });
 
 /* ---------- start ---------- */
 for (const dlg of document.querySelectorAll('dialog')) {
@@ -1167,7 +1251,7 @@ for (const dlg of document.querySelectorAll('dialog')) {
     setTimeout(() => focusFirst(), 30);
   });
 }
-$('me').onclick = () => { ui.view = 'profile'; draw(true); setTimeout(() => focusFirst(), 40); };
+$('me').onclick = () => { ui.view = state?.account ? 'profile' : 'settings'; draw(true); setTimeout(() => focusFirst(), 40); };
 bridge.watch(next => { if (!next) return; const changedLang = (next.settings?.language || '') !== (state?.settings?.language || ''); state = next; if (next.error || next.said) { note = next.error || next.said; noteKind = next.error ? 'error' : ''; shownNote = note; } if (changedLang) { loadStrings(lang()).then(() => { applyStatic(); drawShell(); draw(true); }); } else draw(); });
 (async () => {
   try { EN = (await window.oasis.i18n('en')) || {}; } catch { EN = {}; }
@@ -1180,7 +1264,8 @@ bridge.watch(next => { if (!next) return; const changedLang = (next.settings?.la
     applyStatic();
     draw(true);
     if (note) $('doorNote').textContent = note;
-    setInterval(() => { if (state && state.account) draw(); }, 1500);
+    if (!state.settings.welcomeDone && !state.account && !state.settings.guest) openWelcome();
+    setInterval(() => { if (state && (state.account || state.settings.guest)) draw(); }, 1500);
   } else {
     // Never leave a blank window: show the sign-in door with a plain message.
     $('door').hidden = false;

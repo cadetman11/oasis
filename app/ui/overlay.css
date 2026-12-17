@@ -50,3 +50,24 @@ webview { flex: 1; border: 1px solid #2a2118; border-radius: 4px; background: #f
 #chatForm { display: flex; gap: 8px; }
 #chatForm input { flex: 1; background: #0b0907; border: 1px solid #3a2e20; color: #f0e6d2; border-radius: 3px; padding: 7px 10px; font: inherit; }
 .small { color: #a18e73; font-size: 12px; }
+
+/* ---------- round 6: browser toolbar, focus, narrow window ---------- */
+header { flex-wrap: wrap; }
+#tabs { flex-wrap: wrap; }
+header button:focus-visible, #tabs button:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #f5d992; outline-offset: 2px; }
+#urlForm { align-items: center; flex-wrap: wrap; }
+#urlForm button { padding: 6px 9px; }
+#urlForm input { min-width: 160px; }
+webview { display: block; min-height: 220px; }
+#webNote { min-height: 16px; color: #e2ab58; }
+#noteState { min-height: 16px; }
+#chatError { min-height: 16px; color: #e0715c; }
+#friendList li button.on { background: #201a13; color: #f5d992; }
+#achievements h3 { font: 600 13px 'IBM Plex Sans', system-ui, sans-serif; color: #f5d992; margin: 12px 0 2px; }
+#achievements .row:first-of-type { border-top: 1px solid #2a2118; }
+#achievements .row b { flex: 1; min-width: 0; }
+#achievements .row span:last-child { font-size: 11.5px; }
+#chatMsgs li p { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .friendwrap { grid-template-columns: 1fr; grid-template-rows: 120px 1fr; }
+}

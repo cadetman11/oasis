@@ -5,24 +5,56 @@ const api = window.oasisOverlay;
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 let st = { people: [], account: null, overlay: {} }, chatting = '', messages = [], saved = 0;
 
-for (const b of $('tabs').querySelectorAll('button')) b.onclick = () => {
-  for (const x of $('tabs').querySelectorAll('button')) x.classList.toggle('on', x === b);
-  for (const s of document.querySelectorAll('.tab')) s.classList.toggle('on', s.id === 'tab-' + b.dataset.tab);
-  if (b.dataset.tab === 'browser' && $('web').getAttribute('src') === 'about:blank' && !window.__webOpened) { window.__webOpened = true; $('web').src = $('urlInput').value; }
-};
+function showTab(name) {
+  for (const x of $('tabs').querySelectorAll('button')) x.classList.toggle('on', x.dataset.tab === name);
+  for (const s of document.querySelectorAll('.tab')) s.classList.toggle('on', s.id === 'tab-' + name);
+  if (name === 'browser') openWeb();
+  if (name === 'achievements') drawAchievements();
+  if (name === 'friends') { loadFriends(); if (chatting) loadChat(); }
+}
+for (const b of $('tabs').querySelectorAll('button')) b.onclick = () => showTab(b.dataset.tab);
 $('hide').onclick = () => api.do('hide');
-$('urlForm').onsubmit = e => { e.preventDefault(); const u = $('urlInput').value.trim(); if (!/^https?:\/\//i.test(u)) return; $('web').src = u; window.__webOpened = true; };
+
+/* browser panel */
+function openWeb() {
+  const web = $('web');
+  if (web.getAttribute('src') === 'about:blank' && !window.__webOpened) {
+    window.__webOpened = true;
+    web.src = $('urlInput').value;
+  }
+}
+$('urlForm').onsubmit = e => {
+  e.preventDefault();
+  const u = $('urlInput').value.trim();
+  if (!/^https?:\/\//i.test(u)) { $('webNote').textContent = 'Enter a web address that starts with https://'; return; }
+  $('webNote').textContent = '';
+  $('web').src = u;
+  window.__webOpened = true;
+};
 $('urlOpen').onclick = () => { const u = $('urlInput').value.trim(); if (/^https?:\/\//i.test(u)) api.do('openExternal', { url: u }); };
+$('webBack').onclick = () => { try { if ($('web').canGoBack()) $('web').goBack(); } catch { /* not ready */ } };
+$('webForward').onclick = () => { try { if ($('web').canGoForward()) $('web').goForward(); } catch { /* not ready */ } };
+$('webReload').onclick = () => { try { $('web').reload(); } catch { /* not ready */ } };
+$('web').addEventListener('did-navigate', e => { if (e.url && e.url !== 'about:blank') $('urlInput').value = e.url; });
+$('web').addEventListener('did-fail-load', e => {
+  if (e.errorCode === -3) return;   // stopped on purpose
+  $('webNote').textContent = 'That page did not load. Check the address and your internet.';
+});
+$('web').addEventListener('page-title-updated', e => { document.title = (e.title ? e.title + ' — ' : '') + 'Oasis Overlay'; });
 
 /* notepad */
 let noteTimer = 0;
 $('note').addEventListener('input', () => {
   clearTimeout(noteTimer);
   $('noteState').textContent = 'Saving…';
-  noteTimer = setTimeout(async () => { await api.do('noteSave', { text: $('note').value }); $('noteState').textContent = 'Saved'; }, 400);
+  noteTimer = setTimeout(async () => {
+    try { await api.do('noteSave', { text: $('note').value }); $('noteState').textContent = 'Saved'; }
+    catch { $('noteState').textContent = 'The note could not be saved. Try again.'; }
+  }, 400);
 });
+api.do('noteLoad').then(r => { if (r && typeof r.text === 'string') $('note').value = r.text; }).catch(() => {});
 
-/* FPS counter */
+/* FPS counter (overlay window only) */
 let frames = 0, last = performance.now();
 function fpsLoop(now) {
   frames++;
@@ -36,28 +68,44 @@ function fpsLoop(now) {
 }
 requestAnimationFrame(fpsLoop);
 
-/* friends */
+/* friends and chat */
 function drawFriends() {
   const list = $('friendList');
   list.replaceChildren(...(st.people.length ? st.people.map(p => {
-    const li = el('li'); const b = el('button', p.name); b.onclick = () => { chatting = p.name; $('chatHead').textContent = 'Chat with ' + p.name; loadChat(); };
+    const li = el('li');
+    const b = el('button', p.name + (p.online ? ' · online' : ''), p.name === chatting ? 'on' : '');
+    b.type = 'button';
+    b.onclick = () => { chatting = p.name; $('chatHead').textContent = 'Chat with ' + p.name; $('chatError').textContent = ''; loadChat(); drawFriends(); };
     li.append(b); return li;
-  }) : [el('li', st.account ? 'No friends yet.' : 'Sign in in Oasis to see friends.', 'small')]));
+  }) : [el('li', st.account ? 'No friends yet. Add friends in Oasis.' : 'Sign in in Oasis to see friends.', 'small')]));
 }
-async function loadFriends() { const r = await api.do('friends'); if (r) { st.people = r.people || []; drawFriends(); } }
+async function loadFriends() {
+  try { const r = await api.do('friends'); if (r) { st.people = r.people || []; drawFriends(); } } catch { /* next refresh */ }
+}
 async function loadChat() {
   if (!chatting) return;
-  const r = await api.do('chat', { name: chatting });
-  messages = (r && r.messages) || [];
-  $('chatMsgs').replaceChildren(...(messages.length ? messages.map(m => { const li = el('li', '', m.mine ? 'mine' : ''); li.append(el('p', m.text)); return li; }) : [el('li', 'No messages yet. Say hello.', 'small')]));
-  $('chatMsgs').scrollTop = $('chatMsgs').scrollHeight;
+  try {
+    const r = await api.do('chat', { name: chatting });
+    messages = (r && r.messages) || [];
+    $('chatError').textContent = (r && r.error) || '';
+    $('chatMsgs').replaceChildren(...(messages.length ? messages.map(m => {
+      const li = el('li', '', m.mine ? 'mine' : '');
+      li.append(el('p', m.text));
+      return li;
+    }) : [el('li', 'No messages yet. Say hello.', 'small')]));
+    $('chatMsgs').scrollTop = $('chatMsgs').scrollHeight;
+  } catch { $('chatError').textContent = 'Chat could not load. Try again.'; }
 }
 $('chatForm').onsubmit = async e => {
   e.preventDefault();
   const text = $('chatInput').value.trim();
   if (!text || !chatting) return;
   $('chatInput').value = '';
-  await api.do('sendMessage', { name: chatting, text });
+  try {
+    const r = await api.do('sendMessage', { name: chatting, text });
+    if (r && r.error) { $('chatError').textContent = r.error; $('chatInput').value = text; }
+    else $('chatError').textContent = '';
+  } catch { $('chatError').textContent = 'The message was not sent. Try again.'; $('chatInput').value = text; }
   loadChat();
 };
 
@@ -69,14 +117,16 @@ const DEFS = {
   _default: [['explorer', 'Explorer picture', 30], ['veteran', 'Veteran picture', 180], ['horizon', 'Golden Horizon background', 600]],
 };
 async function drawAchievements() {
-  const r = await api.do('achievements');
+  let r = null;
+  try { r = await api.do('achievements'); } catch { r = null; }
   if (!r) return;
   const box = $('achievements');
   box.replaceChildren();
-  const ids = Object.keys(r.playtime || {}).filter(id => (r.playtime[id] || 0) > 0 || id === 'jerusalem');
+  const playtime = r.playtime || {};
+  const ids = Object.keys(playtime).filter(id => (playtime[id] || 0) > 0 || id === 'jerusalem');
   if (!ids.length) { box.append(el('p', 'Start a game to begin earning achievements.', 'small')); return; }
   for (const id of ids) {
-    const mins = Math.floor((r.playtime[id] || 0) / 60);
+    const mins = Math.floor((playtime[id] || 0) / 60);
     box.append(el('h3', (GAME_NAMES[id] || id) + ' — ' + mins + ' min'));
     for (const [item, label, need] of (DEFS[id] || DEFS._default)) {
       const done = mins >= need || (r.unlocked?.[id] || []).includes(item);
@@ -87,8 +137,17 @@ async function drawAchievements() {
   }
 }
 
-console.log('overlay ready');
-drawAchievements();
-api.watch(next => { if (next) { st = { ...st, ...next }; drawFriends(); } });
-api.do('state').then(next => { if (next) { st = { ...st, ...next }; $('safeBadge').textContent = next.overlay?.safeMode ? 'Safe mode' : 'Overlay'; drawFriends(); loadFriends(); drawAchievements(); } });
-setInterval(loadChat, 3000);
+api.watch(next => {
+  if (!next) return;
+  st = { ...st, ...next };
+  $('safeBadge').textContent = next.overlay?.safeMode === false ? 'Always on top' : 'Safe mode';
+  drawFriends();
+  if (chatting) loadChat();
+});
+api.do('state').then(next => {
+  if (!next) return;
+  st = { ...st, ...next };
+  $('safeBadge').textContent = next.overlay?.safeMode === false ? 'Always on top' : 'Safe mode';
+  drawFriends(); loadFriends(); drawAchievements();
+}).catch(() => { $('friendList').replaceChildren(el('li', 'Oasis could not load the overlay data.', 'small')); });
+setInterval(() => { if (chatting) loadChat(); }, 3000);
