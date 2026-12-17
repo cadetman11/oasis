@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="hedgewars banner art">
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4a7a"/><stop offset="0.6" stop-color="#6aa8d9"/><stop offset="1" stop-color="#cfe9f5"/></linearGradient><rect width="1280" height="720" fill="url(#sky)"/><g fill="#fff" opacity=".8"><ellipse cx="256" cy="115.2" rx="179.20000000000002" ry="28.8"/><ellipse cx="998.4000000000001" cy="72" rx="192" ry="28.8"/></g><path d="M0 475.20000000000005 Q320 403.20000000000005 640 475.20000000000005 T1280 446.4 L1280 720 L0 720 Z" fill="#6a9a3a"/><path d="M0 547.2 Q384 489.6 768 554.4 T1280 532.8 L1280 720 L0 720 Z" fill="#4a7a2a"/><g fill="#2a4a1a" opacity=".6"><rect x="102.4" y="518.4" width="6" height="36"/><rect x="98.4" y="529.2" width="14" height="5"/></g>
+<radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="1280" height="720" fill="url(#vg)"/>
+<g transform="translate(900 380) scale(1.42)"><g>
+    <g stroke="#2a1a10" stroke-width="4">
+      <circle cx="0" cy="20" r="112" fill="#8a5a2a"/>
+      <path d="M-88 20 Q-70 -20 -30 -16 Q-40 4 -58 16 Z" fill="#6a3f1a" stroke="none"/>
+      <ellipse cx="-80" cy="-42" rx="24" ry="28" fill="#8a5a2a"/><ellipse cx="80" cy="-42" rx="24" ry="28" fill="#8a5a2a"/>
+      <ellipse cx="-80" cy="-42" rx="12" ry="15" fill="#c98a5a" stroke="none"/><ellipse cx="80" cy="-42" rx="12" ry="15" fill="#c98a5a" stroke="none"/>
+      <ellipse cx="0" cy="62" rx="42" ry="32" fill="#e0b07a" stroke="none"/>
+      <circle cx="-38" cy="-2" r="11" fill="#fff"/><circle cx="-35" cy="0" r="5" fill="#2a1a10"/><circle cx="38" cy="-2" r="11" fill="#fff"/><circle cx="35" cy="0" r="5" fill="#2a1a10"/>
+      <ellipse cx="0" cy="42" rx="14" ry="10" fill="#2a1a10"/>
+    </g>
+    <path d="M-112 -72 Q0 -134 112 -72 L104 -58 Q0 -110 -104 -58 Z" fill="#4a6a3a" stroke="#2a1a10" stroke-width="4"/>
+    <path d="M-6 -108 L0 -150 L6 -108 Z" fill="#ffe27a" stroke="#2a1a10" stroke-width="3"/>
+    <g fill="none" stroke="#ff6aa8" stroke-width="5"><circle cx="0" cy="14" r="132" opacity=".75"/><line x1="0" y1="-140" x2="0" y2="-118"/><line x1="0" y1="146" x2="0" y2="124"/><line x1="-146" y1="14" x2="-124" y2="14"/><line x1="146" y1="14" x2="124" y2="14"/></g>
+  </g></g>
+</svg>

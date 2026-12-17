@@ -200,7 +200,9 @@ function drawShell() {
 }
 
 /* ---------- views ---------- */
-const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', searchQuery: '', libFilter: 'all', libSort: 'name', reviews: null, posts: null, replyTo: null, stars: 5, scanningNote: '', andMore: false };
+const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', storeRow: '', shopIndex: 0, searchQuery: '', libFilter: 'all', libSort: 'name', libView: 'grid', libShown: 48, scores: {}, reviews: null, posts: null, replyTo: null, stars: 5, scanningNote: '', andMore: false };
+try { const lv = localStorage.getItem('oasis.libView'); if (lv === 'list' || lv === 'grid') ui.libView = lv; } catch { /* default grid */ }
+let shopTimer = 0;
 
 function draw(force) {
   if (!state) return;
@@ -265,6 +267,10 @@ function renderView() {
   if (viewKey !== lastViewKey) { node.classList.add('enter'); lastViewKey = viewKey; }
   v.replaceChildren(node);
   updateDownloadBars();
+  clearTimeout(shopTimer); shopTimer = 0;
+  if (ui.view === 'store' && !ui.storeRow && !ui.storeQuery && !ui.storeTag && featuredStore().length > 1) {
+    shopTimer = setTimeout(() => { if (ui.view === 'store' && !ui.storeRow) { ui.shopIndex = (ui.shopIndex + 1) % featuredStore().length; draw(); } }, 8000);
+  }
 }
 
 /* ---------- home ---------- */
@@ -279,7 +285,7 @@ function flagshipCard(g, extra) {
     ));
 }
 function openLibraryView(filter) {
-  ui.view = 'library'; ui.libFilter = filter || 'all'; draw(true); $('view').scrollTop = 0; setTimeout(() => focusFirst(), 40);
+  ui.view = 'library'; ui.libFilter = filter || 'all'; ui.libShown = 48; draw(true); $('view').scrollTop = 0; setTimeout(() => focusFirst(), 40);
 }
 function viewHome() {
   const wrap = h('div');
@@ -302,11 +308,6 @@ function viewHome() {
   if (recent.length) wrap.append(h('section', { class: 'section' },
     h('div', { class: 'section-head' }, h('h2', null, t('home.jumpBack')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
     h('div', { class: 'rail' }, recent.map(gameTile))));
-  const picks = state.store.filter((_, i) => i % 5 === 0).slice(0, 4);
-  const storePicks = picks.length >= 4 ? picks : state.store.slice(0, 4);
-  if (storePicks.length) wrap.append(h('section', { class: 'section' },
-    h('div', { class: 'section-head' }, h('h2', null, t('home.storeTitle')), h('button', { class: 'text', onclick: () => { ui.view = 'store'; draw(true); } }, t('home.seeStore'))),
-    h('div', { class: 'rail' }, storePicks.map(storeTile))));
   const views = COL.savedViews(state.games, smartList());
   if (views.length) wrap.append(h('section', { class: 'section' },
     h('div', { class: 'section-head' }, h('h2', null, t('home.savedViews')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
@@ -321,10 +322,11 @@ function viewHome() {
       h('div', { class: 'row' }, h('span', { class: 'badge brass' }, t('settings.version', { v: latest.version })), h('span', { class: 'small' }, latest.date || '')),
       h('h3', null, latest.title || ''),
       h('ul', null, (latest.changes || []).slice(0, 4).map(c => h('li', null, c))))));
-  const inLib = state.games.filter(g => !g.flagship && ['store', 'external', 'program', 'web'].includes(g.kind) && g.added);
-  if (inLib.length) wrap.append(h('section', { class: 'section' },
-    h('div', { class: 'section-head' }, h('h2', null, t('home.libraryTitle')), h('button', { class: 'text', onclick: () => openLibraryView('all') }, t('home.allLibrary'))),
-    h('div', { class: 'rail' }, inLib.slice(0, 4).map(gameTile))));
+  const picks = state.store.filter((_, i) => i % 5 === 0).slice(0, 4);
+  const storePicks = picks.length >= 4 ? picks : state.store.slice(0, 4);
+  if (storePicks.length) wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.storeTitle')), h('button', { class: 'text', onclick: () => { ui.view = 'store'; ui.storeRow = ''; draw(true); } }, t('home.seeStore'))),
+    h('div', { class: 'picks' }, storePicks.map(g => storeTile(g, true)))));
   return wrap;
 }
 
@@ -338,26 +340,34 @@ function statusText(g) {
   if (g.added) return t('status.added');
   return '';
 }
-function tileArt(g) {
+function tileArt(g, wide) {
   const art = h('div', { class: 'art' });
-  const src = g.kind === 'store' ? (g.icon || g.art) : (g.art || g.icon || 'art/other.svg');
+  const cover = g.cover || (g.kind === 'store' ? g.art : '');
+  if (wide) {
+    art.append(h('img', { class: 'cover', src: g.banner || cover || g.art || 'art/other.svg', alt: '', loading: 'lazy', decoding: 'async' }));
+    return art;
+  }
+  art.classList.add('portrait');
   if (g.kind === 'external' && g.externalArt) art.append(h('img', { class: 'cover', src: g.externalArt, alt: '', loading: 'lazy', onerror: e => { e.target.remove(); art.append(h('img', { class: 'icon', src: g.art || 'art/other.svg', alt: '' })); } }));
-  else if (g.kind === 'store' || g.kind === 'external') art.append(h('img', { class: 'icon', src: src || 'art/other.svg', alt: '', loading: 'lazy' }));
-  else art.append(h('img', { class: 'cover', src: src || 'art/other.svg', alt: '', loading: 'lazy' }));
+  else if (cover) art.append(h('img', { class: 'cover', src: cover, alt: '', loading: 'lazy', decoding: 'async' }));
+  else if (g.kind === 'store' || g.kind === 'external') art.append(h('img', { class: 'icon', src: g.art || g.icon || 'art/other.svg', alt: '', loading: 'lazy' }));
+  else art.append(h('img', { class: 'cover', src: g.art || 'art/other.svg', alt: '', loading: 'lazy' }));
   return art;
+}
+function tilePrimary(g, canPlay) {
+  if (g.kind === 'upcoming') return h('span', { class: 'badge warn' }, t('game.inDevelopment'));
+  return h('button', { class: 'sm ' + (canPlay || g.added ? 'main' : ''), type: 'button', disabled: !!g.busy && !g.open, onclick: e => { e.stopPropagation(); g.open ? act('stop', { id: g.id }) : act('play', { id: g.id }); } }, g.open ? t('game.stop') : canPlay || g.downloadState === 'needsInstaller' ? t('game.play') : t('game.install'));
 }
 function gameTile(g) {
   const canPlay = g.kind !== 'upcoming' && (g.installed || g.kind === 'web');
-  const primary = () => (g.open ? act('stop', { id: g.id }) : act('play', { id: g.id }));
-  return h('article', { class: 'tile focusable', tabindex: '0', role: 'button', 'aria-label': g.name, onclick: e => { if (!e.target.closest('button')) openGame(g.id); }, onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGame(g.id); } } },
+  return h('article', { class: 'tile focusable' + (g.cover ? ' cover' : ''), tabindex: '0', role: 'button', 'aria-label': g.name, onclick: e => { if (!e.target.closest('button')) openGame(g.id); }, onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGame(g.id); } } },
     tileArt(g),
     h('div', { class: 'body' },
       h('b', null, g.name),
       h('span', { class: 'sub' }, statusText(g) || g.developer || g.studio || ''),
       h('div', { class: 'foot' },
         h('span', { class: 'small' }, g.seconds ? fmtTime(g.seconds) : (g.tags && g.tags[0]) || ''),
-        g.kind === 'upcoming' ? h('span', { class: 'badge warn' }, t('game.inDevelopment')) :
-          h('button', { class: 'sm ' + (canPlay || g.added ? 'main' : ''), type: 'button', disabled: !!g.busy && !g.open, onclick: e => { e.stopPropagation(); primary(); } }, g.open ? t('game.stop') : canPlay || g.downloadState === 'needsInstaller' ? t('game.play') : t('game.install')))));
+        tilePrimary(g, canPlay))));
 }
 function platMark(os, ok) {
   const letter = { mac: 'M', win: 'W', linux: 'L' }[os];
@@ -369,10 +379,10 @@ function storePlatforms(g) {
   const ok = s => s === 'verified' || s === 'flatpak';
   return h('span', { class: 'plats' }, platMark('mac', ok(d.mac?.status)), platMark('win', ok(d.win?.status)), platMark('linux', ok(d.linux?.status)));
 }
-function storeTile(g) {
+function storeTile(g, wide) {
   const note = g.inLibrary ? (g.run ? t('status.installed') : t('status.added')) : (g.downloadAvailable === false ? t('store.pendingBuild') : '');
-  return h('article', { class: 'tile focusable', tabindex: '0', role: 'button', 'aria-label': g.name, onclick: () => openStore(g.id), onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStore(g.id); } } },
-    tileArt(g),
+  return h('article', { class: 'tile focusable ' + (wide ? 'wide' : 'cover'), tabindex: '0', role: 'button', 'aria-label': g.name, onclick: () => openStore(g.id), onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStore(g.id); } } },
+    tileArt(g, wide),
     h('div', { class: 'body' },
       h('b', null, g.name),
       h('span', { class: 'sub' }, g.developer),
@@ -406,16 +416,75 @@ function updateStoreGrid() {
   const grid = $('storeGrid'); if (grid) grid.replaceChildren(storeGrid());
   const c = $('storeCount'); if (c) c.textContent = list.length + ' / ' + state.store.length;
 }
+/* Shopfront rows: each row is a tag group with its own palette of games. */
+const STORE_ROWS = [
+  { id: 'free', nameKey: 'store.row.free', match: () => true },
+  { id: 'racing', nameKey: 'store.row.racing', tags: ['Racing', 'Kart racer', 'Motorsport'] },
+  { id: 'strategy', nameKey: 'store.row.strategy', tags: ['Strategy', 'Real-time strategy', 'Turn-based strategy', 'RTS', 'Turn-Based Strategy', '4X', 'City Builder', 'Tycoon', 'Artillery', 'Transport'] },
+  { id: 'space', nameKey: 'store.row.space', tags: ['Space', 'Space Sim', 'Sci-Fi'] },
+  { id: 'flying', nameKey: 'store.row.flying', tags: ['Flight'] },
+  { id: 'arcade', nameKey: 'store.row.arcade', tags: ['Puzzle', 'Arcade', 'Comedy', 'Shooter', 'Arena', 'Tank Battle', 'Artillery', '2D Platformer'] },
+];
+function storeRowGames(row) {
+  if (row.match) return state.store.filter(row.match);
+  const set = new Set(row.tags || []);
+  return state.store.filter(g => (g.tags || []).some(x => set.has(x)));
+}
+function featuredStore() {
+  const want = ['store-0ad', 'store-endless-sky', 'store-supertuxkart', 'store-wesnoth', 'store-flightgear'];
+  const list = want.map(id => state.store.find(g => g.id === id)).filter(Boolean);
+  return list.length ? list : state.store.slice(0, 3);
+}
 function viewStore() {
   const wrap = h('div');
-  const search = h('input', { type: 'search', id: 'storeSearch', placeholder: t('store.search'), 'aria-label': t('store.search'), value: ui.storeQuery, oninput: e => { ui.storeQuery = e.target.value; updateStoreGrid(); } });
+  const refocus = () => setTimeout(() => { const el = $('storeSearch'); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch { /* search input */ } } }, 0);
+  const search = h('input', { type: 'search', id: 'storeSearch', placeholder: t('store.search'), 'aria-label': t('store.search'), value: ui.storeQuery, oninput: e => { ui.storeQuery = e.target.value; if ($('storeGrid') && !ui.storeRow) updateStoreGrid(); else { ui.storeRow = ''; draw(true); refocus(); } } });
   wrap.append(h('div', { class: 'pagehead' },
     h('div', null, h('h1', null, t('store.title')), h('p', null, t('store.subtitle'))),
     h('div', { class: 'searchbox' }, icon('search'), search)));
+  const filtering = !!(ui.storeQuery || ui.storeTag);
   const chips = h('div', { class: 'chips' },
-    h('button', { class: 'chip' + (!ui.storeTag ? ' on' : ''), type: 'button', onclick: () => { ui.storeTag = ''; draw(true); } }, t('store.all')),
-    storeTags().map(tag => h('button', { class: 'chip' + (ui.storeTag === tag ? ' on' : ''), type: 'button', onclick: () => { ui.storeTag = tag; draw(true); } }, tag)));
-  wrap.append(h('div', { class: 'store-bar' }, chips, h('span', { class: 'store-count', id: 'storeCount' }, filteredStore().length + ' / ' + state.store.length)));
+    h('button', { class: 'chip' + (!ui.storeTag ? ' on' : ''), type: 'button', onclick: () => { ui.storeTag = ''; ui.storeRow = ''; draw(true); } }, t('store.all')),
+    storeTags().map(tag => h('button', { class: 'chip' + (ui.storeTag === tag ? ' on' : ''), type: 'button', onclick: () => { ui.storeTag = tag; ui.storeRow = ''; draw(true); } }, tag)));
+  wrap.append(h('div', { class: 'store-bar' }, chips, h('span', { class: 'store-count', id: 'storeCount' }, (filtering || ui.storeRow ? filteredStore().length : state.store.length) + ' / ' + state.store.length)));
+  if (!filtering && !ui.storeRow) {
+    // featured carousel
+    const feats = featuredStore();
+    if (feats.length) {
+      const idx = ((ui.shopIndex % feats.length) + feats.length) % feats.length;
+      const f = feats[idx];
+      wrap.append(h('section', { class: 'shophero', 'aria-label': t('store.featured') },
+        h('img', { class: 'bg', src: f.banner || f.cover || f.icon, alt: '' }),
+        h('div', { class: 'shade' }),
+        h('div', { class: 'in' },
+          h('span', { class: 'badge brass' }, t('store.featured')),
+          h('h2', null, f.name),
+          h('p', null, f.shortDescription || ''),
+          h('div', { class: 'row' }, storePlatforms(f), h('span', { class: 'badge brass' }, t('store.free'))),
+          h('div', { class: 'row', style: 'margin-top:12px' }, h('button', { class: 'main focusable', type: 'button', onclick: () => openStore(f.id) }, t('store.openStorePage')))),
+        h('div', { class: 'shopctl' },
+          h('button', { class: 'focusable', type: 'button', 'aria-label': t('store.prev'), onclick: () => { ui.shopIndex = (idx - 1 + feats.length) % feats.length; draw(true); } }, '‹'),
+          h('div', { class: 'dots' }, feats.map((_, i) => h('button', { type: 'button', class: 'dotb' + (i === idx ? ' on' : ''), 'aria-label': String(i + 1), onclick: () => { ui.shopIndex = i; draw(true); } }, ''))),
+          h('button', { class: 'focusable', type: 'button', 'aria-label': t('store.next'), onclick: () => { ui.shopIndex = (idx + 1) % feats.length; draw(true); } }, '›'))));
+    }
+    for (const row of STORE_ROWS) {
+      const list = storeRowGames(row);
+      if (!list.length) continue;
+      wrap.append(h('section', { class: 'section shoprow' },
+        h('div', { class: 'section-head' }, h('h2', null, t(row.nameKey)), h('button', { class: 'text', type: 'button', onclick: () => { ui.storeRow = row.id; draw(true); $('view').scrollTop = 0; } }, t('store.seeAll') + ' →')),
+        h('div', { class: 'rowrail' }, list.slice(0, 6).map(g => storeTile(g, true)))));
+    }
+    return wrap;
+  }
+  if (ui.storeRow && !filtering) {
+    const row = STORE_ROWS.find(r => r.id === ui.storeRow);
+    if (row) {
+      const list = storeRowGames(row);
+      wrap.append(h('div', { class: 'section-head' }, h('h2', null, t(row.nameKey)), h('button', { class: 'text', type: 'button', onclick: () => { ui.storeRow = ''; draw(true); } }, '← ' + t('store.backShop'))));
+      wrap.append(h('div', { id: 'storeGrid', class: 'section' }, h('div', { class: 'grid' }, list.map(g => storeTile(g)))));
+      return wrap;
+    }
+  }
   wrap.append(h('div', { id: 'storeGrid', class: 'section' }, storeGrid()));
   return wrap;
 }
@@ -519,12 +588,11 @@ function viewStoreDetail() {
   const job = state.downloads.find(j => j.gameId === g.id && ['queued', 'downloading', 'paused'].includes(j.state));
   const wrap = h('div');
   wrap.append(h('button', { class: 'backbtn focusable', type: 'button', onclick: () => { ui.view = 'store'; draw(true); setTimeout(() => focusFirst(), 40); } }, icon('back'), t('common.back')));
-  wrap.append(h('section', { class: 'detailhero' },
-    h('img', { class: 'iconbg', src: g.icon || 'art/other.svg', alt: '' }),
-    h('img', { class: 'bg', src: (g.screenshots && g.screenshots[0]) || g.icon || 'art/other.svg', alt: '' }),
+  wrap.append(h('section', { class: 'detailhero storehero' },
+    h('img', { class: 'bg', src: g.banner || (g.screenshots && g.screenshots[0]) || g.cover || g.icon || 'art/other.svg', alt: '' }),
     h('div', { class: 'shade' }),
-    h('div', { class: 'in' }, h('img', { class: 'ficon', src: g.icon || 'art/other.svg', alt: '' }),
-      h('div', null, h('span', { class: 'badge brass' }, t('store.free')), h('h1', null, g.name), h('div', { class: 'small' }, g.developer)))));
+    h('div', { class: 'in' }, h('img', { class: 'ficon', src: g.cover || g.icon || 'art/other.svg', alt: '' }),
+      h('div', { class: 'herotext' }, h('div', { class: 'row' }, h('span', { class: 'badge brass' }, t('store.free')), storePlatforms(g)), h('h1', null, g.name), h('div', { class: 'small' }, g.developer)))));
   const actions = h('div', { class: 'actions' });
   if (job) {
     actions.append(h('span', { class: 'badge warn' }, job.state === 'paused' ? t('downloads.paused') : job.state === 'queued' ? t('downloads.queued') : t('downloads.downloading')));
@@ -553,6 +621,7 @@ function viewStoreDetail() {
   const meta = h('div', { class: 'detailmeta' });
   if (g.developer) meta.append(h('span', null, g.developer));
   if (g.license) meta.append(h('span', null, g.license));
+  loadScore(g.id); const sb = scoreBadge(g.id); if (sb) meta.append(sb);
   meta.append(h('span', { class: 'badge ' + (dl.status === 'verified' || dl.status === 'flatpak' ? 'good' : 'warn') }, t('store.platformBuild') + ' ' + platformName));
   wrap.append(meta);
   if (!g.downloadAvailable) wrap.append(h('p', { class: 'muted pending-note' }, t('store.pendingNote') + ' ' + (info.note || '')));
@@ -647,16 +716,49 @@ function openGame(id) {
   if (String(id).startsWith('store-')) { openStore(id); return; }
   ui.view = 'game'; ui.gameId = id; $('view').scrollTop = 0; draw(true); setTimeout(() => focusFirst(), 40);
 }
+function scoreBadge(id) {
+  const s = ui.scores[id];
+  if (!s) return null;
+  return s.count
+    ? h('span', { class: 'badge brass scorebadge' }, '★ ' + t('game.scoreLabel', { score: Number(s.score).toFixed(1), count: s.count }))
+    : h('span', { class: 'badge dim' }, t('game.noReviews'));
+}
+function loadScore(id) {
+  if (ui.scores[id] !== undefined) return;
+  ui.scores[id] = null;
+  try {
+    bridge.do('getReviews', { game: id }).then(r => {
+      if (!r || r.error) return;
+      ui.scores[id] = { score: Number(r.score) || 0, count: Number(r.count) || 0 };
+      if ((ui.view === 'game' && ui.gameId === id) || (ui.view === 'storeDetail' && ui.storeId === id)) draw();
+    }).catch(() => {});
+  } catch { /* offline: no score badge */ }
+}
+function libRow(g) {
+  const canPlay = g.kind !== 'upcoming' && (g.installed || g.kind === 'web');
+  const hasCover = !!(g.cover || g.kind !== 'external');
+  const thumb = g.cover || g.art || g.icon || 'art/other.svg';
+  return h('article', { class: 'librow focusable', tabindex: '0', role: 'button', 'aria-label': g.name, onclick: e => { if (!e.target.closest('button')) openGame(g.id); }, onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGame(g.id); } } },
+    h('div', { class: 'libthumb' + (hasCover ? '' : ' icon') }, h('img', { src: thumb, alt: '', loading: 'lazy', decoding: 'async' })),
+    h('div', { class: 'libmain' }, h('b', null, g.name), h('span', { class: 'small' }, statusText(g) || g.developer || g.studio || '')),
+    h('span', { class: 'badge dim libtime' }, g.seconds ? fmtTime(g.seconds) : t('game.notPlayed')),
+    tilePrimary(g, canPlay));
+}
 function viewLibrary() {
   const wrap = h('div');
-  const sortSel = h('select', { id: 'libSort', 'aria-label': t('sort.label'), onchange: e => { ui.libSort = e.target.value; draw(true); } },
+  const reset = () => { ui.libShown = 48; };
+  const sortSel = h('select', { id: 'libSort', 'aria-label': t('sort.label'), onchange: e => { ui.libSort = e.target.value; reset(); draw(true); } },
     ...[['name', 'sort.name'], ['playtime', 'sort.playtime'], ['lastPlayed', 'sort.lastPlayed'], ['size', 'sort.size']].map(([v, k]) => h('option', { value: v, selected: (ui.libSort || 'name') === v }, t(k))));
+  const viewToggle = h('div', { class: 'viewtoggle', role: 'group', 'aria-label': t('library.viewGrid') + ' / ' + t('library.viewList') },
+    h('button', { type: 'button', class: 'focusable' + (ui.libView !== 'list' ? ' on' : ''), 'aria-label': t('library.viewGrid'), title: t('library.viewGrid'), onclick: () => { ui.libView = 'grid'; try { localStorage.setItem('oasis.libView', 'grid'); } catch { /* private */ } reset(); draw(true); } }, icon('grid')),
+    h('button', { type: 'button', class: 'focusable' + (ui.libView === 'list' ? ' on' : ''), 'aria-label': t('library.viewList'), title: t('library.viewList'), onclick: () => { ui.libView = 'list'; try { localStorage.setItem('oasis.libView', 'list'); } catch { /* private */ } reset(); draw(true); } }, icon('list')));
   wrap.append(h('div', { class: 'pagehead' },
     h('div', null, h('h1', null, t('library.title')), h('p', null, t('library.subtitle'))),
     h('div', { class: 'row' },
       h('button', { class: 'focusable', type: 'button', disabled: state.scanning, onclick: () => act('scan') }, icon('scan'), state.scanning ? t('library.scanning') : t('library.scan')),
       h('button', { class: 'focusable', type: 'button', onclick: async () => { let p = null; try { p = await bridge.do('pickExternal', {}); } catch { p = null; } if (!p || !p.pickedPath) return; state = p; const name = await promptAsk({ title: t('library.addFile'), text: t('library.addFileName'), value: p.pickedName }); if (name) await act('addExternal', { name, path: p.pickedPath }); } }, t('library.addFile')),
-      h('label', { class: 'inline sortsel' }, h('span', { class: 'small' }, t('sort.label')), sortSel))));
+      h('label', { class: 'inline sortsel' }, h('span', { class: 'small' }, t('sort.label')), sortSel),
+      viewToggle)));
   if (state.scan) {
     const results = state.scan.results || [];
     wrap.append(h('section', { class: 'panel' },
@@ -675,13 +777,19 @@ function viewLibrary() {
   const customs = smartList();
   const count = f => COL.countFor(state.games, f, customs);
   const chips = h('div', { class: 'chips' },
-    smartDefaults.map(d => h('button', { class: 'chip focusable' + (ui.libFilter === d.id ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = d.id; draw(true); } }, t('library.col.' + d.id) + ' · ' + count(d.id))),
-    topTags.map(tag => h('button', { class: 'chip focusable' + (ui.libFilter === 'tag:' + tag ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = 'tag:' + tag; draw(true); } }, tag + ' · ' + count('tag:' + tag))),
-    customs.map((c, i) => h('button', { class: 'chip focusable' + (ui.libFilter === 'smart:' + i ? ' on' : ''), type: 'button', title: t('library.removeSmart'), onclick: async e => { if (e.altKey) { const list = smartList(); list.splice(i, 1); localStorage.setItem('oasis.smart', JSON.stringify(list)); ui.libFilter = 'all'; draw(true); } else { ui.libFilter = 'smart:' + i; draw(true); } } }, '★ ' + c.name + ' · ' + count('smart:' + i))),
+    smartDefaults.map(d => h('button', { class: 'chip focusable' + (ui.libFilter === d.id ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = d.id; reset(); draw(true); } }, t('library.col.' + d.id) + ' · ' + count(d.id))),
+    topTags.map(tag => h('button', { class: 'chip focusable' + (ui.libFilter === 'tag:' + tag ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = 'tag:' + tag; reset(); draw(true); } }, tag + ' · ' + count('tag:' + tag))),
+    customs.map((c, i) => h('button', { class: 'chip focusable' + (ui.libFilter === 'smart:' + i ? ' on' : ''), type: 'button', title: t('library.removeSmart'), onclick: async e => { if (e.altKey) { const list = smartList(); list.splice(i, 1); localStorage.setItem('oasis.smart', JSON.stringify(list)); ui.libFilter = 'all'; reset(); draw(true); } else { ui.libFilter = 'smart:' + i; reset(); draw(true); } } }, '★ ' + c.name + ' · ' + count('smart:' + i))),
     h('button', { class: 'chip focusable', type: 'button', onclick: () => $('smartDialog').showModal() }, icon('plus'), t('library.newSmart')));
   const list = filterLibrary();
   wrap.append(h('div', { class: 'section' }, h('div', { class: 'store-bar' }, chips, h('span', { class: 'store-count' }, list.length + ' / ' + state.games.length)), h('p', { class: 'small', style: 'margin-top:8px' }, t('library.smartTip'))));
-  wrap.append(h('div', { class: 'section' }, list.length ? h('div', { class: 'grid' }, list.map(gameTile)) : emptyState('empty-library', t('library.empty'))));
+  const shown = list.slice(0, ui.libShown || 48);
+  const more = list.length - shown.length;
+  const listNode = ui.libView === 'list'
+    ? (shown.length ? h('div', { class: 'liblist' }, shown.map(libRow)) : emptyState('empty-library', t('library.empty')))
+    : (shown.length ? h('div', { class: 'libgrid' }, shown.map(gameTile)) : emptyState('empty-library', t('library.empty')));
+  wrap.append(h('div', { class: 'section' }, listNode,
+    more > 0 ? h('div', { class: 'row center showmore' }, h('button', { class: 'main focusable', type: 'button', onclick: () => { ui.libShown = (ui.libShown || 48) + 48; draw(true); } }, t('library.showMore', { n: more }))) : null));
   return wrap;
 }
 $('smartCancel').onclick = () => $('smartDialog').close();
@@ -694,6 +802,7 @@ $('smartForm').addEventListener('submit', e => {
   localStorage.setItem('oasis.smart', JSON.stringify(list));
   $('smartDialog').close();
   ui.libFilter = 'smart:' + (list.length - 1);
+  ui.libShown = 48;
   draw(true);
 });
 
@@ -706,20 +815,28 @@ function viewGame() {
   const bg = g.banner || g.art || 'art/other.svg';
   const studio = g.studio || g.developer || t('source.' + (g.source || 'oasis'));
   const upcoming = g.kind === 'upcoming';
+  const notes = (state.patches && state.patches[g.id]) || [];
+  const latestVer = notes.find(n => n.version)?.version;
+  loadScore(g.id);
   wrap.append(h('section', { class: 'detailhero gamehero' + (g.flagship ? ' flagship-hero' : '') },
     h('img', { class: 'bg', src: bg, alt: '' }),
     h('div', { class: 'shade' }),
-    h('div', { class: 'in' }, h('div', { class: 'herotext' },
-      h('div', { class: 'row' }, h('span', { class: 'badge brass' }, studio), upcoming ? h('span', { class: 'badge warn' }, t('game.inDevelopment')) : null),
+    h('div', { class: 'in' }, g.cover ? h('img', { class: 'coverthumb', src: g.cover, alt: '' }) : null, h('div', { class: 'herotext' },
+      h('div', { class: 'row' }, h('span', { class: 'badge brass' }, studio), upcoming ? h('span', { class: 'badge warn' }, t('game.inDevelopment')) : null, g.installed ? h('span', { class: 'badge good' }, t('status.installed')) : null),
       h('h1', null, g.name),
       g.blurb ? h('p', { class: 'heroblurb' }, g.blurb) : null))));
+  // One big Play or Install button, platform marks, score and play time stay in the first screen.
+  const canPlay = g.installed || g.kind === 'web' || g.kind === 'external';
+  const bigBtn = upcoming
+    ? [h('span', { class: 'badge warn big-badge' }, icon('clock'), t('game.inDevelopment')), h('a', { class: 'btnlink main big focusable', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, icon('external'), t('game.studioSite'))]
+    : [h('button', { class: 'main big focusable', type: 'button', disabled: !!g.busy && !g.open, onclick: () => act(g.open ? 'stop' : 'play', { id: g.id }) }, icon(g.open ? 'x' : 'play'), g.open ? t('game.stop') : canPlay ? t('game.play') : t('game.install'))];
+  const platforms = g.kind === 'store' ? storePlatforms(g) : h('span', { class: 'plats' }, platMark('mac', true), platMark('win', true), platMark('linux', true));
+  const sb = scoreBadge(g.id);
+  wrap.append(h('div', { class: 'panel gamebar' },
+    h('div', { class: 'row' }, bigBtn),
+    h('div', { class: 'gamefacts' }, platforms, sb, h('span', { class: 'badge' + (g.seconds ? '' : ' dim') }, icon('clock'), g.seconds ? t('game.playedTime', { time: fmtTime(g.seconds) }) : t('game.notPlayed')), latestVer ? h('span', { class: 'badge brass' }, t('settings.version', { v: latestVer })) : null)));
   const actions = h('div', { class: 'actions' });
-  if (upcoming) {
-    actions.append(h('span', { class: 'badge warn big-badge' }, icon('clock'), t('game.inDevelopment')));
-    actions.append(h('a', { class: 'btnlink main big focusable', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, icon('external'), t('game.studioSite')));
-  } else {
-    if (!g.open) actions.append(h('button', { class: 'main big focusable', type: 'button', disabled: !!g.busy, onclick: () => act('play', { id: g.id }) }, icon('play'), g.kind === 'external' || g.installed || g.kind === 'web' ? t('game.play') : t('game.install')));
-    if (g.open) actions.append(h('button', { class: 'big focusable', type: 'button', onclick: () => act('stop', { id: g.id }) }, t('game.stop')));
+  if (!upcoming) {
     if (g.kind === 'external') {
       actions.append(h('button', { class: 'danger focusable', type: 'button', onclick: () => act('uninstall', { id: g.id }) }, t('game.removeFromLibrary')));
     } else {
@@ -732,13 +849,9 @@ function viewGame() {
       }
     }
   }
-  wrap.append(actions);
+  if (actions.childNodes.length) wrap.append(actions);
   const meta = h('div', { class: 'detailmeta gamemeta' });
-  const notes = (state.patches && state.patches[g.id]) || [];
-  const latestVer = notes.find(n => n.version)?.version;
-  if (latestVer) meta.append(h('span', { class: 'badge brass' }, t('settings.version', { v: latestVer })));
   if (g.busy) meta.append(h('span', { class: 'badge warn' }, g.busy));
-  if (g.seconds) meta.append(h('span', null, t('game.playedTime', { time: fmtTime(g.seconds) })));
   if (g.lastPlayed) meta.append(h('span', null, t('game.lastPlayed', { date: fmtDate(g.lastPlayed) })));
   if (g.kind === 'external') meta.append(h('span', { class: 'badge' }, t('source.' + (g.source || 'standalone'))));
   if (g.kind === 'web' && g.offline) meta.append(h('span', { class: 'badge good' }, t('game.playsOffline')));

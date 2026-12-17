@@ -308,5 +308,22 @@
   "downloads.resumeAll": "Retomar tudo",
   "downloads.queuePos": "Fila {n}",
   "settings.overlayLimits": "A sobreposição é uma janela separada. Não pode aparecer sobre jogos em ecrã inteiro nem ler a taxa de imagens do jogo.",
-  "settings.overlayShortcutBusy": "Outro programa está a usar o atalho da sobreposição. Use o botão Abrir sobreposição."
+  "settings.overlayShortcutBusy": "Outro programa está a usar o atalho da sobreposição. Use o botão Abrir sobreposição.",
+  "store.featured": "Destaque",
+  "store.prev": "Anterior",
+  "store.next": "Seguinte",
+  "store.seeAll": "Ver tudo",
+  "store.backShop": "Voltar à montra",
+  "store.row.free": "Gratuitos e de código aberto",
+  "store.row.racing": "Corridas",
+  "store.row.strategy": "Estratégia",
+  "store.row.space": "Espaço",
+  "store.row.flying": "Voo",
+  "store.row.arcade": "Arcada e festa",
+  "game.notPlayed": "Ainda não jogado",
+  "game.scoreLabel": "Nota {score} ({count})",
+  "game.noReviews": "Ainda sem críticas",
+  "library.viewGrid": "Vista em grelha",
+  "library.viewList": "Vista em lista",
+  "library.showMore": "Mostrar mais (faltam {n})"
 }

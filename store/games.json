@@ -1,1267 +1,1307 @@
 {
- "schema": 1,
- "updated": "2026-12-17",
- "games": [
-  {
-   "slug": "supertuxkart",
-   "name": "SuperTuxKart",
-   "developer": "SuperTuxKart Team",
-   "authors": "The SuperTuxKart Team and community contributors, originally based on TuxKart by Steve Baker",
-   "license": "GPL-3.0-or-later (code); game assets under a mix of free licenses, mainly GPL and CC-BY-SA 4.0",
-   "licenseUrl": "https://supertuxkart.net/Licensing",
-   "sourceUrl": "https://github.com/supertuxkart/stk-code",
-   "projectUrl": "https://supertuxkart.net/",
-   "shortDescription": "Free open-source 3D kart racer starring Tux the penguin.",
-   "description": "SuperTuxKart is a free, open-source 3D kart racing game starring Tux the penguin and a cast of original characters. It mixes easy-to-learn driving with drift-boosting, power-ups and shortcuts across more than twenty imaginative tracks, from sandy beaches and pirate ships to space stations. Play the Story Mode solo, race friends in local split-screen or online multiplayer, or try side modes such as Soccer, Time Trial and Egg Hunt. It runs well on modest hardware, supports gamepads and steering wheels, and has a large library of community-made tracks, karts and add-ons available from inside the game.",
-   "tags": [
-    "Racing",
-    "Kart racer",
-    "3D",
-    "Multiplayer",
-    "Local multiplayer",
-    "Online multiplayer",
-    "Open Source",
-    "Family friendly"
-   ],
-   "features": [
-    "Story Mode",
-    "Local split-screen multiplayer",
-    "Online multiplayer",
-    "Soccer, Time Trial and Egg Hunt modes",
-    "Gamepad and steering wheel support",
-    "Downloadable community add-ons"
-   ],
-   "controllerSupport": "full",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-mac-signed.zip",
-     "label": "SuperTuxKart 1.5 for macOS (signed app, zip)",
-     "kind": "zip"
+  "schema": 1,
+  "updated": "2026-12-17",
+  "games": [
+    {
+      "slug": "supertuxkart",
+      "name": "SuperTuxKart",
+      "developer": "SuperTuxKart Team",
+      "authors": "The SuperTuxKart Team and community contributors, originally based on TuxKart by Steve Baker",
+      "license": "GPL-3.0-or-later (code); game assets under a mix of free licenses, mainly GPL and CC-BY-SA 4.0",
+      "licenseUrl": "https://supertuxkart.net/Licensing",
+      "sourceUrl": "https://github.com/supertuxkart/stk-code",
+      "projectUrl": "https://supertuxkart.net/",
+      "shortDescription": "Free open-source 3D kart racer starring Tux the penguin.",
+      "description": "SuperTuxKart is a free, open-source 3D kart racing game starring Tux the penguin and a cast of original characters. It mixes easy-to-learn driving with drift-boosting, power-ups and shortcuts across more than twenty imaginative tracks, from sandy beaches and pirate ships to space stations. Play the Story Mode solo, race friends in local split-screen or online multiplayer, or try side modes such as Soccer, Time Trial and Egg Hunt. It runs well on modest hardware, supports gamepads and steering wheels, and has a large library of community-made tracks, karts and add-ons available from inside the game.",
+      "tags": [
+        "Racing",
+        "Kart racer",
+        "3D",
+        "Multiplayer",
+        "Local multiplayer",
+        "Online multiplayer",
+        "Open Source",
+        "Family friendly"
+      ],
+      "features": [
+        "Story Mode",
+        "Local split-screen multiplayer",
+        "Online multiplayer",
+        "Soccer, Time Trial and Egg Hunt modes",
+        "Gamepad and steering wheel support",
+        "Downloadable community add-ons"
+      ],
+      "controllerSupport": "full",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-mac-signed.zip",
+          "label": "SuperTuxKart 1.5 for macOS (signed app, zip)",
+          "kind": "zip"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-installer-x86_64.exe",
+          "label": "SuperTuxKart 1.5 installer for 64-bit Windows",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "kind": "targz",
+          "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-linux-x86_64.tar.gz",
+          "label": "Linux 1.5 x86_64 archive (extract, run run_game.sh)"
+        }
+      },
+      "icon": "art/supertuxkart/icon.png",
+      "cover": "art/supertuxkart/cover.svg",
+      "banner": "art/supertuxkart/banner.svg",
+      "screenshots": [
+        "art/supertuxkart/shot1.jpg",
+        "art/supertuxkart/shot2.jpg",
+        "art/supertuxkart/shot3.jpg"
+      ],
+      "licenseFile": "licenses/supertuxkart.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Version 1.5 (GitHub release 1.5, 20 Oct 2025). Icon is the official logo from supertuxkart.net/assets/images/logo.png. Screenshots from the official gallery (STK1.3_1/2/4). License text is the official COPYING file from stk-code. Linux pending because official archive is .tar.gz, not a supported kind.",
+      "id": "store-supertuxkart",
+      "kind": "store",
+      "free": true
     },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-installer-x86_64.exe",
-     "label": "SuperTuxKart 1.5 installer for 64-bit Windows",
-     "kind": "exe"
+    {
+      "slug": "0ad",
+      "name": "0 A.D.",
+      "developer": "Wildfire Games",
+      "authors": "Wildfire Games, an international volunteer team of developers, artists and contributors",
+      "license": "GPL-2.0-or-later (code); CC-BY-SA 3.0 (artwork and audio)",
+      "licenseUrl": "https://play0ad.com/game-info/project-overview/",
+      "sourceUrl": "https://gitea.wildfiregames.com/0ad/0ad",
+      "projectUrl": "https://play0ad.com/",
+      "shortDescription": "Free open-source real-time strategy game of ancient warfare.",
+      "description": "0 A.D. is a free, open-source, historical real-time strategy game developed by Wildfire Games, a global team of volunteers. Lead one of more than a dozen ancient civilizations, from Carthage and Rome to Persia and the Celts, through four ages of technology. Build cities, gather resources, raise armies and command them in detailed battles across richly modelled terrain. It offers single-player skirmish and campaigns, online and LAN multiplayer, an in-game scenario editor and support for player-made mods. Work on 0 A.D. began in 2001, and Release 28 'Boiorix' (February 2026) is the first release without the alpha label.",
+      "tags": [
+        "Strategy",
+        "Real-time strategy",
+        "Historical",
+        "Ancient warfare",
+        "Multiplayer",
+        "Single-player",
+        "Open Source",
+        "Modding"
+      ],
+      "features": [
+        "More than a dozen playable civilizations",
+        "Single-player skirmish and campaigns",
+        "Online and LAN multiplayer",
+        "Scenario and map editor",
+        "Mod support",
+        "Detailed 3D graphics and animations"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://releases.wildfiregames.com/0ad-0.28.0-macos-aarch64.dmg",
+          "label": "0 A.D. Release 28 for macOS (Apple silicon, dmg)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://releases.wildfiregames.com/0ad-0.28.0-win64.exe",
+          "label": "0 A.D. Release 28 installer for 64-bit Windows",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://releases.wildfiregames.com/0ad-0.28.0-x86_64.AppImage",
+          "label": "0 A.D. Release 28 for Linux (AppImage, x86_64)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/0ad/icon.png",
+      "cover": "art/0ad/cover.svg",
+      "banner": "art/0ad/banner.svg",
+      "screenshots": [
+        "art/0ad/shot1.jpg",
+        "art/0ad/shot2.jpg",
+        "art/0ad/shot3.jpg"
+      ],
+      "licenseFile": "licenses/0ad.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Release 28: Boiorix (18 Feb 2026). Intel Mac dmg also published at https://releases.wildfiregames.com/0ad-0.28.0-macos-x86_64.dmg. Icon is the official apple-touch icon play0ad.com/img/icon.png. Screenshots from the official gallery page play0ad.com/media/screenshots/ (converted from webp 640x360). License text is LICENSE.txt from the official 0ad repo. Controller support is conventional keyboard and mouse only.",
+      "id": "store-0ad",
+      "kind": "store",
+      "free": true
     },
-    "linux": {
-     "status": "verified",
-     "kind": "targz",
-     "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-linux-x86_64.tar.gz",
-     "label": "Linux 1.5 x86_64 archive (extract, run run_game.sh)"
+    {
+      "slug": "wesnoth",
+      "name": "The Battle for Wesnoth",
+      "developer": "The Battle for Wesnoth project",
+      "authors": "David White (founding creator) and the Wesnoth community of contributors",
+      "license": "GPL-2.0-or-later (code and most assets; some art under CC-BY-SA)",
+      "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+      "sourceUrl": "https://github.com/wesnoth/wesnoth",
+      "projectUrl": "https://wesnoth.org/",
+      "shortDescription": "Classic open-source turn-based fantasy strategy game.",
+      "description": "The Battle for Wesnoth is a free, open-source turn-based strategy game with a high fantasy theme. Command elven archers, dwarven warriors, mages and dragons across hex-based maps where terrain, time of day and unit abilities decide each fight. It ships with 17 single-player campaigns and more than 50 multiplayer maps, with over 200 unit types spread across seven major factions. Play the campaigns solo, challenge friends online, over a local network or hot-seat on one computer, and download hundreds of extra campaigns and eras from the official add-on server. The game is translated into more than 30 languages and includes a full map editor.",
+      "tags": [
+        "Strategy",
+        "Turn-based strategy",
+        "Fantasy",
+        "Single-player",
+        "Multiplayer",
+        "Modding",
+        "Open Source",
+        "Pixel art"
+      ],
+      "features": [
+        "17 single-player campaigns",
+        "Over 50 multiplayer maps",
+        "More than 200 unit types in seven factions",
+        "Online, LAN and hot-seat multiplayer",
+        "Built-in add-on server",
+        "Map editor",
+        "Translated into 30+ languages"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.8/Wesnoth_1.18.8.dmg/download",
+          "label": "The Battle for Wesnoth 1.18.8 for macOS (dmg)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.8/wesnoth-1.18.8-win64.exe/download",
+          "label": "The Battle for Wesnoth 1.18.8 installer for 64-bit Windows",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "flatpak",
+          "kind": "flatpak",
+          "ref": "org.wesnoth.Wesnoth",
+          "url": "https://flathub.org/apps/org.wesnoth.Wesnoth",
+          "label": "Official Flatpak (org.wesnoth.Wesnoth)"
+        }
+      },
+      "icon": "art/wesnoth/icon.png",
+      "cover": "art/wesnoth/cover.svg",
+      "banner": "art/wesnoth/banner.svg",
+      "screenshots": [
+        "art/wesnoth/shot1.jpg",
+        "art/wesnoth/shot2.jpg",
+        "art/wesnoth/shot3.jpg"
+      ],
+      "licenseFile": "licenses/wesnoth.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Stable branch 1.18.8 (download URLs from wiki.wesnoth.org/Download; SourceForge redirects verified 200: exe octet-stream, dmg apple-diskimage, tar.bz2 source archive). Icon is wesnoth.org/wesmere/img/apple-touch-icon.png (180x180). Screenshots from wesnoth.org/images/sshots/wesnoth-1.18.0-1..3.jpg. License text is the official COPYING file from wesnoth/wesnoth. Controller support is mouse and keyboard only.",
+      "id": "store-wesnoth",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "veloren",
+      "name": "Veloren",
+      "developer": "Veloren Project",
+      "authors": "The Veloren Project and its community contributors",
+      "license": "GPL-3.0-or-later (code); CC-BY-SA 4.0 (documentation)",
+      "licenseUrl": "https://gitlab.com/veloren/veloren/-/blob/master/LICENSE",
+      "sourceUrl": "https://gitlab.com/veloren/veloren",
+      "projectUrl": "https://veloren.net/",
+      "shortDescription": "Open-source multiplayer voxel RPG in a huge procedural world.",
+      "description": "Veloren is a free, open-source multiplayer action-adventure role-playing game set in an enormous procedurally generated fantasy world. Explore towering mountains, arid deserts, dense jungles and deep cave networks where every world is simulated as you play. Fight with swords, axes, bows and magic in fast-paced combat, craft equipment in towns, tame wild beasts as mounts and companions, and dive into dungeons to face fearsome bosses. Play alone or join multiplayer servers with friends, or host your own over a LAN. Veloren is written in Rust and is still in active development, so expect regular updates and occasional rough edges.",
+      "tags": [
+        "RPG",
+        "Action-adventure",
+        "Voxel",
+        "Open world",
+        "Multiplayer",
+        "Co-op",
+        "Open Source",
+        "Procedural"
+      ],
+      "features": [
+        "Procedurally generated open world",
+        "Online multiplayer and LAN servers",
+        "Fast-paced melee, ranged and magic combat",
+        "Dungeons, bosses and hideouts",
+        "Crafting and town NPCs",
+        "Mounts and animal companions",
+        "Weekly official builds"
+      ],
+      "controllerSupport": "partial",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://download.veloren.net/latest/macos/aarch64/weekly",
+          "label": "Veloren weekly build for macOS (Apple silicon, zip)",
+          "kind": "zip"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://download.veloren.net/latest/windows/x86_64/weekly",
+          "label": "Veloren weekly build for 64-bit Windows (zip)",
+          "kind": "zip"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://download.veloren.net/latest/linux/x86_64/weekly",
+          "label": "Veloren weekly build for Linux (x86_64, zip)",
+          "kind": "zip"
+        }
+      },
+      "icon": "art/veloren/icon.png",
+      "cover": "art/veloren/cover.svg",
+      "banner": "art/veloren/banner.svg",
+      "screenshots": [
+        "art/veloren/shot1.jpg",
+        "art/veloren/shot2.jpg",
+        "art/veloren/shot3.jpg"
+      ],
+      "licenseFile": "licenses/veloren.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Official direct links from veloren.net/download-other: download.veloren.net/latest/<os>/<arch>/weekly all verify 200 and redirect to dated GitHub release assets (current weekly 2026-12-04). Intel Mac build: .../macos/x86_64/weekly. Airshipper launcher links also verified: https://gitlab.com/veloren/airshipper/-/releases/permalink/latest/downloads/binaries/. Icon is veloren.net/images/Logo_Square.png (256x256). Screenshots are official images from veloren.net. License text is GPL-3.0 LICENSE plus a notice that README/docs are CC-BY-SA-4.0. Controller support is gamepad-partial per community reports; not verified in game.",
+      "id": "store-veloren",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "luanti",
+      "name": "Luanti (Minetest)",
+      "developer": "Luanti Team",
+      "authors": "Perttu Ahola (celeron55), the original creator, and Luanti contributors",
+      "license": "LGPL-2.1-or-later (engine code); CC-BY-SA 3.0 (media, with some components under other free licenses)",
+      "licenseUrl": "https://github.com/luanti-org/luanti/blob/master/LICENSE.txt",
+      "sourceUrl": "https://github.com/luanti-org/luanti",
+      "projectUrl": "https://www.luanti.org/",
+      "shortDescription": "Open-source voxel game engine and sandbox, formerly Minetest.",
+      "description": "Luanti, formerly known as Minetest, is a free and open-source voxel game engine and creation platform. It lets you explore blocky worlds in first person, mine and build, craft tools and survive, or jump into one of the many bundled and community games with completely different rules. You can play solo or join multiplayer servers, and because the whole platform is designed for modding, thousands of free mods, texture packs and games can be installed from inside the menu. It is lightweight, runs on Windows, macOS, Linux, BSD and Android, and uses a Lua scripting API that makes it easy to create your own worlds and game rules.",
+      "tags": [
+        "Sandbox",
+        "Voxel",
+        "Building",
+        "Survival",
+        "Multiplayer",
+        "Modding",
+        "Open Source",
+        "Game engine"
+      ],
+      "features": [
+        "Multiple built-in games including Minetest Game",
+        "Single-player and multiplayer servers",
+        "Large mod and texture pack library",
+        "Lua modding and game creation API",
+        "World and map tools",
+        "Runs on modest hardware",
+        "Available for desktop, mobile and BSD"
+      ],
+      "controllerSupport": "partial",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti_5.18.1_macos12.3_arm64.zip",
+          "label": "Luanti 5.18.1 for macOS 12.3+ (Apple silicon, signed app zip)",
+          "kind": "zip"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti-5.18.1.exe",
+          "label": "Luanti 5.18.1 installer for 64-bit Windows",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "flatpak",
+          "kind": "flatpak",
+          "ref": "org.luanti.luanti",
+          "url": "https://flathub.org/apps/org.luanti.luanti",
+          "label": "Official Flatpak (org.luanti.luanti)"
+        }
+      },
+      "icon": "art/luanti/icon.png",
+      "cover": "art/luanti/cover.svg",
+      "banner": "art/luanti/banner.svg",
+      "screenshots": [
+        "art/luanti/shot1.jpg",
+        "art/luanti/shot2.jpg",
+        "art/luanti/shot3.jpg"
+      ],
+      "licenseFile": "licenses/luanti.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Version 5.18.1 (GitHub release 5.18.1, 1 Dec 2026). Also official macOS Intel build: luanti_5.18.1_macos12.3_x86_64.zip; Windows portable zip: luanti-5.18.1-win64.zip. Icon is the official /media/favicon/192x192.png (icon.svg also saved in art dir but only the png is listed). Screenshots from official gallery luanti.org/media/gallery/1..3.jpg. License text combines the repo LICENSE.txt (media/code summary) with COPYING.LESSER (LGPL 2.1). Linux pending: official downloads are Flatpak, Snap and distro packages.",
+      "id": "store-luanti",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "openttd",
+      "name": "OpenTTD",
+      "developer": "OpenTTD Development Team",
+      "authors": "OpenTTD Development Team; original Transport Tycoon Deluxe by Chris Sawyer",
+      "license": "GPL-2.0 (code); OpenGFX graphics GPL-2.0, OpenSFX sounds CC-BY-SA-3.0",
+      "licenseUrl": "https://github.com/OpenTTD/OpenTTD/blob/master/COPYING.md",
+      "sourceUrl": "https://github.com/OpenTTD/OpenTTD",
+      "projectUrl": "https://www.openttd.org/",
+      "shortDescription": "Open-source transport tycoon simulation: build railways, roads, airports and shipping empires.",
+      "description": "OpenTTD is an open-source simulation game based on Transport Tycoon Deluxe, written by Chris Sawyer. Start a small transport company and grow it into an empire of trains, lorries, buses, ships and aircraft across a huge procedurally generated map. Manage stations, signals, timetables and finances while rival companies compete for the same cargo and passengers. A large modding community publishes NewGRFs, AI opponents, game scripts and scenarios, and a free OpenGFX graphics set is downloaded on first run so no original game files are needed. Play alone against computer companies or join multiplayer games over the internet or a local network. It runs on Windows, macOS and Linux.",
+      "tags": [
+        "Simulation",
+        "Transport",
+        "Strategy",
+        "Tycoon",
+        "Multiplayer",
+        "Open Source",
+        "Classic"
+      ],
+      "features": [
+        "Single-player and multiplayer (LAN, online, cross-platform)",
+        "Huge modding scene: NewGRFs, AI opponents, game scripts, scenarios",
+        "Free OpenGFX graphics, OpenSFX sounds and OpenMSX music",
+        "Runs on Windows, macOS and Linux",
+        "GPL-2.0 open-source code"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-macos-universal.dmg",
+          "label": "OpenTTD 15.3 for macOS (Intel and Apple Silicon, DMG)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-windows-win64.exe",
+          "label": "OpenTTD 15.3 for Windows 64-bit (installer)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-linux-generic-amd64.tar.xz",
+          "label": "OpenTTD 15.3 for Linux x86_64 (tar.xz)",
+          "kind": "tarxz"
+        }
+      },
+      "icon": "art/openttd/icon.svg",
+      "cover": "art/openttd/cover.svg",
+      "banner": "art/openttd/banner.svg",
+      "screenshots": [
+        "art/openttd/shot1.jpg",
+        "art/openttd/shot2.jpg",
+        "art/openttd/shot3.jpg"
+      ],
+      "licenseFile": "licenses/openttd.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "All three download URLs verified with HTTP range GET (206) on the official cdn.openttd.org release 15.3. Icon is the official OpenTTD logo SVG from github.com/OpenTTD/OpenTTD/media/openttd.svg. Screenshots from openttd.org/screenshots. COPYING.md copied from the official repository. OpenTTD needs a base graphics set; it offers to download OpenGFX on first run.",
+      "id": "store-openttd",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "endless-sky",
+      "name": "Endless Sky",
+      "developer": "Endless Sky contributors",
+      "authors": "Michael Zahniser and the Endless Sky contributors",
+      "license": "GPL-3.0-or-later (code); art and data under CC-BY-SA / public domain licenses (see license file)",
+      "licenseUrl": "https://github.com/endless-sky/endless-sky/blob/master/license.txt",
+      "sourceUrl": "https://github.com/endless-sky/endless-sky",
+      "projectUrl": "https://endless-sky.github.io/",
+      "shortDescription": "Open-source 2D space trading and combat game: explore a galaxy, fly ships, take sides in a war.",
+      "description": "Endless Sky is a 2D space trading and combat game inspired by the classic Escape Velocity series. Begin with a tiny shuttle and a handful of credits, then trade cargo, carry passengers, hunt pirates and take on missions to earn money for better ships and upgrades. Explore a large galaxy of human and alien star systems, each with its own ships, outfits and stories. Join a campaign and take sides in a civil war, or leave human space behind to meet alien cultures. The game is free, open source and community-built, with official releases for Windows, macOS and Linux and an active plugin scene.",
+      "tags": [
+        "Space",
+        "Exploration",
+        "Trading",
+        "Combat",
+        "Open World",
+        "2D",
+        "Open Source"
+      ],
+      "features": [
+        "Large hand-crafted galaxy with human and alien factions",
+        "Trade, passenger missions, piracy and bounty hunting",
+        "Buy and upgrade ships, weapons, engines and outfits",
+        "Story campaigns with branching choices",
+        "Plugin system for community content",
+        "Free and open source (GPL-3.0-or-later)"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/endless-sky/endless-sky/releases/download/v0.11.4/Endless-Sky-v0.11.4.dmg",
+          "label": "Endless Sky 0.11.4 for macOS (DMG)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/endless-sky/endless-sky/releases/download/v0.11.4/EndlessSky-v0.11.4-win64-setup.exe",
+          "label": "Endless Sky 0.11.4 for Windows 64-bit (installer)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://github.com/endless-sky/endless-sky/releases/download/v0.11.4/Endless_Sky-v0.11.4-x86_64.AppImage",
+          "label": "Endless Sky 0.11.4 for Linux x86_64 (AppImage)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/endless-sky/icon.png",
+      "cover": "art/endless-sky/cover.svg",
+      "banner": "art/endless-sky/banner.svg",
+      "screenshots": [
+        "art/endless-sky/shot1.jpg",
+        "art/endless-sky/shot2.jpg",
+        "art/endless-sky/shot3.jpg"
+      ],
+      "licenseFile": "licenses/endless-sky.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "All three official GitHub release assets for v0.11.4 verified (HTTP 200). license.txt copied from the official repo (GPL-3.0); individual art assets have their own free licenses listed in the repo's copyright file. Icon from the repo's icons/icon_256x256.png. Screenshots from endless-sky.github.io/images/introduction.",
+      "id": "store-endless-sky",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "openra",
+      "name": "OpenRA",
+      "developer": "OpenRA developers",
+      "authors": "OpenRA contributors; original Command & Conquer, Red Alert and Dune 2000 by Westwood Studios",
+      "license": "GPL-3.0-or-later (engine). Original game assets are not covered and are fetched separately under EA's Command & Conquer Modding Guidelines.",
+      "licenseUrl": "https://github.com/OpenRA/OpenRA/blob/bleed/COPYING",
+      "sourceUrl": "https://github.com/OpenRA/OpenRA",
+      "projectUrl": "https://www.openra.net/",
+      "shortDescription": "Open-source real-time strategy engine rebuilding Command & Conquer, Red Alert and Dune 2000 for modern systems.",
+      "description": "OpenRA is a free and open-source real-time strategy engine that rebuilds and modernises early Westwood classics: Command & Conquer: Tiberian Dawn, Command & Conquer: Red Alert and Dune 2000. It adds modern comforts such as attack-move, unit veterancy, fog of war, higher resolutions and improved controls, while keeping the fast classic gameplay. Play the updated campaigns solo, skirmish against AI, or fight other players online with full support for mods and custom maps. A Mod SDK lets the community build entirely new RTS games on the engine. The engine itself is GPL-3.0; the original game assets are downloaded or copied inside the game on first run and are not part of the engine license. It runs on Windows, macOS and Linux.",
+      "tags": [
+        "RTS",
+        "Strategy",
+        "Multiplayer",
+        "Classic",
+        "Moddable",
+        "Open Source",
+        "Retro"
+      ],
+      "features": [
+        "Three bundled mods: Tiberian Dawn, Red Alert and Dune 2000",
+        "Online multiplayer and AI skirmish",
+        "Updated campaigns with new objectives and difficulty levels",
+        "Custom maps and full mod support, plus a Mod SDK",
+        "Cross-platform: Windows, macOS and Linux",
+        "GPL-3.0 open-source engine"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-release-20250330.dmg",
+          "label": "OpenRA release-20250330 for macOS (DMG)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-release-20250330-x64.exe",
+          "label": "OpenRA release-20250330 for Windows 64-bit (installer)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-Red-Alert-x86_64.AppImage",
+          "label": "OpenRA release-20250330 Red Alert for Linux x86_64 (AppImage)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/openra/icon.png",
+      "cover": "art/openra/cover.svg",
+      "banner": "art/openra/banner.svg",
+      "screenshots": [
+        "art/openra/shot1.jpg",
+        "art/openra/shot2.jpg",
+        "art/openra/shot3.jpg"
+      ],
+      "licenseFile": "licenses/openra.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Official GitHub release assets for release-20250330 verified (HTTP 200). Linux entry is the official Red Alert AppImage; Tiberian Dawn and Dune 2000 AppImages are also published in the same release. Icon is the official Red Alert icon (packaging/artwork/ra_512x512.png) from the OpenRA repo. Screenshots are images from official OpenRA news posts on openra.net (Feb 2026). Engine license GPL-3.0 copied from the repo; first run downloads the original game assets.",
+      "id": "store-openra",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "warzone2100",
+      "name": "Warzone 2100",
+      "developer": "Warzone 2100 Project",
+      "authors": "Warzone 2100 Project; original game by Pumpkin Studios",
+      "license": "GPL-3.0-or-later with additional Section 7 terms (attribution and modified-version naming)",
+      "licenseUrl": "https://github.com/Warzone2100/warzone2100/blob/master/README-LICENSING.md",
+      "sourceUrl": "https://github.com/Warzone2100/warzone2100",
+      "projectUrl": "https://wz2100.net/",
+      "shortDescription": "Free open-source 3D real-time strategy: command The Project to rebuild the world after nuclear war.",
+      "description": "Warzone 2100 is a free, open-source 3D real-time strategy game originally released in 1999 and now maintained by the Warzone 2100 Project. Command the forces of The Project in a campaign to rebuild the world after nuclear missiles destroyed civilisation. Design and customise your own units from modular bodies, weapons, propulsion and sensors, and research a huge tech tree of more than 400 technologies. Build persistent bases, send away missions, and fight skirmish or online multiplayer battles for up to ten players. It features remastered graphics with OpenGL, OpenGL ES and Vulkan backends and cross-platform multiplayer on Windows, macOS and Linux. The whole game is free and open source under GPL-3.0-or-later with additional attribution terms.",
+      "tags": [
+        "RTS",
+        "Strategy",
+        "Sci-Fi",
+        "3D",
+        "Multiplayer",
+        "Base Building",
+        "Open Source"
+      ],
+      "features": [
+        "Remastered single-player campaign with persistent bases and away missions",
+        "Online multiplayer up to 10 players plus AI skirmish",
+        "Flexible unit designer and 400+ research technologies",
+        "Cross-platform multiplayer",
+        "OpenGL, OpenGL ES and Vulkan rendering",
+        "GPL-3.0-or-later open source"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://downloads.sourceforge.net/project/warzone2100/releases/4.7.0/warzone2100_macOS_universal.zip",
+          "label": "Warzone 2100 4.7.0 for macOS (Universal app bundle zip)",
+          "kind": "zip"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://downloads.sourceforge.net/project/warzone2100/releases/4.7.0/warzone2100_win_installer.exe",
+          "label": "Warzone 2100 4.7.0 for Windows (installer)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "kind": "deb",
+          "url": "https://downloads.sourceforge.net/project/warzone2100/releases/4.7.0/warzone2100_ubuntu24.04_amd64.deb",
+          "label": "Ubuntu 24.04+ .deb (also Flatpak net.wz2100.wz2100)"
+        }
+      },
+      "icon": "art/warzone2100/icon.png",
+      "cover": "art/warzone2100/cover.svg",
+      "banner": "art/warzone2100/banner.svg",
+      "screenshots": [
+        "art/warzone2100/shot1.jpg",
+        "art/warzone2100/shot2.jpg",
+        "art/warzone2100/shot3.jpg"
+      ],
+      "licenseFile": "licenses/warzone2100.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Verification: Windows .exe (HTTP 200) and macOS universal .zip (HTTP 206 via SourceForge mirror) verified; Ubuntu 24.04 .deb returned HTTP 200 but .deb is not a supported launcher kind, so the Linux slot is marked pending with the verified link. License = COPYING (GPL-3.0) plus COPYING.SECTION7 appended to licenses/warzone2100.txt, per README-LICENSING.md. Icon from the official repo icons/warzone2100.large.png. Screenshots from wz2100.net/img/screenshots; the third (wz2100-CAM_3A50) is a small 320x240 official shot.",
+      "id": "store-warzone2100",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "hedgewars",
+      "name": "Hedgewars",
+      "developer": "Hedgewars Project",
+      "authors": "Andrey Korotaev (unC0Rr) and Hedgewars contributors",
+      "license": "GPL-2.0 (code); images and sounds under GNU Free Documentation License 1.2 (see license file)",
+      "licenseUrl": "https://github.com/hedgewars/hw/blob/master/COPYING",
+      "sourceUrl": "https://github.com/hedgewars/hw",
+      "projectUrl": "https://www.hedgewars.org/",
+      "shortDescription": "Turn-based artillery comedy with pink hedgehogs, destructible terrain and hundreds of weapons.",
+      "description": "Hedgewars is a turn-based strategy, artillery and comedy game starring teams of pink hedgehogs with attitude. Take turns moving your hedgehogs around fully destructible 2D terrain and firing a huge arsenal of strange weapons, from bazookas and grenades to baseball bats, melons and exploding sheep. Play solo missions and challenges, hot-seat games with friends on one computer, or online multiplayer matches with up to eight teams. The game ships with many themes, forts, game modifiers and community-made content, and its Lua scripting lets players create their own missions and weapon packs. It is free software under the GPL v2 with artwork under the GNU FDL, available for Windows, macOS and Linux.",
+      "tags": [
+        "Artillery",
+        "Turn-Based",
+        "Strategy",
+        "Comedy",
+        "Multiplayer",
+        "2D",
+        "Open Source"
+      ],
+      "features": [
+        "Turn-based artillery battles with destructible terrain",
+        "Large arsenal of weapons and utilities",
+        "Single-player missions and challenges",
+        "Hot-seat and online multiplayer for up to eight teams",
+        "Many themes, forts and Lua-scripted community content",
+        "Free and open source (GPL-2.0)"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://hedgewars.org/download/releases/Hedgewars-1.0.0.dmg",
+          "label": "Hedgewars 1.0.0 for macOS 10.8+ 64-bit (DMG)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://hedgewars.org/download/releases/Hedgewars-1.0.0.exe",
+          "label": "Hedgewars 1.0.0 for Windows (installer)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "flatpak",
+          "kind": "flatpak",
+          "ref": "org.hedgewars.Hedgewars",
+          "url": "https://flathub.org/apps/org.hedgewars.Hedgewars",
+          "label": "Official Flatpak (org.hedgewars.Hedgewars)"
+        }
+      },
+      "icon": "art/hedgewars/icon.png",
+      "cover": "art/hedgewars/cover.svg",
+      "banner": "art/hedgewars/banner.svg",
+      "screenshots": [
+        "art/hedgewars/shot1.jpg",
+        "art/hedgewars/shot2.jpg",
+        "art/hedgewars/shot3.jpg"
+      ],
+      "licenseFile": "licenses/hedgewars.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Windows .exe and macOS .dmg verified (HTTP 200, correct content types) on hedgewars.org. Linux marked pending: no official binary; official Flatpak org.hedgewars.Hedgewars confirmed via Flathub API. Official download page notes Windows/macOS builds are 1.0.0 while source is 1.0.3 (crasher fix not yet built for Win/macOS). Icon from official repo project_files/promotional_art/Icon.png. Screenshots from hedgewars.org/images/screenshots (0.9.x gallery). COPYING from official GitHub mirror (GPL-2.0 plus FDL for art).",
+      "id": "store-hedgewars",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "freecol",
+      "name": "FreeCol",
+      "developer": "The FreeCol Team",
+      "authors": "The FreeCol Team and contributors (open-source community); inspired by Sid Meier's Colonization (MicroProse, 1994)",
+      "license": "GNU GPL v2 or later",
+      "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+      "sourceUrl": "https://github.com/FreeCol/freecol",
+      "projectUrl": "https://freecol.org/",
+      "shortDescription": "A free, open-source turn-based strategy game in the spirit of Colonization: settle a new world and win independence.",
+      "description": "FreeCol is a free, open-source turn-based strategy game inspired by Sid Meier's Colonization. You land a small group of colonists on a new shore and must turn them into an independent nation: explore the map, found colonies, grow crops and build workshops, trade with the native peoples and with rival European powers, and manage taxes and the king's demands. When diplomacy fails you raise armies and a navy, fight for liberty, and try to win independence before the royal expeditionary force arrives to crush the rebellion. The game runs on Java and includes a map editor, multiple difficulty levels and translations, with both single-player and multiplayer modes.",
+      "tags": [
+        "Turn-Based Strategy",
+        "4X",
+        "Colonization",
+        "Historical",
+        "Single Player",
+        "Multiplayer",
+        "Java",
+        "Open Source"
+      ],
+      "features": [
+        "Explore, settle and develop a new world colony by colony",
+        "Trade, diplomacy, taxation and war against rival powers and the crown",
+        "Win independence before the royal expedition arrives",
+        "Map editor and multiple scenarios and difficulty levels",
+        "Single-player against AI and hot-seat or network multiplayer",
+        "Translated into many languages; runs on Java 21+"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://sourceforge.net/projects/freecol/files/freecol/freecol-1.2.0/FreeCol-1.2.0.dmg/download",
+          "label": "macOS 1.2.0 (Apple Silicon, Java included)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://sourceforge.net/projects/freecol/files/freecol/freecol-1.2.0/freecol-1.2.0-with-java.exe/download",
+          "label": "Windows 1.2.0 installer (Java included)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://sourceforge.net/projects/freecol/files/freecol/freecol-1.2.0/freecol-1.2.0.zip/download",
+          "label": "Linux / any OS 1.2.0 zip (needs Java 21+)",
+          "kind": "zip"
+        }
+      },
+      "icon": "art/freecol/icon.png",
+      "cover": "art/freecol/cover.svg",
+      "banner": "art/freecol/banner.svg",
+      "screenshots": [
+        "art/freecol/shot1.jpg",
+        "art/freecol/shot2.jpg",
+        "art/freecol/shot3.jpg"
+      ],
+      "licenseFile": "licenses/freecol.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "All three download links verified 2026-12-17 (HTTP 200 through SourceForge's mirror redirect). Linux has no native package: the official precompiled zip needs Java 21+ (https://adoptium.net/); an Intel Mac dmg (FreeCol-intel-1.2.0.dmg) is also on the official download page. Icon is FreeCol's official wordmark logo (600x89). Screenshots come from https://freecol.org/screenshots.html and were resized to 1280 px JPEG. LICENSE fetched from the official GitHub repo (GPL-2.0).",
+      "id": "store-freecol",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "unknown-horizons",
+      "name": "Unknown Horizons",
+      "developer": "The Unknown Horizons Team",
+      "authors": "The Unknown Horizons Developers (community project, 2008-present); built on the FIFE engine, with a Godot Engine port in progress",
+      "license": "GNU GPL v2 or later (code); CC-BY-SA 3.0 (most art and content)",
+      "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+      "sourceUrl": "https://github.com/unknown-horizons/unknown-horizons",
+      "projectUrl": "https://unknown-horizons.org/",
+      "shortDescription": "An open-source real-time economy and city-building strategy game set in the age of discovery.",
+      "description": "Unknown Horizons is an open-source real-time economy simulation and city-building strategy game set in an age of discovery. You start with a single small settlement on an island and expand it into a wealthy colony: construct houses, production buildings and roads, keep your inhabitants supplied with food and goods, collect taxes and balance a deep economy. Trade with other settlements, sign treaties and use diplomacy to secure your position while you explore surrounding islands. The game uses an isometric 2D view with a freely rotating camera and is written in Python. Version 2019.1 is the latest playable release, built on the FIFE engine; a port to the Godot engine is in development and has no playable release yet.",
+      "tags": [
+        "Real-Time Strategy",
+        "City Builder",
+        "Economy",
+        "Trading",
+        "Isometric",
+        "Historical",
+        "Open Source"
+      ],
+      "features": [
+        "Build and grow a colony on islands from a single settlement",
+        "Deep production chains and supply needs for your inhabitants",
+        "Tax collection, trade and diplomacy with other settlements",
+        "Rotating isometric 2D map view",
+        "Open-source code (GPL) and freely licensed art (CC-BY-SA)",
+        "Godot engine port in development"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2014.1/Unknown-Horizons-2014.1.dmg",
+          "label": "macOS 2014.1 legacy build (last official Mac release)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
+          "label": "Windows 2019.1 installer",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "pending",
+          "note": "No official Linux binary for 2019.1. The official downloads page (https://unknown-horizons.org/downloads/) offers only a source archive (https://github.com/unknown-horizons/unknown-horizons/archive/refs/tags/2019.1.tar.gz) and most Linux distributions package Unknown Horizons."
+        }
+      },
+      "icon": "art/unknown-horizons/icon.svg",
+      "cover": "art/unknown-horizons/cover.svg",
+      "banner": "art/unknown-horizons/banner.svg",
+      "screenshots": [
+        "art/unknown-horizons/shot1.jpg",
+        "art/unknown-horizons/shot2.jpg",
+        "art/unknown-horizons/shot3.jpg"
+      ],
+      "licenseFile": "licenses/unknown-horizons.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Windows 2019.1 and macOS 2014.1 links verified 2026-12-17 (HTTP 200, GitHub release assets). macOS has only the older 2014.1 build officially; Windows is the current 2019.1 release. Linux is marked pending (no verified official binary). Icon is the official logo SVG from unknown-horizons.org. Screenshots come from https://unknown-horizons.org/media/ (one from the 2019.1 release and two from 2013.2) and were converted to 1280 px JPEG. License file fetched from the official repo (doc/LICENSE) and covers GPL-2.0+ code and CC-BY-SA content.",
+      "id": "store-unknown-horizons",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "widelands",
+      "name": "Widelands",
+      "developer": "The Widelands Development Team",
+      "authors": "The Widelands Development Team and contributors (Benedikt Straub and many others); inspired by The Settlers II (Blue Byte)",
+      "license": "GNU GPL v2 or later",
+      "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+      "sourceUrl": "https://github.com/widelands/widelands",
+      "projectUrl": "https://www.widelands.org/",
+      "shortDescription": "A free, open-source real-time strategy game with settlements, road networks, campaigns and online multiplayer.",
+      "description": "Widelands is a free, open-source real-time strategy game in the mould of The Settlers II, but bigger and deeper. You lead one of five tribes (Barbarians, Empire, Atlanteans, Frisians and Amazons) from a lone headquarters to a thriving territory by placing buildings, laying out roads and watching carriers move goods from one building to the next. The economy matters as much as the battlefield: bread, fish, iron, coal, tools and soldiers all travel along your roads, so a good road network wins wars. Playable tutorials, single-player campaigns, skirmishes against AI opponents, online multiplayer and a built-in map editor are included, plus an add-on manager for community maps, campaigns and tribes. Version 1.3.1 is the current stable release for Windows, macOS and Linux.",
+      "tags": [
+        "Real-Time Strategy",
+        "City Builder",
+        "Economy",
+        "Multiplayer",
+        "Campaigns",
+        "Fantasy",
+        "Open Source"
+      ],
+      "features": [
+        "Five playable tribes: Barbarians, Empire, Atlanteans, Frisians and Amazons",
+        "Single-player campaigns, tutorials and skirmishes against AI",
+        "Online multiplayer with a lobby and dedicated game servers",
+        "Add-on manager for community maps, campaigns, tribes and themes",
+        "Built-in map editor",
+        "Runs on Windows, macOS and Linux from one open codebase"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-macOS12_arm64.dmg",
+          "label": "macOS 12+ 1.3.1 (Apple Silicon)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-x64.exe",
+          "label": "Windows 64-bit 1.3.1 installer",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-x86_64.AppImage",
+          "label": "Linux 1.3.1 AppImage (64-bit)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/widelands/icon.png",
+      "cover": "art/widelands/cover.svg",
+      "banner": "art/widelands/banner.svg",
+      "screenshots": [
+        "art/widelands/shot1.jpg",
+        "art/widelands/shot2.png",
+        "art/widelands/shot3.png"
+      ],
+      "licenseFile": "licenses/widelands.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "All three downloads verified 2026-12-17 (HTTP 200, GitHub release assets for v1.3.1). An Intel Mac dmg (Widelands-1.3.1-macOS12_x86.dmg) and 32-bit/ARM Windows installers are also on the official download page https://www.widelands.org/wiki/Download/. Icon is the official wl-ico-128.png from the repo. Screenshots come from https://www.widelands.org/screenshots/. COPYING fetched from the official GitHub repo (GPL-2.0).",
+      "id": "store-widelands",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "xonotic",
+      "name": "Xonotic",
+      "developer": "Team Xonotic",
+      "authors": "Team Xonotic and contributors; powered by the DarkPlaces engine (derived from id Software's Quake engine)",
+      "license": "GNU GPL v3 or later (game code and assets); DarkPlaces engine under GPL v2 or later",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "sourceUrl": "https://gitlab.com/xonotic/xonotic",
+      "projectUrl": "https://xonotic.org/",
+      "shortDescription": "A free and fast arena-style first-person shooter with crisp movement and a wide array of weapons.",
+      "description": "Xonotic is a free and fast arena-style first-person shooter with crisp, skill-based movement and an arsenal of distinctive weapons. It mixes classic arena shooting with modern ideas: rocket jumps, blaster and laser duels, power-ups and game modes such as Deathmatch, Capture the Flag, Onslaught, Instagib and more. You can play offline against adjustable AI bots, or join online servers with active stats tracking. Because it is built on the free DarkPlaces engine, it runs on Windows, macOS and Linux, needs no installation (unzip and play), and can be modified, remapped and re-skinned by the community. Xonotic is released under the GNU GPL v3 or later and will always be free.",
+      "tags": [
+        "First-Person Shooter",
+        "Arena Shooter",
+        "Multiplayer",
+        "Fast-Paced",
+        "Competitive",
+        "Modding",
+        "Open Source"
+      ],
+      "features": [
+        "Fast arena movement and a varied weapon arsenal",
+        "Game modes including Deathmatch, Capture the Flag, Onslaught and Instagib",
+        "Offline play against adjustable AI bots",
+        "Online servers with player statistics",
+        "No installation needed: unzip the universal package and run",
+        "Open source and highly moddable (maps, models, game modes)"
+      ],
+      "controllerSupport": "partial",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
+          "label": "Xonotic 0.8.6 universal zip (Linux / Windows / macOS, 1.2 GiB)",
+          "kind": "zip"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
+          "label": "Xonotic 0.8.6 universal zip (Linux / Windows / macOS, 1.2 GiB)",
+          "kind": "zip"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
+          "label": "Xonotic 0.8.6 universal zip (Linux / Windows / macOS, 1.2 GiB)",
+          "kind": "zip"
+        }
+      },
+      "icon": "art/xonotic/icon.svg",
+      "cover": "art/xonotic/cover.svg",
+      "banner": "art/xonotic/banner.svg",
+      "screenshots": [
+        "art/xonotic/shot1.jpg",
+        "art/xonotic/shot2.jpg",
+        "art/xonotic/shot3.jpg"
+      ],
+      "licenseFile": "licenses/xonotic.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Xonotic ships one universal zip for all three platforms, so all three download entries use the same URL; verified 2026-12-17 (HTTP 200, application/zip). Other official mirrors and Flatpak/Snap packages are listed at https://xonotic.org/download. Gamepad/joystick input is supported by the engine but keyboard and mouse are the intended controls, hence 'partial'. Icon is the official Xonotic logo SVG. Screenshots come from https://xonotic.org/static/img/screenshot1..3.jpg. COPYING fetched from the official repo (GPLv3+ for Xonotic, GPLv2+ for DarkPlaces).",
+      "id": "store-xonotic",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "bzflag",
+      "name": "BZFlag",
+      "developer": "BZFlag-Dev",
+      "authors": "Tim Riker (original author, 1993) and the BZFlag contributors",
+      "license": "LGPL v2.1 or MPL v2.0 (dual-licensed, at your option)",
+      "licenseUrl": "https://www.mozilla.org/en-US/MPL/2.0/",
+      "sourceUrl": "https://github.com/BZFlag-Dev/bzflag",
+      "projectUrl": "https://www.bzflag.org/",
+      "shortDescription": "A free, open-source multiplayer 3D tank battle game built around capture the flag.",
+      "description": "BZFlag is a free, open-source multiplayer 3D tank battle game built around capture the flag. It began in 1993 as an SGI Irix game by Tim Riker and has been developed by the BZFlag community ever since. Two teams (red and green) plus a rogue team of tanks fight across hundreds of player-made maps, hunting for special flags that grant powers such as laser, guided missile, shield, stealth, wings or rapid fire. It runs on Windows, macOS and Linux, and players can join public servers or host a local game, filling empty spots with computer-controlled robot tanks. The package includes tools for making your own maps, and the source code is released under the LGPL or MPL.",
+      "tags": [
+        "Tank Battle",
+        "Capture the Flag",
+        "Multiplayer",
+        "3D",
+        "Arcade",
+        "Online",
+        "Open Source"
+      ],
+      "features": [
+        "Team-based capture the flag on public and private servers",
+        "Special flags that grant powers such as laser, guided missile, shield and stealth",
+        "Hundreds of community maps plus map-making tools",
+        "Local play and robot tanks to fill teams",
+        "Cross-platform: Windows, macOS and Linux (Flatpak/Snap)",
+        "Dual-licensed open source (LGPL 2.1 or MPL 2.0)"
+      ],
+      "controllerSupport": "partial",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://download.bzflag.org/bzflag/macos/2.4.32/BZFlag-2.4.32-macOS.zip",
+          "label": "macOS 10.13+ 2.4.32 (Universal)",
+          "kind": "zip"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://download.bzflag.org/bzflag/windows/2.4.32/bzflag-2.4.32.exe",
+          "label": "Windows 7+ 2.4.32 installer",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "flatpak",
+          "kind": "flatpak",
+          "ref": "org.bzflag.BZFlag",
+          "url": "https://flathub.org/apps/org.bzflag.BZFlag",
+          "label": "Official Flatpak (org.bzflag.BZFlag)"
+        }
+      },
+      "icon": "art/bzflag/icon.svg",
+      "cover": "art/bzflag/cover.svg",
+      "banner": "art/bzflag/banner.svg",
+      "screenshots": [
+        "art/bzflag/shot1.jpg",
+        "art/bzflag/shot2.jpg",
+        "art/bzflag/shot3.jpg"
+      ],
+      "licenseFile": "licenses/bzflag.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Windows 2.4.32 and macOS 2.4.32 links verified 2026-12-17 (HTTP 200). Linux is marked pending because the official site distributes Linux builds only through Flatpak and Snap. Dual license: COPYING (MPL 2.0 notice) is in licenses/bzflag.txt and the LGPL 2.1 text is in licenses/bzflag-lgpl.txt. Icon is the official BZFlag logo SVG. Screenshots are official gameplay screenshots from https://www.bzflag.org/media/ (resized to 1280 px JPEG). Joystick/gamepad input is supported (release notes mention joystick axis scaling and rumble) but keyboard and mouse are standard, hence 'partial'.",
+      "id": "store-bzflag",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "teeworlds",
+      "name": "Teeworlds",
+      "developer": "Teeworlds team",
+      "authors": "Magnus Auvinen (original author) and the Teeworlds contributors",
+      "license": "zlib (code); CC-BY-SA 3.0 (game data)",
+      "licenseUrl": "https://github.com/teeworlds/teeworlds/blob/master/license.txt",
+      "sourceUrl": "https://github.com/teeworlds/teeworlds",
+      "projectUrl": "https://www.teeworlds.com/",
+      "shortDescription": "Fast 2D multiplayer arena shooter with grappling hooks, up to 16 players per server.",
+      "description": "Teeworlds is a free online multiplayer shooter with a retro 2D look and very responsive controls. You play as a small round character who runs, jumps, swings with a grappling hook and fires a wide choice of weapons. Servers hold up to 16 players and offer modes such as Team Deathmatch, Capture The Flag, Deathmatch and race maps. The community shares thousands of custom maps and game types, and the game ships with an in-game server browser and a map editor. It runs on Windows, macOS and Linux, and it is small, light and works well even on older computers.",
+      "tags": [
+        "Shooter",
+        "Multiplayer",
+        "2D Platformer",
+        "Retro",
+        "Arena",
+        "Open Source",
+        "Free"
+      ],
+      "features": [
+        "Online multiplayer for up to 16 players",
+        "Team Deathmatch, Capture The Flag and Deathmatch",
+        "Grappling-hook movement and many weapons",
+        "Built-in server browser and map editor",
+        "Community maps and game types"
+      ],
+      "controllerSupport": "partial",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/teeworlds/teeworlds/releases/download/0.7.5/teeworlds-0.7.5-osx.dmg",
+          "label": "Teeworlds 0.7.5 for macOS (.dmg)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/teeworlds/teeworlds/releases/download/0.7.5/teeworlds-0.7.5-win64.zip",
+          "label": "Teeworlds 0.7.5 for Windows 64-bit (.zip)",
+          "kind": "zip"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://github.com/teeworlds/teeworlds/releases/download/0.7.5/teeworlds-0.7.5-linux_x86_64.tar.gz",
+          "label": "Teeworlds 0.7.5 for Linux x86_64 (.tar.gz)",
+          "kind": "zip"
+        }
+      },
+      "icon": "art/teeworlds/icon.png",
+      "cover": "art/teeworlds/cover.svg",
+      "banner": "art/teeworlds/banner.svg",
+      "screenshots": [
+        "art/teeworlds/shot1.png",
+        "art/teeworlds/shot2.png",
+        "art/teeworlds/shot3.png"
+      ],
+      "licenseFile": "licenses/teeworlds.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "All three links are the official GitHub release assets of 0.7.5, verified with curl -sIL (200). The official icon is the wide Teeworlds wordmark (/images/twlogo.png, 483x98) because no square icon file is offered on the site. Screenshots are from teeworlds.com. Joystick input exists in 0.7 but menus need keyboard/mouse, so controllerSupport is partial.",
+      "id": "store-teeworlds",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "flightgear",
+      "name": "FlightGear",
+      "developer": "FlightGear team",
+      "authors": "David Murr (founder) and the FlightGear contributors",
+      "license": "GPL-2.0-or-later",
+      "licenseUrl": "https://www.flightgear.org/about/license/",
+      "sourceUrl": "https://gitlab.com/flightgear/flightgear",
+      "projectUrl": "https://www.flightgear.org/",
+      "shortDescription": "Free open-source civil flight simulator with hundreds of aircraft and worldwide scenery.",
+      "description": "FlightGear is a long-running open-source flight simulator for desktop computers. It offers realistic flight dynamics, a full 3D cockpit in many aircraft and hundreds of free aircraft to download. Scenery covers the whole world and can be streamed or installed region by region, from small airfields to large international airports. You can fly alone, online with other pilots, or with AI traffic and ATC-style scenarios. The latest stable release is 2024.1.7, with installers for Windows and macOS and an AppImage for Linux. It is free software under the GNU GPL and is built by a worldwide team of volunteers.",
+      "tags": [
+        "Simulation",
+        "Flight",
+        "Open World",
+        "Realistic",
+        "Multiplayer",
+        "Open Source",
+        "Free"
+      ],
+      "features": [
+        "Hundreds of free aircraft",
+        "Worldwide scenery, downloadable by region",
+        "Realistic flight dynamics and 3D cockpits",
+        "Online multiplayer and AI traffic",
+        "Joystick, yoke, rudder pedals and gamepad support"
+      ],
+      "controllerSupport": "full",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://mirrors.ibiblio.org/flightgear/ftp/release-2024.1/flightgear-2024.1.7-macos-universal.dmg",
+          "label": "FlightGear 2024.1.7 for macOS 11+ (universal .dmg)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://mirrors.ibiblio.org/flightgear/ftp/release-2024.1/flightgear-2024.1.7-windows-amd64.exe",
+          "label": "FlightGear 2024.1.7 for Windows 10/11 64-bit (.exe installer)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://mirrors.ibiblio.org/flightgear/ftp/release-2024.1/flightgear-2024.1.7-linux-amd64.AppImage",
+          "label": "FlightGear 2024.1.7 for Linux x86_64 (.AppImage)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/flightgear/icon.svg",
+      "cover": "art/flightgear/cover.svg",
+      "banner": "art/flightgear/banner.svg",
+      "screenshots": [
+        "art/flightgear/shot1.webp",
+        "art/flightgear/shot2.webp",
+        "art/flightgear/shot3.jpg"
+      ],
+      "licenseFile": "licenses/flightgear.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Download links are from the official flightgear.org/download/main-program page (official ibiblio mirror) and were verified with curl -sIL (200, correct content types). The flight manual notes that the main program needs the separate FlightGear data package, which the installer downloads on first run. Icon and screenshots are from flightgear.org. The licence file is COPYING from the official source tree, with a short notice header.",
+      "id": "store-flightgear",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "pioneer",
+      "name": "Pioneer",
+      "developer": "Pioneer Space Sim team",
+      "authors": "Pioneer development team (open-source contributors)",
+      "license": "GPL-3.0 (code); CC-BY-SA 3.0 (art and data)",
+      "licenseUrl": "https://github.com/pioneerspacesim/pioneer/tree/master/licenses",
+      "sourceUrl": "https://github.com/pioneerspacesim/pioneer",
+      "projectUrl": "https://pioneerspacesim.net/",
+      "shortDescription": "Open-ended space trading, exploration and combat sim set in a procedurally generated galaxy.",
+      "description": "Pioneer is a space adventure game set in the Milky Way at the turn of the 31st century. You start with a small ship and a little money, then choose your own path: trade cargo between stations, take courier and bounty missions, explore uncharted systems, or turn to piracy and smuggling. The galaxy is generated in code and holds millions of star systems, with planets you can land on and moons, gas giants and binary stars to fly past. Flight uses Newtonian physics, so planning burns and slingshots matter. It is single-player, free software under the GPL, and developed by an open community since 2008.",
+      "tags": [
+        "Space Sim",
+        "Exploration",
+        "Trading",
+        "Combat",
+        "Sandbox",
+        "Open Source",
+        "Free"
+      ],
+      "features": [
+        "Procedurally generated galaxy with millions of star systems",
+        "Land on planets and explore stations",
+        "Trading, mining, bounty hunting and piracy",
+        "Newtonian flight model and ship upgrades",
+        "Open-ended single-player campaign"
+      ],
+      "controllerSupport": "partial",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "pending",
+          "note": "No official macOS build is published for the current release (2026-09-07). Official downloads page: https://pioneerspacesim.net/page/download/ . Build from source with the instructions in COMPILING.txt: https://github.com/pioneerspacesim/pioneer."
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/pioneerspacesim/pioneer/releases/download/20260907/pioneer-20260907-win.exe",
+          "label": "Pioneer 2026-09-07 for Windows 64-bit (.exe installer, 543 MB)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://github.com/pioneerspacesim/pioneer/releases/download/20260907/Pioneer-x86_64.AppImage",
+          "label": "Pioneer 2026-09-07 for Linux x86_64 (.AppImage, 685 MB)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/pioneer/icon.svg",
+      "cover": "art/pioneer/cover.svg",
+      "banner": "art/pioneer/banner.svg",
+      "screenshots": [
+        "art/pioneer/shot1.jpg",
+        "art/pioneer/shot2.jpg",
+        "art/pioneer/shot3.jpg"
+      ],
+      "licenseFile": "licenses/pioneer.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "Windows and Linux links are the official GitHub release assets for release 20260907 and were verified with curl -sIL (200). A Linux .tar.gz build also exists in the same release. No macOS asset is published, so macOS is marked pending. Icon is the official badge-square.svg from the repository; screenshots are from pioneerspacesim.net/carousel. The licence file combines GPL-3.txt and CC-BY-SA-3.0.txt from the repository licenses/ folder with a notice header.",
+      "id": "store-pioneer",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "speed-dreams",
+      "name": "Speed Dreams",
+      "developer": "Speed Dreams team",
+      "authors": "Speed Dreams team and contributors (fork of TORCS)",
+      "license": "GPL-2.0 (code); Free Art License and CC-BY 4.0 (art and data)",
+      "licenseUrl": "https://forge.a-lec.org/speed-dreams/speed-dreams-code/src/branch/main/LICENSE",
+      "sourceUrl": "https://forge.a-lec.org/speed-dreams",
+      "projectUrl": "https://speed-dreams.net/",
+      "shortDescription": "Open-source motorsport simulator with realistic physics, many car classes and race tracks.",
+      "description": "Speed Dreams is a 3D open-source motorsport simulator and racing game that began as a fork of TORCS. It aims for realistic car physics and a wide range of racing categories, from 1960s grand prix cars and supercars to long-distance sportscars and pickup trucks. Dozens of tracks and car sets are included, with adjustable weather, multi-class races and several computer driver personalities. You can race in single-player championships and career mode or compare lap times through the online master server. The current release is 2.4.2, with a Windows installer, a Linux AppImage and a community Flatpak. Code is under the GNU GPL; artwork is under free art licenses.",
+      "tags": [
+        "Racing",
+        "Simulation",
+        "Motorsport",
+        "Multiplayer",
+        "Open Source",
+        "Free",
+        "3D"
+      ],
+      "features": [
+        "Realistic physics with tens of cars and tracks",
+        "Career mode and single race weekends",
+        "Real-time weather and multi-class races",
+        "Online master server for lap records",
+        "Wheel, joystick and gamepad support"
+      ],
+      "controllerSupport": "full",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "pending",
+          "note": "The official downloads page only offers an old 2.3.0 macOS package and says the newer port is unfinished; no verified macOS build exists for 2.4.2. Official downloads page: https://speed-dreams.net/en/downloads ."
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://files.speed-dreams.net/public/a0889d83e7686d564203f5ed8bf800f4",
+          "label": "Speed Dreams 2.4.2 for Windows (full installer .exe)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://files.speed-dreams.net/public/0fac144cd486607b52864ece2d3e513b",
+          "label": "Speed Dreams 2.4.2 for Linux x86_64 (.AppImage)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/speed-dreams/icon.png",
+      "cover": "art/speed-dreams/cover.svg",
+      "banner": "art/speed-dreams/banner.svg",
+      "screenshots": [
+        "art/speed-dreams/shot1.jpg",
+        "art/speed-dreams/shot2.jpg",
+        "art/speed-dreams/shot3.jpg"
+      ],
+      "licenseFile": "licenses/speed-dreams.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "The download URLs are the official links on speed-dreams.net/en/downloads. The host rejects HEAD requests with 404, so they were verified with a GET range request: both returned 206 and the payload starts as PE32 (Windows installer) and ELF 64-bit (Linux AppImage). The Linux AppImage also has an aarch64 build. macOS is pending. Icon and slides are from speed-dreams.net. Licence file has the official LICENSE (GPL-2) plus a notice about the free art licences.",
+      "id": "store-speed-dreams",
+      "kind": "store",
+      "free": true
+    },
+    {
+      "slug": "frozen-bubble",
+      "name": "Frozen Bubble",
+      "developer": "Guillaume Cottenceau (original); dchau360 (Frozen-Bubble: SDL3 port)",
+      "authors": "Guillaume Cottenceau and the Frozen Bubble contributors; SDL3 rewrite by dchau360",
+      "license": "GPL-2.0",
+      "licenseUrl": "https://github.com/kthakore/frozen-bubble/blob/master/COPYING",
+      "sourceUrl": "https://github.com/kthakore/frozen-bubble",
+      "projectUrl": "https://github.com/kthakore/frozen-bubble",
+      "shortDescription": "Colourful bubble-shooting puzzle classic with 100 levels, multiplayer and a level editor.",
+      "description": "Frozen Bubble is a cheerful puzzle game in the style of Puzzle Bobble, first released in 2002. You aim and shoot coloured bubbles from the bottom of the screen to make groups of three or more and clear every bubble on the board. The single-player game has 100 hand-made levels with penguin animations and music, and you can also play two-player duels or multiplayer games over a network. A built-in level editor lets you make and share your own puzzles. The original was written in Perl for Linux; the maintained downloads here are the free GPLv2 SDL3 rewrite by dchau360, which runs on Windows, macOS and Linux and keeps the same gameplay and network mode.",
+      "tags": [
+        "Puzzle",
+        "Arcade",
+        "Classic",
+        "Multiplayer",
+        "Local Multiplayer",
+        "Open Source",
+        "Free"
+      ],
+      "features": [
+        "100 single-player levels",
+        "Two-player and network multiplayer",
+        "Level editor for custom puzzles",
+        "Original music and sound effects",
+        "Colourful 2D penguin-themed graphics"
+      ],
+      "controllerSupport": "none",
+      "steamDeck": "unknown",
+      "downloads": {
+        "mac": {
+          "status": "verified",
+          "url": "https://github.com/dchau360/frozen-bubble-sdl3/releases/download/v2.4.175/frozen-bubble-macos-arm64.dmg",
+          "label": "Frozen-Bubble SDL3 v2.4.175 for macOS (Apple Silicon .dmg)",
+          "kind": "dmg"
+        },
+        "win": {
+          "status": "verified",
+          "url": "https://github.com/dchau360/frozen-bubble-sdl3/releases/download/v2.4.176/frozen-bubble-windows-setup.exe",
+          "label": "Frozen-Bubble SDL3 v2.4.176 for Windows (setup .exe)",
+          "kind": "exe"
+        },
+        "linux": {
+          "status": "verified",
+          "url": "https://github.com/dchau360/frozen-bubble-sdl3/releases/download/v2.4.176/frozen-bubble-linux-x86_64.AppImage",
+          "label": "Frozen-Bubble SDL3 v2.4.176 for Linux x86_64 (.AppImage)",
+          "kind": "appimage"
+        }
+      },
+      "icon": "art/frozen-bubble/icon.png",
+      "cover": "art/frozen-bubble/cover.svg",
+      "banner": "art/frozen-bubble/banner.svg",
+      "screenshots": [
+        "art/frozen-bubble/shot1.png",
+        "art/frozen-bubble/shot2.png",
+        "art/frozen-bubble/shot3.png"
+      ],
+      "licenseFile": "licenses/frozen-bubble.txt",
+      "verifiedAt": "2026-12-17",
+      "notes": "The original official site frozen-bubble.org is no longer controlled by the project (it redirected to an unrelated gambling domain on 2026-12-17), and the original game was Linux-only. The verified Windows/macOS/Linux downloads are the official release assets of the GPLv2 SDL3 rewrite by dchau360 (HEAD requests returned 200). The latest release v2.4.176 has no macOS asset, so macOS links to v2.4.175 (the last release with the arm64 .dmg). Original source: https://github.com/kthakore/frozen-bubble (GPL-2.0 COPYING included in the licence file). Icon and screenshots are from Wikimedia Commons (GPL, Frozen Bubble 2 screenshots).",
+      "id": "store-frozen-bubble",
+      "kind": "store",
+      "free": true
     }
-   },
-   "icon": "art/supertuxkart/icon.png",
-   "screenshots": [
-    "art/supertuxkart/shot1.jpg",
-    "art/supertuxkart/shot2.jpg",
-    "art/supertuxkart/shot3.jpg"
-   ],
-   "licenseFile": "licenses/supertuxkart.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Version 1.5 (GitHub release 1.5, 20 Oct 2025). Icon is the official logo from supertuxkart.net/assets/images/logo.png. Screenshots from the official gallery (STK1.3_1/2/4). License text is the official COPYING file from stk-code. Linux pending because official archive is .tar.gz, not a supported kind.",
-   "id": "store-supertuxkart",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "0ad",
-   "name": "0 A.D.",
-   "developer": "Wildfire Games",
-   "authors": "Wildfire Games, an international volunteer team of developers, artists and contributors",
-   "license": "GPL-2.0-or-later (code); CC-BY-SA 3.0 (artwork and audio)",
-   "licenseUrl": "https://play0ad.com/game-info/project-overview/",
-   "sourceUrl": "https://gitea.wildfiregames.com/0ad/0ad",
-   "projectUrl": "https://play0ad.com/",
-   "shortDescription": "Free open-source real-time strategy game of ancient warfare.",
-   "description": "0 A.D. is a free, open-source, historical real-time strategy game developed by Wildfire Games, a global team of volunteers. Lead one of more than a dozen ancient civilizations, from Carthage and Rome to Persia and the Celts, through four ages of technology. Build cities, gather resources, raise armies and command them in detailed battles across richly modelled terrain. It offers single-player skirmish and campaigns, online and LAN multiplayer, an in-game scenario editor and support for player-made mods. Work on 0 A.D. began in 2001, and Release 28 'Boiorix' (February 2026) is the first release without the alpha label.",
-   "tags": [
-    "Strategy",
-    "Real-time strategy",
-    "Historical",
-    "Ancient warfare",
-    "Multiplayer",
-    "Single-player",
-    "Open Source",
-    "Modding"
-   ],
-   "features": [
-    "More than a dozen playable civilizations",
-    "Single-player skirmish and campaigns",
-    "Online and LAN multiplayer",
-    "Scenario and map editor",
-    "Mod support",
-    "Detailed 3D graphics and animations"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://releases.wildfiregames.com/0ad-0.28.0-macos-aarch64.dmg",
-     "label": "0 A.D. Release 28 for macOS (Apple silicon, dmg)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://releases.wildfiregames.com/0ad-0.28.0-win64.exe",
-     "label": "0 A.D. Release 28 installer for 64-bit Windows",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://releases.wildfiregames.com/0ad-0.28.0-x86_64.AppImage",
-     "label": "0 A.D. Release 28 for Linux (AppImage, x86_64)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/0ad/icon.png",
-   "screenshots": [
-    "art/0ad/shot1.jpg",
-    "art/0ad/shot2.jpg",
-    "art/0ad/shot3.jpg"
-   ],
-   "licenseFile": "licenses/0ad.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Release 28: Boiorix (18 Feb 2026). Intel Mac dmg also published at https://releases.wildfiregames.com/0ad-0.28.0-macos-x86_64.dmg. Icon is the official apple-touch icon play0ad.com/img/icon.png. Screenshots from the official gallery page play0ad.com/media/screenshots/ (converted from webp 640x360). License text is LICENSE.txt from the official 0ad repo. Controller support is conventional keyboard and mouse only.",
-   "id": "store-0ad",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "wesnoth",
-   "name": "The Battle for Wesnoth",
-   "developer": "The Battle for Wesnoth project",
-   "authors": "David White (founding creator) and the Wesnoth community of contributors",
-   "license": "GPL-2.0-or-later (code and most assets; some art under CC-BY-SA)",
-   "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
-   "sourceUrl": "https://github.com/wesnoth/wesnoth",
-   "projectUrl": "https://wesnoth.org/",
-   "shortDescription": "Classic open-source turn-based fantasy strategy game.",
-   "description": "The Battle for Wesnoth is a free, open-source turn-based strategy game with a high fantasy theme. Command elven archers, dwarven warriors, mages and dragons across hex-based maps where terrain, time of day and unit abilities decide each fight. It ships with 17 single-player campaigns and more than 50 multiplayer maps, with over 200 unit types spread across seven major factions. Play the campaigns solo, challenge friends online, over a local network or hot-seat on one computer, and download hundreds of extra campaigns and eras from the official add-on server. The game is translated into more than 30 languages and includes a full map editor.",
-   "tags": [
-    "Strategy",
-    "Turn-based strategy",
-    "Fantasy",
-    "Single-player",
-    "Multiplayer",
-    "Modding",
-    "Open Source",
-    "Pixel art"
-   ],
-   "features": [
-    "17 single-player campaigns",
-    "Over 50 multiplayer maps",
-    "More than 200 unit types in seven factions",
-    "Online, LAN and hot-seat multiplayer",
-    "Built-in add-on server",
-    "Map editor",
-    "Translated into 30+ languages"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.8/Wesnoth_1.18.8.dmg/download",
-     "label": "The Battle for Wesnoth 1.18.8 for macOS (dmg)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.8/wesnoth-1.18.8-win64.exe/download",
-     "label": "The Battle for Wesnoth 1.18.8 installer for 64-bit Windows",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "flatpak",
-     "kind": "flatpak",
-     "ref": "org.wesnoth.Wesnoth",
-     "url": "https://flathub.org/apps/org.wesnoth.Wesnoth",
-     "label": "Official Flatpak (org.wesnoth.Wesnoth)"
-    }
-   },
-   "icon": "art/wesnoth/icon.png",
-   "screenshots": [
-    "art/wesnoth/shot1.jpg",
-    "art/wesnoth/shot2.jpg",
-    "art/wesnoth/shot3.jpg"
-   ],
-   "licenseFile": "licenses/wesnoth.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Stable branch 1.18.8 (download URLs from wiki.wesnoth.org/Download; SourceForge redirects verified 200: exe octet-stream, dmg apple-diskimage, tar.bz2 source archive). Icon is wesnoth.org/wesmere/img/apple-touch-icon.png (180x180). Screenshots from wesnoth.org/images/sshots/wesnoth-1.18.0-1..3.jpg. License text is the official COPYING file from wesnoth/wesnoth. Controller support is mouse and keyboard only.",
-   "id": "store-wesnoth",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "veloren",
-   "name": "Veloren",
-   "developer": "Veloren Project",
-   "authors": "The Veloren Project and its community contributors",
-   "license": "GPL-3.0-or-later (code); CC-BY-SA 4.0 (documentation)",
-   "licenseUrl": "https://gitlab.com/veloren/veloren/-/blob/master/LICENSE",
-   "sourceUrl": "https://gitlab.com/veloren/veloren",
-   "projectUrl": "https://veloren.net/",
-   "shortDescription": "Open-source multiplayer voxel RPG in a huge procedural world.",
-   "description": "Veloren is a free, open-source multiplayer action-adventure role-playing game set in an enormous procedurally generated fantasy world. Explore towering mountains, arid deserts, dense jungles and deep cave networks where every world is simulated as you play. Fight with swords, axes, bows and magic in fast-paced combat, craft equipment in towns, tame wild beasts as mounts and companions, and dive into dungeons to face fearsome bosses. Play alone or join multiplayer servers with friends, or host your own over a LAN. Veloren is written in Rust and is still in active development, so expect regular updates and occasional rough edges.",
-   "tags": [
-    "RPG",
-    "Action-adventure",
-    "Voxel",
-    "Open world",
-    "Multiplayer",
-    "Co-op",
-    "Open Source",
-    "Procedural"
-   ],
-   "features": [
-    "Procedurally generated open world",
-    "Online multiplayer and LAN servers",
-    "Fast-paced melee, ranged and magic combat",
-    "Dungeons, bosses and hideouts",
-    "Crafting and town NPCs",
-    "Mounts and animal companions",
-    "Weekly official builds"
-   ],
-   "controllerSupport": "partial",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://download.veloren.net/latest/macos/aarch64/weekly",
-     "label": "Veloren weekly build for macOS (Apple silicon, zip)",
-     "kind": "zip"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://download.veloren.net/latest/windows/x86_64/weekly",
-     "label": "Veloren weekly build for 64-bit Windows (zip)",
-     "kind": "zip"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://download.veloren.net/latest/linux/x86_64/weekly",
-     "label": "Veloren weekly build for Linux (x86_64, zip)",
-     "kind": "zip"
-    }
-   },
-   "icon": "art/veloren/icon.png",
-   "screenshots": [
-    "art/veloren/shot1.jpg",
-    "art/veloren/shot2.jpg",
-    "art/veloren/shot3.jpg"
-   ],
-   "licenseFile": "licenses/veloren.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Official direct links from veloren.net/download-other: download.veloren.net/latest/<os>/<arch>/weekly all verify 200 and redirect to dated GitHub release assets (current weekly 2026-12-04). Intel Mac build: .../macos/x86_64/weekly. Airshipper launcher links also verified: https://gitlab.com/veloren/airshipper/-/releases/permalink/latest/downloads/binaries/. Icon is veloren.net/images/Logo_Square.png (256x256). Screenshots are official images from veloren.net. License text is GPL-3.0 LICENSE plus a notice that README/docs are CC-BY-SA-4.0. Controller support is gamepad-partial per community reports; not verified in game.",
-   "id": "store-veloren",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "luanti",
-   "name": "Luanti (Minetest)",
-   "developer": "Luanti Team",
-   "authors": "Perttu Ahola (celeron55), the original creator, and Luanti contributors",
-   "license": "LGPL-2.1-or-later (engine code); CC-BY-SA 3.0 (media, with some components under other free licenses)",
-   "licenseUrl": "https://github.com/luanti-org/luanti/blob/master/LICENSE.txt",
-   "sourceUrl": "https://github.com/luanti-org/luanti",
-   "projectUrl": "https://www.luanti.org/",
-   "shortDescription": "Open-source voxel game engine and sandbox, formerly Minetest.",
-   "description": "Luanti, formerly known as Minetest, is a free and open-source voxel game engine and creation platform. It lets you explore blocky worlds in first person, mine and build, craft tools and survive, or jump into one of the many bundled and community games with completely different rules. You can play solo or join multiplayer servers, and because the whole platform is designed for modding, thousands of free mods, texture packs and games can be installed from inside the menu. It is lightweight, runs on Windows, macOS, Linux, BSD and Android, and uses a Lua scripting API that makes it easy to create your own worlds and game rules.",
-   "tags": [
-    "Sandbox",
-    "Voxel",
-    "Building",
-    "Survival",
-    "Multiplayer",
-    "Modding",
-    "Open Source",
-    "Game engine"
-   ],
-   "features": [
-    "Multiple built-in games including Minetest Game",
-    "Single-player and multiplayer servers",
-    "Large mod and texture pack library",
-    "Lua modding and game creation API",
-    "World and map tools",
-    "Runs on modest hardware",
-    "Available for desktop, mobile and BSD"
-   ],
-   "controllerSupport": "partial",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti_5.18.1_macos12.3_arm64.zip",
-     "label": "Luanti 5.18.1 for macOS 12.3+ (Apple silicon, signed app zip)",
-     "kind": "zip"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti-5.18.1.exe",
-     "label": "Luanti 5.18.1 installer for 64-bit Windows",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "flatpak",
-     "kind": "flatpak",
-     "ref": "org.luanti.luanti",
-     "url": "https://flathub.org/apps/org.luanti.luanti",
-     "label": "Official Flatpak (org.luanti.luanti)"
-    }
-   },
-   "icon": "art/luanti/icon.png",
-   "screenshots": [
-    "art/luanti/shot1.jpg",
-    "art/luanti/shot2.jpg",
-    "art/luanti/shot3.jpg"
-   ],
-   "licenseFile": "licenses/luanti.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Version 5.18.1 (GitHub release 5.18.1, 1 Dec 2026). Also official macOS Intel build: luanti_5.18.1_macos12.3_x86_64.zip; Windows portable zip: luanti-5.18.1-win64.zip. Icon is the official /media/favicon/192x192.png (icon.svg also saved in art dir but only the png is listed). Screenshots from official gallery luanti.org/media/gallery/1..3.jpg. License text combines the repo LICENSE.txt (media/code summary) with COPYING.LESSER (LGPL 2.1). Linux pending: official downloads are Flatpak, Snap and distro packages.",
-   "id": "store-luanti",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "openttd",
-   "name": "OpenTTD",
-   "developer": "OpenTTD Development Team",
-   "authors": "OpenTTD Development Team; original Transport Tycoon Deluxe by Chris Sawyer",
-   "license": "GPL-2.0 (code); OpenGFX graphics GPL-2.0, OpenSFX sounds CC-BY-SA-3.0",
-   "licenseUrl": "https://github.com/OpenTTD/OpenTTD/blob/master/COPYING.md",
-   "sourceUrl": "https://github.com/OpenTTD/OpenTTD",
-   "projectUrl": "https://www.openttd.org/",
-   "shortDescription": "Open-source transport tycoon simulation: build railways, roads, airports and shipping empires.",
-   "description": "OpenTTD is an open-source simulation game based on Transport Tycoon Deluxe, written by Chris Sawyer. Start a small transport company and grow it into an empire of trains, lorries, buses, ships and aircraft across a huge procedurally generated map. Manage stations, signals, timetables and finances while rival companies compete for the same cargo and passengers. A large modding community publishes NewGRFs, AI opponents, game scripts and scenarios, and a free OpenGFX graphics set is downloaded on first run so no original game files are needed. Play alone against computer companies or join multiplayer games over the internet or a local network. It runs on Windows, macOS and Linux.",
-   "tags": [
-    "Simulation",
-    "Transport",
-    "Strategy",
-    "Tycoon",
-    "Multiplayer",
-    "Open Source",
-    "Classic"
-   ],
-   "features": [
-    "Single-player and multiplayer (LAN, online, cross-platform)",
-    "Huge modding scene: NewGRFs, AI opponents, game scripts, scenarios",
-    "Free OpenGFX graphics, OpenSFX sounds and OpenMSX music",
-    "Runs on Windows, macOS and Linux",
-    "GPL-2.0 open-source code"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-macos-universal.dmg",
-     "label": "OpenTTD 15.3 for macOS (Intel and Apple Silicon, DMG)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-windows-win64.exe",
-     "label": "OpenTTD 15.3 for Windows 64-bit (installer)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-linux-generic-amd64.tar.xz",
-     "label": "OpenTTD 15.3 for Linux x86_64 (tar.xz)",
-     "kind": "tarxz"
-    }
-   },
-   "icon": "art/openttd/icon.svg",
-   "screenshots": [
-    "art/openttd/shot1.jpg",
-    "art/openttd/shot2.jpg",
-    "art/openttd/shot3.jpg"
-   ],
-   "licenseFile": "licenses/openttd.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "All three download URLs verified with HTTP range GET (206) on the official cdn.openttd.org release 15.3. Icon is the official OpenTTD logo SVG from github.com/OpenTTD/OpenTTD/media/openttd.svg. Screenshots from openttd.org/screenshots. COPYING.md copied from the official repository. OpenTTD needs a base graphics set; it offers to download OpenGFX on first run.",
-   "id": "store-openttd",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "endless-sky",
-   "name": "Endless Sky",
-   "developer": "Endless Sky contributors",
-   "authors": "Michael Zahniser and the Endless Sky contributors",
-   "license": "GPL-3.0-or-later (code); art and data under CC-BY-SA / public domain licenses (see license file)",
-   "licenseUrl": "https://github.com/endless-sky/endless-sky/blob/master/license.txt",
-   "sourceUrl": "https://github.com/endless-sky/endless-sky",
-   "projectUrl": "https://endless-sky.github.io/",
-   "shortDescription": "Open-source 2D space trading and combat game: explore a galaxy, fly ships, take sides in a war.",
-   "description": "Endless Sky is a 2D space trading and combat game inspired by the classic Escape Velocity series. Begin with a tiny shuttle and a handful of credits, then trade cargo, carry passengers, hunt pirates and take on missions to earn money for better ships and upgrades. Explore a large galaxy of human and alien star systems, each with its own ships, outfits and stories. Join a campaign and take sides in a civil war, or leave human space behind to meet alien cultures. The game is free, open source and community-built, with official releases for Windows, macOS and Linux and an active plugin scene.",
-   "tags": [
-    "Space",
-    "Exploration",
-    "Trading",
-    "Combat",
-    "Open World",
-    "2D",
-    "Open Source"
-   ],
-   "features": [
-    "Large hand-crafted galaxy with human and alien factions",
-    "Trade, passenger missions, piracy and bounty hunting",
-    "Buy and upgrade ships, weapons, engines and outfits",
-    "Story campaigns with branching choices",
-    "Plugin system for community content",
-    "Free and open source (GPL-3.0-or-later)"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/endless-sky/endless-sky/releases/download/v0.11.4/Endless-Sky-v0.11.4.dmg",
-     "label": "Endless Sky 0.11.4 for macOS (DMG)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/endless-sky/endless-sky/releases/download/v0.11.4/EndlessSky-v0.11.4-win64-setup.exe",
-     "label": "Endless Sky 0.11.4 for Windows 64-bit (installer)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://github.com/endless-sky/endless-sky/releases/download/v0.11.4/Endless_Sky-v0.11.4-x86_64.AppImage",
-     "label": "Endless Sky 0.11.4 for Linux x86_64 (AppImage)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/endless-sky/icon.png",
-   "screenshots": [
-    "art/endless-sky/shot1.jpg",
-    "art/endless-sky/shot2.jpg",
-    "art/endless-sky/shot3.jpg"
-   ],
-   "licenseFile": "licenses/endless-sky.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "All three official GitHub release assets for v0.11.4 verified (HTTP 200). license.txt copied from the official repo (GPL-3.0); individual art assets have their own free licenses listed in the repo's copyright file. Icon from the repo's icons/icon_256x256.png. Screenshots from endless-sky.github.io/images/introduction.",
-   "id": "store-endless-sky",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "openra",
-   "name": "OpenRA",
-   "developer": "OpenRA developers",
-   "authors": "OpenRA contributors; original Command & Conquer, Red Alert and Dune 2000 by Westwood Studios",
-   "license": "GPL-3.0-or-later (engine). Original game assets are not covered and are fetched separately under EA's Command & Conquer Modding Guidelines.",
-   "licenseUrl": "https://github.com/OpenRA/OpenRA/blob/bleed/COPYING",
-   "sourceUrl": "https://github.com/OpenRA/OpenRA",
-   "projectUrl": "https://www.openra.net/",
-   "shortDescription": "Open-source real-time strategy engine rebuilding Command & Conquer, Red Alert and Dune 2000 for modern systems.",
-   "description": "OpenRA is a free and open-source real-time strategy engine that rebuilds and modernises early Westwood classics: Command & Conquer: Tiberian Dawn, Command & Conquer: Red Alert and Dune 2000. It adds modern comforts such as attack-move, unit veterancy, fog of war, higher resolutions and improved controls, while keeping the fast classic gameplay. Play the updated campaigns solo, skirmish against AI, or fight other players online with full support for mods and custom maps. A Mod SDK lets the community build entirely new RTS games on the engine. The engine itself is GPL-3.0; the original game assets are downloaded or copied inside the game on first run and are not part of the engine license. It runs on Windows, macOS and Linux.",
-   "tags": [
-    "RTS",
-    "Strategy",
-    "Multiplayer",
-    "Classic",
-    "Moddable",
-    "Open Source",
-    "Retro"
-   ],
-   "features": [
-    "Three bundled mods: Tiberian Dawn, Red Alert and Dune 2000",
-    "Online multiplayer and AI skirmish",
-    "Updated campaigns with new objectives and difficulty levels",
-    "Custom maps and full mod support, plus a Mod SDK",
-    "Cross-platform: Windows, macOS and Linux",
-    "GPL-3.0 open-source engine"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-release-20250330.dmg",
-     "label": "OpenRA release-20250330 for macOS (DMG)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-release-20250330-x64.exe",
-     "label": "OpenRA release-20250330 for Windows 64-bit (installer)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-Red-Alert-x86_64.AppImage",
-     "label": "OpenRA release-20250330 Red Alert for Linux x86_64 (AppImage)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/openra/icon.png",
-   "screenshots": [
-    "art/openra/shot1.jpg",
-    "art/openra/shot2.jpg",
-    "art/openra/shot3.jpg"
-   ],
-   "licenseFile": "licenses/openra.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Official GitHub release assets for release-20250330 verified (HTTP 200). Linux entry is the official Red Alert AppImage; Tiberian Dawn and Dune 2000 AppImages are also published in the same release. Icon is the official Red Alert icon (packaging/artwork/ra_512x512.png) from the OpenRA repo. Screenshots are images from official OpenRA news posts on openra.net (Feb 2026). Engine license GPL-3.0 copied from the repo; first run downloads the original game assets.",
-   "id": "store-openra",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "warzone2100",
-   "name": "Warzone 2100",
-   "developer": "Warzone 2100 Project",
-   "authors": "Warzone 2100 Project; original game by Pumpkin Studios",
-   "license": "GPL-3.0-or-later with additional Section 7 terms (attribution and modified-version naming)",
-   "licenseUrl": "https://github.com/Warzone2100/warzone2100/blob/master/README-LICENSING.md",
-   "sourceUrl": "https://github.com/Warzone2100/warzone2100",
-   "projectUrl": "https://wz2100.net/",
-   "shortDescription": "Free open-source 3D real-time strategy: command The Project to rebuild the world after nuclear war.",
-   "description": "Warzone 2100 is a free, open-source 3D real-time strategy game originally released in 1999 and now maintained by the Warzone 2100 Project. Command the forces of The Project in a campaign to rebuild the world after nuclear missiles destroyed civilisation. Design and customise your own units from modular bodies, weapons, propulsion and sensors, and research a huge tech tree of more than 400 technologies. Build persistent bases, send away missions, and fight skirmish or online multiplayer battles for up to ten players. It features remastered graphics with OpenGL, OpenGL ES and Vulkan backends and cross-platform multiplayer on Windows, macOS and Linux. The whole game is free and open source under GPL-3.0-or-later with additional attribution terms.",
-   "tags": [
-    "RTS",
-    "Strategy",
-    "Sci-Fi",
-    "3D",
-    "Multiplayer",
-    "Base Building",
-    "Open Source"
-   ],
-   "features": [
-    "Remastered single-player campaign with persistent bases and away missions",
-    "Online multiplayer up to 10 players plus AI skirmish",
-    "Flexible unit designer and 400+ research technologies",
-    "Cross-platform multiplayer",
-    "OpenGL, OpenGL ES and Vulkan rendering",
-    "GPL-3.0-or-later open source"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://downloads.sourceforge.net/project/warzone2100/releases/4.7.0/warzone2100_macOS_universal.zip",
-     "label": "Warzone 2100 4.7.0 for macOS (Universal app bundle zip)",
-     "kind": "zip"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://downloads.sourceforge.net/project/warzone2100/releases/4.7.0/warzone2100_win_installer.exe",
-     "label": "Warzone 2100 4.7.0 for Windows (installer)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "kind": "deb",
-     "url": "https://downloads.sourceforge.net/project/warzone2100/releases/4.7.0/warzone2100_ubuntu24.04_amd64.deb",
-     "label": "Ubuntu 24.04+ .deb (also Flatpak net.wz2100.wz2100)"
-    }
-   },
-   "icon": "art/warzone2100/icon.png",
-   "screenshots": [
-    "art/warzone2100/shot1.jpg",
-    "art/warzone2100/shot2.jpg",
-    "art/warzone2100/shot3.jpg"
-   ],
-   "licenseFile": "licenses/warzone2100.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Verification: Windows .exe (HTTP 200) and macOS universal .zip (HTTP 206 via SourceForge mirror) verified; Ubuntu 24.04 .deb returned HTTP 200 but .deb is not a supported launcher kind, so the Linux slot is marked pending with the verified link. License = COPYING (GPL-3.0) plus COPYING.SECTION7 appended to licenses/warzone2100.txt, per README-LICENSING.md. Icon from the official repo icons/warzone2100.large.png. Screenshots from wz2100.net/img/screenshots; the third (wz2100-CAM_3A50) is a small 320x240 official shot.",
-   "id": "store-warzone2100",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "hedgewars",
-   "name": "Hedgewars",
-   "developer": "Hedgewars Project",
-   "authors": "Andrey Korotaev (unC0Rr) and Hedgewars contributors",
-   "license": "GPL-2.0 (code); images and sounds under GNU Free Documentation License 1.2 (see license file)",
-   "licenseUrl": "https://github.com/hedgewars/hw/blob/master/COPYING",
-   "sourceUrl": "https://github.com/hedgewars/hw",
-   "projectUrl": "https://www.hedgewars.org/",
-   "shortDescription": "Turn-based artillery comedy with pink hedgehogs, destructible terrain and hundreds of weapons.",
-   "description": "Hedgewars is a turn-based strategy, artillery and comedy game starring teams of pink hedgehogs with attitude. Take turns moving your hedgehogs around fully destructible 2D terrain and firing a huge arsenal of strange weapons, from bazookas and grenades to baseball bats, melons and exploding sheep. Play solo missions and challenges, hot-seat games with friends on one computer, or online multiplayer matches with up to eight teams. The game ships with many themes, forts, game modifiers and community-made content, and its Lua scripting lets players create their own missions and weapon packs. It is free software under the GPL v2 with artwork under the GNU FDL, available for Windows, macOS and Linux.",
-   "tags": [
-    "Artillery",
-    "Turn-Based",
-    "Strategy",
-    "Comedy",
-    "Multiplayer",
-    "2D",
-    "Open Source"
-   ],
-   "features": [
-    "Turn-based artillery battles with destructible terrain",
-    "Large arsenal of weapons and utilities",
-    "Single-player missions and challenges",
-    "Hot-seat and online multiplayer for up to eight teams",
-    "Many themes, forts and Lua-scripted community content",
-    "Free and open source (GPL-2.0)"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://hedgewars.org/download/releases/Hedgewars-1.0.0.dmg",
-     "label": "Hedgewars 1.0.0 for macOS 10.8+ 64-bit (DMG)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://hedgewars.org/download/releases/Hedgewars-1.0.0.exe",
-     "label": "Hedgewars 1.0.0 for Windows (installer)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "flatpak",
-     "kind": "flatpak",
-     "ref": "org.hedgewars.Hedgewars",
-     "url": "https://flathub.org/apps/org.hedgewars.Hedgewars",
-     "label": "Official Flatpak (org.hedgewars.Hedgewars)"
-    }
-   },
-   "icon": "art/hedgewars/icon.png",
-   "screenshots": [
-    "art/hedgewars/shot1.jpg",
-    "art/hedgewars/shot2.jpg",
-    "art/hedgewars/shot3.jpg"
-   ],
-   "licenseFile": "licenses/hedgewars.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Windows .exe and macOS .dmg verified (HTTP 200, correct content types) on hedgewars.org. Linux marked pending: no official binary; official Flatpak org.hedgewars.Hedgewars confirmed via Flathub API. Official download page notes Windows/macOS builds are 1.0.0 while source is 1.0.3 (crasher fix not yet built for Win/macOS). Icon from official repo project_files/promotional_art/Icon.png. Screenshots from hedgewars.org/images/screenshots (0.9.x gallery). COPYING from official GitHub mirror (GPL-2.0 plus FDL for art).",
-   "id": "store-hedgewars",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "freecol",
-   "name": "FreeCol",
-   "developer": "The FreeCol Team",
-   "authors": "The FreeCol Team and contributors (open-source community); inspired by Sid Meier's Colonization (MicroProse, 1994)",
-   "license": "GNU GPL v2 or later",
-   "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
-   "sourceUrl": "https://github.com/FreeCol/freecol",
-   "projectUrl": "https://freecol.org/",
-   "shortDescription": "A free, open-source turn-based strategy game in the spirit of Colonization: settle a new world and win independence.",
-   "description": "FreeCol is a free, open-source turn-based strategy game inspired by Sid Meier's Colonization. You land a small group of colonists on a new shore and must turn them into an independent nation: explore the map, found colonies, grow crops and build workshops, trade with the native peoples and with rival European powers, and manage taxes and the king's demands. When diplomacy fails you raise armies and a navy, fight for liberty, and try to win independence before the royal expeditionary force arrives to crush the rebellion. The game runs on Java and includes a map editor, multiple difficulty levels and translations, with both single-player and multiplayer modes.",
-   "tags": [
-    "Turn-Based Strategy",
-    "4X",
-    "Colonization",
-    "Historical",
-    "Single Player",
-    "Multiplayer",
-    "Java",
-    "Open Source"
-   ],
-   "features": [
-    "Explore, settle and develop a new world colony by colony",
-    "Trade, diplomacy, taxation and war against rival powers and the crown",
-    "Win independence before the royal expedition arrives",
-    "Map editor and multiple scenarios and difficulty levels",
-    "Single-player against AI and hot-seat or network multiplayer",
-    "Translated into many languages; runs on Java 21+"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://sourceforge.net/projects/freecol/files/freecol/freecol-1.2.0/FreeCol-1.2.0.dmg/download",
-     "label": "macOS 1.2.0 (Apple Silicon, Java included)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://sourceforge.net/projects/freecol/files/freecol/freecol-1.2.0/freecol-1.2.0-with-java.exe/download",
-     "label": "Windows 1.2.0 installer (Java included)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://sourceforge.net/projects/freecol/files/freecol/freecol-1.2.0/freecol-1.2.0.zip/download",
-     "label": "Linux / any OS 1.2.0 zip (needs Java 21+)",
-     "kind": "zip"
-    }
-   },
-   "icon": "art/freecol/icon.png",
-   "screenshots": [
-    "art/freecol/shot1.jpg",
-    "art/freecol/shot2.jpg",
-    "art/freecol/shot3.jpg"
-   ],
-   "licenseFile": "licenses/freecol.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "All three download links verified 2026-12-17 (HTTP 200 through SourceForge's mirror redirect). Linux has no native package: the official precompiled zip needs Java 21+ (https://adoptium.net/); an Intel Mac dmg (FreeCol-intel-1.2.0.dmg) is also on the official download page. Icon is FreeCol's official wordmark logo (600x89). Screenshots come from https://freecol.org/screenshots.html and were resized to 1280 px JPEG. LICENSE fetched from the official GitHub repo (GPL-2.0).",
-   "id": "store-freecol",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "unknown-horizons",
-   "name": "Unknown Horizons",
-   "developer": "The Unknown Horizons Team",
-   "authors": "The Unknown Horizons Developers (community project, 2008-present); built on the FIFE engine, with a Godot Engine port in progress",
-   "license": "GNU GPL v2 or later (code); CC-BY-SA 3.0 (most art and content)",
-   "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
-   "sourceUrl": "https://github.com/unknown-horizons/unknown-horizons",
-   "projectUrl": "https://unknown-horizons.org/",
-   "shortDescription": "An open-source real-time economy and city-building strategy game set in the age of discovery.",
-   "description": "Unknown Horizons is an open-source real-time economy simulation and city-building strategy game set in an age of discovery. You start with a single small settlement on an island and expand it into a wealthy colony: construct houses, production buildings and roads, keep your inhabitants supplied with food and goods, collect taxes and balance a deep economy. Trade with other settlements, sign treaties and use diplomacy to secure your position while you explore surrounding islands. The game uses an isometric 2D view with a freely rotating camera and is written in Python. Version 2019.1 is the latest playable release, built on the FIFE engine; a port to the Godot engine is in development and has no playable release yet.",
-   "tags": [
-    "Real-Time Strategy",
-    "City Builder",
-    "Economy",
-    "Trading",
-    "Isometric",
-    "Historical",
-    "Open Source"
-   ],
-   "features": [
-    "Build and grow a colony on islands from a single settlement",
-    "Deep production chains and supply needs for your inhabitants",
-    "Tax collection, trade and diplomacy with other settlements",
-    "Rotating isometric 2D map view",
-    "Open-source code (GPL) and freely licensed art (CC-BY-SA)",
-    "Godot engine port in development"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2014.1/Unknown-Horizons-2014.1.dmg",
-     "label": "macOS 2014.1 legacy build (last official Mac release)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
-     "label": "Windows 2019.1 installer",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "pending",
-     "note": "No official Linux binary for 2019.1. The official downloads page (https://unknown-horizons.org/downloads/) offers only a source archive (https://github.com/unknown-horizons/unknown-horizons/archive/refs/tags/2019.1.tar.gz) and most Linux distributions package Unknown Horizons."
-    }
-   },
-   "icon": "art/unknown-horizons/icon.svg",
-   "screenshots": [
-    "art/unknown-horizons/shot1.jpg",
-    "art/unknown-horizons/shot2.jpg",
-    "art/unknown-horizons/shot3.jpg"
-   ],
-   "licenseFile": "licenses/unknown-horizons.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Windows 2019.1 and macOS 2014.1 links verified 2026-12-17 (HTTP 200, GitHub release assets). macOS has only the older 2014.1 build officially; Windows is the current 2019.1 release. Linux is marked pending (no verified official binary). Icon is the official logo SVG from unknown-horizons.org. Screenshots come from https://unknown-horizons.org/media/ (one from the 2019.1 release and two from 2013.2) and were converted to 1280 px JPEG. License file fetched from the official repo (doc/LICENSE) and covers GPL-2.0+ code and CC-BY-SA content.",
-   "id": "store-unknown-horizons",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "widelands",
-   "name": "Widelands",
-   "developer": "The Widelands Development Team",
-   "authors": "The Widelands Development Team and contributors (Benedikt Straub and many others); inspired by The Settlers II (Blue Byte)",
-   "license": "GNU GPL v2 or later",
-   "licenseUrl": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
-   "sourceUrl": "https://github.com/widelands/widelands",
-   "projectUrl": "https://www.widelands.org/",
-   "shortDescription": "A free, open-source real-time strategy game with settlements, road networks, campaigns and online multiplayer.",
-   "description": "Widelands is a free, open-source real-time strategy game in the mould of The Settlers II, but bigger and deeper. You lead one of five tribes (Barbarians, Empire, Atlanteans, Frisians and Amazons) from a lone headquarters to a thriving territory by placing buildings, laying out roads and watching carriers move goods from one building to the next. The economy matters as much as the battlefield: bread, fish, iron, coal, tools and soldiers all travel along your roads, so a good road network wins wars. Playable tutorials, single-player campaigns, skirmishes against AI opponents, online multiplayer and a built-in map editor are included, plus an add-on manager for community maps, campaigns and tribes. Version 1.3.1 is the current stable release for Windows, macOS and Linux.",
-   "tags": [
-    "Real-Time Strategy",
-    "City Builder",
-    "Economy",
-    "Multiplayer",
-    "Campaigns",
-    "Fantasy",
-    "Open Source"
-   ],
-   "features": [
-    "Five playable tribes: Barbarians, Empire, Atlanteans, Frisians and Amazons",
-    "Single-player campaigns, tutorials and skirmishes against AI",
-    "Online multiplayer with a lobby and dedicated game servers",
-    "Add-on manager for community maps, campaigns, tribes and themes",
-    "Built-in map editor",
-    "Runs on Windows, macOS and Linux from one open codebase"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-macOS12_arm64.dmg",
-     "label": "macOS 12+ 1.3.1 (Apple Silicon)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-x64.exe",
-     "label": "Windows 64-bit 1.3.1 installer",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-x86_64.AppImage",
-     "label": "Linux 1.3.1 AppImage (64-bit)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/widelands/icon.png",
-   "screenshots": [
-    "art/widelands/shot1.jpg",
-    "art/widelands/shot2.png",
-    "art/widelands/shot3.png"
-   ],
-   "licenseFile": "licenses/widelands.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "All three downloads verified 2026-12-17 (HTTP 200, GitHub release assets for v1.3.1). An Intel Mac dmg (Widelands-1.3.1-macOS12_x86.dmg) and 32-bit/ARM Windows installers are also on the official download page https://www.widelands.org/wiki/Download/. Icon is the official wl-ico-128.png from the repo. Screenshots come from https://www.widelands.org/screenshots/. COPYING fetched from the official GitHub repo (GPL-2.0).",
-   "id": "store-widelands",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "xonotic",
-   "name": "Xonotic",
-   "developer": "Team Xonotic",
-   "authors": "Team Xonotic and contributors; powered by the DarkPlaces engine (derived from id Software's Quake engine)",
-   "license": "GNU GPL v3 or later (game code and assets); DarkPlaces engine under GPL v2 or later",
-   "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
-   "sourceUrl": "https://gitlab.com/xonotic/xonotic",
-   "projectUrl": "https://xonotic.org/",
-   "shortDescription": "A free and fast arena-style first-person shooter with crisp movement and a wide array of weapons.",
-   "description": "Xonotic is a free and fast arena-style first-person shooter with crisp, skill-based movement and an arsenal of distinctive weapons. It mixes classic arena shooting with modern ideas: rocket jumps, blaster and laser duels, power-ups and game modes such as Deathmatch, Capture the Flag, Onslaught, Instagib and more. You can play offline against adjustable AI bots, or join online servers with active stats tracking. Because it is built on the free DarkPlaces engine, it runs on Windows, macOS and Linux, needs no installation (unzip and play), and can be modified, remapped and re-skinned by the community. Xonotic is released under the GNU GPL v3 or later and will always be free.",
-   "tags": [
-    "First-Person Shooter",
-    "Arena Shooter",
-    "Multiplayer",
-    "Fast-Paced",
-    "Competitive",
-    "Modding",
-    "Open Source"
-   ],
-   "features": [
-    "Fast arena movement and a varied weapon arsenal",
-    "Game modes including Deathmatch, Capture the Flag, Onslaught and Instagib",
-    "Offline play against adjustable AI bots",
-    "Online servers with player statistics",
-    "No installation needed: unzip the universal package and run",
-    "Open source and highly moddable (maps, models, game modes)"
-   ],
-   "controllerSupport": "partial",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
-     "label": "Xonotic 0.8.6 universal zip (Linux / Windows / macOS, 1.2 GiB)",
-     "kind": "zip"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
-     "label": "Xonotic 0.8.6 universal zip (Linux / Windows / macOS, 1.2 GiB)",
-     "kind": "zip"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
-     "label": "Xonotic 0.8.6 universal zip (Linux / Windows / macOS, 1.2 GiB)",
-     "kind": "zip"
-    }
-   },
-   "icon": "art/xonotic/icon.svg",
-   "screenshots": [
-    "art/xonotic/shot1.jpg",
-    "art/xonotic/shot2.jpg",
-    "art/xonotic/shot3.jpg"
-   ],
-   "licenseFile": "licenses/xonotic.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Xonotic ships one universal zip for all three platforms, so all three download entries use the same URL; verified 2026-12-17 (HTTP 200, application/zip). Other official mirrors and Flatpak/Snap packages are listed at https://xonotic.org/download. Gamepad/joystick input is supported by the engine but keyboard and mouse are the intended controls, hence 'partial'. Icon is the official Xonotic logo SVG. Screenshots come from https://xonotic.org/static/img/screenshot1..3.jpg. COPYING fetched from the official repo (GPLv3+ for Xonotic, GPLv2+ for DarkPlaces).",
-   "id": "store-xonotic",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "bzflag",
-   "name": "BZFlag",
-   "developer": "BZFlag-Dev",
-   "authors": "Tim Riker (original author, 1993) and the BZFlag contributors",
-   "license": "LGPL v2.1 or MPL v2.0 (dual-licensed, at your option)",
-   "licenseUrl": "https://www.mozilla.org/en-US/MPL/2.0/",
-   "sourceUrl": "https://github.com/BZFlag-Dev/bzflag",
-   "projectUrl": "https://www.bzflag.org/",
-   "shortDescription": "A free, open-source multiplayer 3D tank battle game built around capture the flag.",
-   "description": "BZFlag is a free, open-source multiplayer 3D tank battle game built around capture the flag. It began in 1993 as an SGI Irix game by Tim Riker and has been developed by the BZFlag community ever since. Two teams (red and green) plus a rogue team of tanks fight across hundreds of player-made maps, hunting for special flags that grant powers such as laser, guided missile, shield, stealth, wings or rapid fire. It runs on Windows, macOS and Linux, and players can join public servers or host a local game, filling empty spots with computer-controlled robot tanks. The package includes tools for making your own maps, and the source code is released under the LGPL or MPL.",
-   "tags": [
-    "Tank Battle",
-    "Capture the Flag",
-    "Multiplayer",
-    "3D",
-    "Arcade",
-    "Online",
-    "Open Source"
-   ],
-   "features": [
-    "Team-based capture the flag on public and private servers",
-    "Special flags that grant powers such as laser, guided missile, shield and stealth",
-    "Hundreds of community maps plus map-making tools",
-    "Local play and robot tanks to fill teams",
-    "Cross-platform: Windows, macOS and Linux (Flatpak/Snap)",
-    "Dual-licensed open source (LGPL 2.1 or MPL 2.0)"
-   ],
-   "controllerSupport": "partial",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://download.bzflag.org/bzflag/macos/2.4.32/BZFlag-2.4.32-macOS.zip",
-     "label": "macOS 10.13+ 2.4.32 (Universal)",
-     "kind": "zip"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://download.bzflag.org/bzflag/windows/2.4.32/bzflag-2.4.32.exe",
-     "label": "Windows 7+ 2.4.32 installer",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "flatpak",
-     "kind": "flatpak",
-     "ref": "org.bzflag.BZFlag",
-     "url": "https://flathub.org/apps/org.bzflag.BZFlag",
-     "label": "Official Flatpak (org.bzflag.BZFlag)"
-    }
-   },
-   "icon": "art/bzflag/icon.svg",
-   "screenshots": [
-    "art/bzflag/shot1.jpg",
-    "art/bzflag/shot2.jpg",
-    "art/bzflag/shot3.jpg"
-   ],
-   "licenseFile": "licenses/bzflag.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Windows 2.4.32 and macOS 2.4.32 links verified 2026-12-17 (HTTP 200). Linux is marked pending because the official site distributes Linux builds only through Flatpak and Snap. Dual license: COPYING (MPL 2.0 notice) is in licenses/bzflag.txt and the LGPL 2.1 text is in licenses/bzflag-lgpl.txt. Icon is the official BZFlag logo SVG. Screenshots are official gameplay screenshots from https://www.bzflag.org/media/ (resized to 1280 px JPEG). Joystick/gamepad input is supported (release notes mention joystick axis scaling and rumble) but keyboard and mouse are standard, hence 'partial'.",
-   "id": "store-bzflag",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "teeworlds",
-   "name": "Teeworlds",
-   "developer": "Teeworlds team",
-   "authors": "Magnus Auvinen (original author) and the Teeworlds contributors",
-   "license": "zlib (code); CC-BY-SA 3.0 (game data)",
-   "licenseUrl": "https://github.com/teeworlds/teeworlds/blob/master/license.txt",
-   "sourceUrl": "https://github.com/teeworlds/teeworlds",
-   "projectUrl": "https://www.teeworlds.com/",
-   "shortDescription": "Fast 2D multiplayer arena shooter with grappling hooks, up to 16 players per server.",
-   "description": "Teeworlds is a free online multiplayer shooter with a retro 2D look and very responsive controls. You play as a small round character who runs, jumps, swings with a grappling hook and fires a wide choice of weapons. Servers hold up to 16 players and offer modes such as Team Deathmatch, Capture The Flag, Deathmatch and race maps. The community shares thousands of custom maps and game types, and the game ships with an in-game server browser and a map editor. It runs on Windows, macOS and Linux, and it is small, light and works well even on older computers.",
-   "tags": [
-    "Shooter",
-    "Multiplayer",
-    "2D Platformer",
-    "Retro",
-    "Arena",
-    "Open Source",
-    "Free"
-   ],
-   "features": [
-    "Online multiplayer for up to 16 players",
-    "Team Deathmatch, Capture The Flag and Deathmatch",
-    "Grappling-hook movement and many weapons",
-    "Built-in server browser and map editor",
-    "Community maps and game types"
-   ],
-   "controllerSupport": "partial",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/teeworlds/teeworlds/releases/download/0.7.5/teeworlds-0.7.5-osx.dmg",
-     "label": "Teeworlds 0.7.5 for macOS (.dmg)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/teeworlds/teeworlds/releases/download/0.7.5/teeworlds-0.7.5-win64.zip",
-     "label": "Teeworlds 0.7.5 for Windows 64-bit (.zip)",
-     "kind": "zip"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://github.com/teeworlds/teeworlds/releases/download/0.7.5/teeworlds-0.7.5-linux_x86_64.tar.gz",
-     "label": "Teeworlds 0.7.5 for Linux x86_64 (.tar.gz)",
-     "kind": "zip"
-    }
-   },
-   "icon": "art/teeworlds/icon.png",
-   "screenshots": [
-    "art/teeworlds/shot1.png",
-    "art/teeworlds/shot2.png",
-    "art/teeworlds/shot3.png"
-   ],
-   "licenseFile": "licenses/teeworlds.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "All three links are the official GitHub release assets of 0.7.5, verified with curl -sIL (200). The official icon is the wide Teeworlds wordmark (/images/twlogo.png, 483x98) because no square icon file is offered on the site. Screenshots are from teeworlds.com. Joystick input exists in 0.7 but menus need keyboard/mouse, so controllerSupport is partial.",
-   "id": "store-teeworlds",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "flightgear",
-   "name": "FlightGear",
-   "developer": "FlightGear team",
-   "authors": "David Murr (founder) and the FlightGear contributors",
-   "license": "GPL-2.0-or-later",
-   "licenseUrl": "https://www.flightgear.org/about/license/",
-   "sourceUrl": "https://gitlab.com/flightgear/flightgear",
-   "projectUrl": "https://www.flightgear.org/",
-   "shortDescription": "Free open-source civil flight simulator with hundreds of aircraft and worldwide scenery.",
-   "description": "FlightGear is a long-running open-source flight simulator for desktop computers. It offers realistic flight dynamics, a full 3D cockpit in many aircraft and hundreds of free aircraft to download. Scenery covers the whole world and can be streamed or installed region by region, from small airfields to large international airports. You can fly alone, online with other pilots, or with AI traffic and ATC-style scenarios. The latest stable release is 2024.1.7, with installers for Windows and macOS and an AppImage for Linux. It is free software under the GNU GPL and is built by a worldwide team of volunteers.",
-   "tags": [
-    "Simulation",
-    "Flight",
-    "Open World",
-    "Realistic",
-    "Multiplayer",
-    "Open Source",
-    "Free"
-   ],
-   "features": [
-    "Hundreds of free aircraft",
-    "Worldwide scenery, downloadable by region",
-    "Realistic flight dynamics and 3D cockpits",
-    "Online multiplayer and AI traffic",
-    "Joystick, yoke, rudder pedals and gamepad support"
-   ],
-   "controllerSupport": "full",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://mirrors.ibiblio.org/flightgear/ftp/release-2024.1/flightgear-2024.1.7-macos-universal.dmg",
-     "label": "FlightGear 2024.1.7 for macOS 11+ (universal .dmg)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://mirrors.ibiblio.org/flightgear/ftp/release-2024.1/flightgear-2024.1.7-windows-amd64.exe",
-     "label": "FlightGear 2024.1.7 for Windows 10/11 64-bit (.exe installer)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://mirrors.ibiblio.org/flightgear/ftp/release-2024.1/flightgear-2024.1.7-linux-amd64.AppImage",
-     "label": "FlightGear 2024.1.7 for Linux x86_64 (.AppImage)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/flightgear/icon.svg",
-   "screenshots": [
-    "art/flightgear/shot1.webp",
-    "art/flightgear/shot2.webp",
-    "art/flightgear/shot3.jpg"
-   ],
-   "licenseFile": "licenses/flightgear.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Download links are from the official flightgear.org/download/main-program page (official ibiblio mirror) and were verified with curl -sIL (200, correct content types). The flight manual notes that the main program needs the separate FlightGear data package, which the installer downloads on first run. Icon and screenshots are from flightgear.org. The licence file is COPYING from the official source tree, with a short notice header.",
-   "id": "store-flightgear",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "pioneer",
-   "name": "Pioneer",
-   "developer": "Pioneer Space Sim team",
-   "authors": "Pioneer development team (open-source contributors)",
-   "license": "GPL-3.0 (code); CC-BY-SA 3.0 (art and data)",
-   "licenseUrl": "https://github.com/pioneerspacesim/pioneer/tree/master/licenses",
-   "sourceUrl": "https://github.com/pioneerspacesim/pioneer",
-   "projectUrl": "https://pioneerspacesim.net/",
-   "shortDescription": "Open-ended space trading, exploration and combat sim set in a procedurally generated galaxy.",
-   "description": "Pioneer is a space adventure game set in the Milky Way at the turn of the 31st century. You start with a small ship and a little money, then choose your own path: trade cargo between stations, take courier and bounty missions, explore uncharted systems, or turn to piracy and smuggling. The galaxy is generated in code and holds millions of star systems, with planets you can land on and moons, gas giants and binary stars to fly past. Flight uses Newtonian physics, so planning burns and slingshots matter. It is single-player, free software under the GPL, and developed by an open community since 2008.",
-   "tags": [
-    "Space Sim",
-    "Exploration",
-    "Trading",
-    "Combat",
-    "Sandbox",
-    "Open Source",
-    "Free"
-   ],
-   "features": [
-    "Procedurally generated galaxy with millions of star systems",
-    "Land on planets and explore stations",
-    "Trading, mining, bounty hunting and piracy",
-    "Newtonian flight model and ship upgrades",
-    "Open-ended single-player campaign"
-   ],
-   "controllerSupport": "partial",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "pending",
-     "note": "No official macOS build is published for the current release (2026-09-07). Official downloads page: https://pioneerspacesim.net/page/download/ . Build from source with the instructions in COMPILING.txt: https://github.com/pioneerspacesim/pioneer."
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/pioneerspacesim/pioneer/releases/download/20260907/pioneer-20260907-win.exe",
-     "label": "Pioneer 2026-09-07 for Windows 64-bit (.exe installer, 543 MB)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://github.com/pioneerspacesim/pioneer/releases/download/20260907/Pioneer-x86_64.AppImage",
-     "label": "Pioneer 2026-09-07 for Linux x86_64 (.AppImage, 685 MB)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/pioneer/icon.svg",
-   "screenshots": [
-    "art/pioneer/shot1.jpg",
-    "art/pioneer/shot2.jpg",
-    "art/pioneer/shot3.jpg"
-   ],
-   "licenseFile": "licenses/pioneer.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "Windows and Linux links are the official GitHub release assets for release 20260907 and were verified with curl -sIL (200). A Linux .tar.gz build also exists in the same release. No macOS asset is published, so macOS is marked pending. Icon is the official badge-square.svg from the repository; screenshots are from pioneerspacesim.net/carousel. The licence file combines GPL-3.txt and CC-BY-SA-3.0.txt from the repository licenses/ folder with a notice header.",
-   "id": "store-pioneer",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "speed-dreams",
-   "name": "Speed Dreams",
-   "developer": "Speed Dreams team",
-   "authors": "Speed Dreams team and contributors (fork of TORCS)",
-   "license": "GPL-2.0 (code); Free Art License and CC-BY 4.0 (art and data)",
-   "licenseUrl": "https://forge.a-lec.org/speed-dreams/speed-dreams-code/src/branch/main/LICENSE",
-   "sourceUrl": "https://forge.a-lec.org/speed-dreams",
-   "projectUrl": "https://speed-dreams.net/",
-   "shortDescription": "Open-source motorsport simulator with realistic physics, many car classes and race tracks.",
-   "description": "Speed Dreams is a 3D open-source motorsport simulator and racing game that began as a fork of TORCS. It aims for realistic car physics and a wide range of racing categories, from 1960s grand prix cars and supercars to long-distance sportscars and pickup trucks. Dozens of tracks and car sets are included, with adjustable weather, multi-class races and several computer driver personalities. You can race in single-player championships and career mode or compare lap times through the online master server. The current release is 2.4.2, with a Windows installer, a Linux AppImage and a community Flatpak. Code is under the GNU GPL; artwork is under free art licenses.",
-   "tags": [
-    "Racing",
-    "Simulation",
-    "Motorsport",
-    "Multiplayer",
-    "Open Source",
-    "Free",
-    "3D"
-   ],
-   "features": [
-    "Realistic physics with tens of cars and tracks",
-    "Career mode and single race weekends",
-    "Real-time weather and multi-class races",
-    "Online master server for lap records",
-    "Wheel, joystick and gamepad support"
-   ],
-   "controllerSupport": "full",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "pending",
-     "note": "The official downloads page only offers an old 2.3.0 macOS package and says the newer port is unfinished; no verified macOS build exists for 2.4.2. Official downloads page: https://speed-dreams.net/en/downloads ."
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://files.speed-dreams.net/public/a0889d83e7686d564203f5ed8bf800f4",
-     "label": "Speed Dreams 2.4.2 for Windows (full installer .exe)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://files.speed-dreams.net/public/0fac144cd486607b52864ece2d3e513b",
-     "label": "Speed Dreams 2.4.2 for Linux x86_64 (.AppImage)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/speed-dreams/icon.png",
-   "screenshots": [
-    "art/speed-dreams/shot1.jpg",
-    "art/speed-dreams/shot2.jpg",
-    "art/speed-dreams/shot3.jpg"
-   ],
-   "licenseFile": "licenses/speed-dreams.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "The download URLs are the official links on speed-dreams.net/en/downloads. The host rejects HEAD requests with 404, so they were verified with a GET range request: both returned 206 and the payload starts as PE32 (Windows installer) and ELF 64-bit (Linux AppImage). The Linux AppImage also has an aarch64 build. macOS is pending. Icon and slides are from speed-dreams.net. Licence file has the official LICENSE (GPL-2) plus a notice about the free art licences.",
-   "id": "store-speed-dreams",
-   "kind": "store",
-   "free": true
-  },
-  {
-   "slug": "frozen-bubble",
-   "name": "Frozen Bubble",
-   "developer": "Guillaume Cottenceau (original); dchau360 (Frozen-Bubble: SDL3 port)",
-   "authors": "Guillaume Cottenceau and the Frozen Bubble contributors; SDL3 rewrite by dchau360",
-   "license": "GPL-2.0",
-   "licenseUrl": "https://github.com/kthakore/frozen-bubble/blob/master/COPYING",
-   "sourceUrl": "https://github.com/kthakore/frozen-bubble",
-   "projectUrl": "https://github.com/kthakore/frozen-bubble",
-   "shortDescription": "Colourful bubble-shooting puzzle classic with 100 levels, multiplayer and a level editor.",
-   "description": "Frozen Bubble is a cheerful puzzle game in the style of Puzzle Bobble, first released in 2002. You aim and shoot coloured bubbles from the bottom of the screen to make groups of three or more and clear every bubble on the board. The single-player game has 100 hand-made levels with penguin animations and music, and you can also play two-player duels or multiplayer games over a network. A built-in level editor lets you make and share your own puzzles. The original was written in Perl for Linux; the maintained downloads here are the free GPLv2 SDL3 rewrite by dchau360, which runs on Windows, macOS and Linux and keeps the same gameplay and network mode.",
-   "tags": [
-    "Puzzle",
-    "Arcade",
-    "Classic",
-    "Multiplayer",
-    "Local Multiplayer",
-    "Open Source",
-    "Free"
-   ],
-   "features": [
-    "100 single-player levels",
-    "Two-player and network multiplayer",
-    "Level editor for custom puzzles",
-    "Original music and sound effects",
-    "Colourful 2D penguin-themed graphics"
-   ],
-   "controllerSupport": "none",
-   "steamDeck": "unknown",
-   "downloads": {
-    "mac": {
-     "status": "verified",
-     "url": "https://github.com/dchau360/frozen-bubble-sdl3/releases/download/v2.4.175/frozen-bubble-macos-arm64.dmg",
-     "label": "Frozen-Bubble SDL3 v2.4.175 for macOS (Apple Silicon .dmg)",
-     "kind": "dmg"
-    },
-    "win": {
-     "status": "verified",
-     "url": "https://github.com/dchau360/frozen-bubble-sdl3/releases/download/v2.4.176/frozen-bubble-windows-setup.exe",
-     "label": "Frozen-Bubble SDL3 v2.4.176 for Windows (setup .exe)",
-     "kind": "exe"
-    },
-    "linux": {
-     "status": "verified",
-     "url": "https://github.com/dchau360/frozen-bubble-sdl3/releases/download/v2.4.176/frozen-bubble-linux-x86_64.AppImage",
-     "label": "Frozen-Bubble SDL3 v2.4.176 for Linux x86_64 (.AppImage)",
-     "kind": "appimage"
-    }
-   },
-   "icon": "art/frozen-bubble/icon.png",
-   "screenshots": [
-    "art/frozen-bubble/shot1.png",
-    "art/frozen-bubble/shot2.png",
-    "art/frozen-bubble/shot3.png"
-   ],
-   "licenseFile": "licenses/frozen-bubble.txt",
-   "verifiedAt": "2026-12-17",
-   "notes": "The original official site frozen-bubble.org is no longer controlled by the project (it redirected to an unrelated gambling domain on 2026-12-17), and the original game was Linux-only. The verified Windows/macOS/Linux downloads are the official release assets of the GPLv2 SDL3 rewrite by dchau360 (HEAD requests returned 200). The latest release v2.4.176 has no macOS asset, so macOS links to v2.4.175 (the last release with the arm64 .dmg). Original source: https://github.com/kthakore/frozen-bubble (GPL-2.0 COPYING included in the licence file). Icon and screenshots are from Wikimedia Commons (GPL, Frozen Bubble 2 screenshots).",
-   "id": "store-frozen-bubble",
-   "kind": "store",
-   "free": true
-  }
- ]
+  ]
 }

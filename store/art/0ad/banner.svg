@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="0ad banner art">
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a120c"/><stop offset="0.45" stop-color="#7a2f1c"/><stop offset="0.8" stop-color="#d9853f"/><stop offset="1" stop-color="#f2c06a"/></linearGradient><rect width="1280" height="720" fill="url(#sky)"/><circle cx="921.5999999999999" cy="374.40000000000003" r="324" fill="url(#sunG)"/><circle cx="921.5999999999999" cy="374.40000000000003" r="50.400000000000006" fill="#ffe9a8"/><radialGradient id="sunG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0.8"/><stop offset="0.4" stop-color="#ffb347" stop-opacity="0.35"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g fill="#3a1a12" opacity=".8"><rect x="76.8" y="360" width="64" height="172.79999999999998"/><rect x="153.6" y="345.59999999999997" width="64" height="187.20000000000002"/><rect x="230.39999999999998" y="360" width="64" height="172.79999999999998"/><rect x="38.4" y="338.4" width="281.6" height="25.200000000000003"/><rect x="1011.2" y="360" width="64" height="172.79999999999998"/><rect x="1088" y="345.59999999999997" width="64" height="187.20000000000002"/><rect x="972.8" y="338.4" width="256" height="25.200000000000003"/></g><path d="M0 532.8 Q320 503.99999999999994 640 532.8 T1280 518.4 L1280 720 L0 720 Z" fill="#3a1c11"/><path d="M0 604.8 Q384 576 768 612 T1280 597.6 L1280 720 L0 720 Z" fill="#22100a"/>
+<radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="1280" height="720" fill="url(#vg)"/>
+<g transform="translate(900 380) scale(1.42)"><g>
+    <circle cx="-52" cy="30" r="86" fill="#8a3a20" stroke="#c9a45c" stroke-width="8"/><circle cx="-52" cy="30" r="58" fill="none" stroke="#c9a45c" stroke-width="4" opacity=".7"/>
+    <circle cx="-52" cy="30" r="22" fill="#c9a45c"/><path d="M-52 -22 L-40 18 L-52 30 L-64 18 Z" fill="#ffe2a0" opacity=".8"/>
+    <g stroke="#3a2414" stroke-width="10" stroke-linecap="round"><line x1="-90" y1="150" x2="120" y2="-150"/><line x1="120" y1="150" x2="-40" y2="-60"/></g>
+    <path d="M120 -170 L100 -140 L132 -128 L112 -104 L142 -96 L96 -96 L106 -124 L78 -130 L102 -150 Z" fill="#ffe2a0"/>
+    <path d="M-40 -110 Q-10 -186 48 -150 Q82 -128 66 -90 Q44 -60 -8 -70 Q-42 -76 -40 -110 Z" fill="url(#bronze)"/>
+    <defs><linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset="0.5" stop-color="#c9a45c"/><stop offset="1" stop-color="#7a5320"/></linearGradient></defs>
+    <path d="M-24 -130 Q6 -178 40 -140 Q54 -116 34 -98" fill="none" stroke="#fff3cf" stroke-width="5" opacity=".45"/>
+    <path d="M-46 -112 Q-10 -108 16 -78 L2 -58 Q-28 -80 -52 -94 Z" fill="#1c0d08" opacity=".85"/>
+    <circle cx="44" cy="-116" r="6" fill="#1c0d08"/>
+    <rect x="-16" y="-100" width="84" height="12" rx="4" fill="#6b3a1e" transform="rotate(22)"/>
+  </g></g>
+</svg>

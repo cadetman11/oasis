@@ -308,5 +308,22 @@
   "downloads.resumeAll": "Продолжить все",
   "downloads.queuePos": "Очередь {n}",
   "settings.overlayLimits": "Оверлей — отдельное окно. Он не может показываться поверх игр в полноэкранном режиме и читать частоту кадров игры.",
-  "settings.overlayShortcutBusy": "Сочетание клавиш оверлея занято другой программой. Используйте кнопку «Открыть оверлей»."
+  "settings.overlayShortcutBusy": "Сочетание клавиш оверлея занято другой программой. Используйте кнопку «Открыть оверлей».",
+  "store.featured": "Рекомендуем",
+  "store.prev": "Назад",
+  "store.next": "Далее",
+  "store.seeAll": "Показать все",
+  "store.backShop": "Назад к витрине магазина",
+  "store.row.free": "Бесплатные с открытым кодом",
+  "store.row.racing": "Гонки",
+  "store.row.strategy": "Стратегии",
+  "store.row.space": "Космос",
+  "store.row.flying": "Полёты",
+  "store.row.arcade": "Аркады и вечеринки",
+  "game.notPlayed": "Ещё не запускали",
+  "game.scoreLabel": "Оценка {score} ({count})",
+  "game.noReviews": "Пока нет отзывов",
+  "library.viewGrid": "Сетка",
+  "library.viewList": "Список",
+  "library.showMore": "Показать ещё (осталось {n})"
 }

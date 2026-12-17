@@ -256,3 +256,30 @@ Rockstar Launcher and Nintendo eShop:
   (`tests/ui/shoot.js`), 6 overlay screenshots (`tests/ui/overlay-shot.js`), 11-language check with
   0 problems, no console errors. Not run: Electron window and real overlay over a game (no display
   in the build machine), installers on real Windows/Mac, physical controller.
+
+## Look and feel round (round 7)
+
+- **Cover art:** every store game (20) has a hand-drawn SVG cover (600x800) and a wide banner
+  (1280x720) in `store/art/<slug>/cover.svg` and `banner.svg`, in that game's own colours and
+  motif. Road to Jerusalem and Age of Sail get matching covers in `app/ui/art/covers/` and keep
+  their Caravan bans. `tools/make-cover-art.js` redraws all 42 files. No bitmaps, no borrowed logos.
+  `store/games.json` lists `cover` and `banner`; the catalogue, server store API and launcher use
+  them.
+- **Store shopfront:** featured hero carousel (5 picks, Prev / Next / dots, changes every 8 s) and
+  shelves: Free and open source, Racing, Strategy, Space, Flying, Arcade and party, each with
+  See all, then a grid of portrait cover cards. Tag chips and search still filter the full grid.
+- **Home:** Caravan hero, "Start here" when nothing is installed, Your games, Jump back in, Saved
+  views, What's new, then store picks as wide banner cards. It reads as a library page, not a shop.
+- **Game page:** first screen has the wide banner, cover thumb, title, studio, badges, one big
+  Play or Install button, platform marks, score badge (loaded from reviews) and play time, at
+  normal and small windows.
+- **Library:** Grid / List toggle (saved in localStorage), portrait covers in the grid, cover
+  thumbs in the list, paged rendering (48 at a time) with a Show more button. A 200-game mock
+  library renders first page in about 10 ms and stays readable.
+- **Screenshots:** 86 shots (`tests/ui/shoot.js`) at 1280x820, 940x620 and 1920x1080. First pass
+  showed three weak things: tiles too wide (2-4 per row), external games with no cover sitting in
+  tall empty art boxes, and "IN DEVELOPMENT" breaking in narrow tiles. Fixed with tighter grids
+  (`.libgrid` 150px, `.grid` 180px), a matching portrait icon fallback and a no-wrap badge.
+- **Checks:** `node tests/run-tests.js` 32 passed, 0 failed; `tests/ui/lang-check.js` 11 languages
+  0 problems; shoot 86 shots, no console errors. Not run: Electron window, installers on real
+  Windows/Mac, physical controller.

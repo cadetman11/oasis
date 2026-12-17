@@ -308,5 +308,22 @@
   "downloads.resumeAll": "המשך הכול",
   "downloads.queuePos": "תור {n}",
   "settings.overlayLimits": "השכבה היא חלון נפרד. היא לא יכולה להופיע מעל משחקים במסך מלא או לקרוא את קצב הפריימים של המשחק.",
-  "settings.overlayShortcutBusy": "תוכנה אחרת משתמשת בקיצור של השכבה. השתמשו בכפתור פתיחת השכבה."
+  "settings.overlayShortcutBusy": "תוכנה אחרת משתמשת בקיצור של השכבה. השתמשו בכפתור פתיחת השכבה.",
+  "store.featured": "מומלץ",
+  "store.prev": "הקודם",
+  "store.next": "הבא",
+  "store.seeAll": "הצג הכול",
+  "store.backShop": "חזרה לחזית החנות",
+  "store.row.free": "חינמי וקוד פתוח",
+  "store.row.racing": "מירוצים",
+  "store.row.strategy": "אסטרטגיה",
+  "store.row.space": "חלל",
+  "store.row.flying": "תעופה",
+  "store.row.arcade": "ארקייד ומסיבות",
+  "game.notPlayed": "טרם שוחק",
+  "game.scoreLabel": "ציון {score} ({count})",
+  "game.noReviews": "אין עדיין ביקורות",
+  "library.viewGrid": "תצוגת רשת",
+  "library.viewList": "תצוגת רשימה",
+  "library.showMore": "הצג עוד (נותרו {n})"
 }

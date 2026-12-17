@@ -308,5 +308,22 @@
   "downloads.resumeAll": "Resume all",
   "downloads.queuePos": "Queue {n}",
   "settings.overlayLimits": "The overlay is a separate window. It cannot draw over fullscreen games or read a game's frame rate.",
-  "settings.overlayShortcutBusy": "Another program is using the overlay shortcut. Use the Open overlay button instead."
+  "settings.overlayShortcutBusy": "Another program is using the overlay shortcut. Use the Open overlay button instead.",
+  "store.featured": "Featured",
+  "store.prev": "Previous",
+  "store.next": "Next",
+  "store.seeAll": "See all",
+  "store.backShop": "Back to the store front",
+  "store.row.free": "Free and open source",
+  "store.row.racing": "Racing",
+  "store.row.strategy": "Strategy",
+  "store.row.space": "Space",
+  "store.row.flying": "Flying",
+  "store.row.arcade": "Arcade and party",
+  "game.notPlayed": "Not played yet",
+  "game.scoreLabel": "Score {score} ({count})",
+  "game.noReviews": "No reviews yet",
+  "library.viewGrid": "Grid view",
+  "library.viewList": "List view",
+  "library.showMore": "Show more ({n} left)"
 }

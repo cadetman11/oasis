@@ -308,5 +308,22 @@
   "downloads.resumeAll": "Riprendi tüttu",
   "downloads.queuePos": "Còa {n}",
   "settings.overlayLimits": "L'overlay u l'é ina finèstra separâ. U no pö comparì sùra i zöghi a schermu intregh ni lèze u frame rate du zögu.",
-  "settings.overlayShortcutBusy": "In àutru programa u dòvra a scurtatöia de l'overlay. Dòvra u butùn Àrvi overlay."
+  "settings.overlayShortcutBusy": "In àutru programa u dòvra a scurtatöia de l'overlay. Dòvra u butùn Àrvi overlay.",
+  "store.featured": "In evidensa",
+  "store.prev": "Precedente",
+  "store.next": "Successivo",
+  "store.seeAll": "Vedi tüttu",
+  "store.backShop": "Torna a-a vetrinn-a",
+  "store.row.free": "Gràtis e open source",
+  "store.row.racing": "Còrse",
+  "store.row.strategy": "Strategia",
+  "store.row.space": "Spàssiu",
+  "store.row.flying": "Vôu",
+  "store.row.arcade": "Arcade e festa",
+  "game.notPlayed": "Ancón zöugòu",
+  "game.scoreLabel": "Vòtu {score} ({count})",
+  "game.noReviews": "Ancón nisciunn-a recensciùn",
+  "library.viewGrid": "Vista grìggia",
+  "library.viewList": "Vista lista",
+  "library.showMore": "Móstra atri ({n} restæ)"
 }

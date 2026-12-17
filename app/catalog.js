@@ -28,7 +28,7 @@ function storeGame(g) {
     tags: g.tags || [], features: g.features || [], license: g.license, licenseUrl: g.licenseUrl,
     projectUrl: g.projectUrl, sourceUrl: g.sourceUrl, controllerSupport: g.controllerSupport || 'unknown',
     steamDeck: g.steamDeck || 'unknown', downloads, icon: asset(g.icon), screenshots: (g.screenshots || []).map(asset),
-    art: asset(g.icon), licenseFile: asset(g.licenseFile), free: true, by: 'Oasis Store', verifiedAt: g.verifiedAt, notes: g.notes || '',
+    art: asset(g.icon), cover: asset(g.cover || g.icon), banner: asset(g.banner || g.cover || g.icon), licenseFile: asset(g.licenseFile), free: true, by: 'Oasis Store', verifiedAt: g.verifiedAt, notes: g.notes || '',
   };
 }
 function list() { return load().map(storeGame); }

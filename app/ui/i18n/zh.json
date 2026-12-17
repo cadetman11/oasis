@@ -308,5 +308,22 @@
   "downloads.resumeAll": "全部继续",
   "downloads.queuePos": "队列 {n}",
   "settings.overlayLimits": "叠加层是独立窗口。它不能显示在全屏游戏之上，也不能读取游戏的帧率。",
-  "settings.overlayShortcutBusy": "其他程序正在使用叠加层快捷键。请改用“打开叠加层”按钮。"
+  "settings.overlayShortcutBusy": "其他程序正在使用叠加层快捷键。请改用“打开叠加层”按钮。",
+  "store.featured": "精选",
+  "store.prev": "上一个",
+  "store.next": "下一个",
+  "store.seeAll": "查看全部",
+  "store.backShop": "返回商店首页",
+  "store.row.free": "免费开源",
+  "store.row.racing": "竞速",
+  "store.row.strategy": "策略",
+  "store.row.space": "太空",
+  "store.row.flying": "飞行",
+  "store.row.arcade": "街机与派对",
+  "game.notPlayed": "尚未游玩",
+  "game.scoreLabel": "评分 {score}（{count}）",
+  "game.noReviews": "暂无评价",
+  "library.viewGrid": "网格视图",
+  "library.viewList": "列表视图",
+  "library.showMore": "显示更多（还剩 {n} 个）"
 }

@@ -308,5 +308,22 @@
   "downloads.resumeAll": "すべて再開",
   "downloads.queuePos": "待ち {n}",
   "settings.overlayLimits": "オーバーレイは別ウィンドウです。フルスクリーンゲームの上に表示したり、ゲームのフレームレートを読んだりはできません。",
-  "settings.overlayShortcutBusy": "別のプログラムがオーバーレイのショートカットを使っています。「オーバーレイを開く」ボタンを使ってください。"
+  "settings.overlayShortcutBusy": "別のプログラムがオーバーレイのショートカットを使っています。「オーバーレイを開く」ボタンを使ってください。",
+  "store.featured": "注目",
+  "store.prev": "前へ",
+  "store.next": "次へ",
+  "store.seeAll": "すべて見る",
+  "store.backShop": "ストアの店頭に戻る",
+  "store.row.free": "無料・オープンソース",
+  "store.row.racing": "レース",
+  "store.row.strategy": "ストラテジー",
+  "store.row.space": "宇宙",
+  "store.row.flying": "フライト",
+  "store.row.arcade": "アーケードとパーティー",
+  "game.notPlayed": "まだプレイしていません",
+  "game.scoreLabel": "スコア {score}（{count}）",
+  "game.noReviews": "レビューはまだありません",
+  "library.viewGrid": "グリッド表示",
+  "library.viewList": "リスト表示",
+  "library.showMore": "さらに表示（残り {n} 件）"
 }

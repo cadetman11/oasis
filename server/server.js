@@ -394,7 +394,7 @@ route('GET', /^\/api\/oasis\/store$/, async (req, res) => {
   const games = (catalog().games || []).map(g => ({
     ...g,
     downloadsCount: db.downloads[g.id]?.total || 0,
-    iconUrl: '/store/' + g.icon, screenshotUrls: (g.screenshots || []).map(s => '/store/' + s),
+    iconUrl: '/store/' + g.icon, coverUrl: g.cover ? '/store/' + g.cover : '/store/' + g.icon, bannerUrl: g.banner ? '/store/' + g.banner : '', screenshotUrls: (g.screenshots || []).map(s => '/store/' + s),
     licenseText: readLicense(g.licenseFile),
   }));
   ok(res, { updated: catalog().updated, games });

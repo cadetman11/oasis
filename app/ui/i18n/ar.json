@@ -308,5 +308,22 @@
   "downloads.resumeAll": "استئناف الكل",
   "downloads.queuePos": "الطابور {n}",
   "settings.overlayLimits": "التراكب نافذة منفصلة. لا يمكنه الظهور فوق الألعاب بملء الشاشة ولا قراءة معدل إطارات اللعبة.",
-  "settings.overlayShortcutBusy": "برنامج آخر يستخدم اختصار التراكب. استخدم زر فتح التراكب بدلاً منه."
+  "settings.overlayShortcutBusy": "برنامج آخر يستخدم اختصار التراكب. استخدم زر فتح التراكب بدلاً منه.",
+  "store.featured": "مميّز",
+  "store.prev": "السابق",
+  "store.next": "التالي",
+  "store.seeAll": "عرض الكل",
+  "store.backShop": "العودة إلى واجهة المتجر",
+  "store.row.free": "مجاني ومفتوح المصدر",
+  "store.row.racing": "سباقات",
+  "store.row.strategy": "استراتيجية",
+  "store.row.space": "الفضاء",
+  "store.row.flying": "طيران",
+  "store.row.arcade": "أركيد وحفلات",
+  "game.notPlayed": "لم تُلعب بعد",
+  "game.scoreLabel": "النتيجة {score} ({count})",
+  "game.noReviews": "لا توجد مراجعات بعد",
+  "library.viewGrid": "عرض شبكي",
+  "library.viewList": "عرض قائمة",
+  "library.showMore": "عرض المزيد (بقي {n})"
 }

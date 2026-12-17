@@ -308,5 +308,22 @@
   "downloads.resumeAll": "Alle fortsetzen",
   "downloads.queuePos": "Warteschlange {n}",
   "settings.overlayLimits": "Das Overlay ist ein eigenes Fenster. Es kann nicht über Vollbildspielen erscheinen und nicht die Bildrate des Spiels lesen.",
-  "settings.overlayShortcutBusy": "Ein anderes Programm nutzt das Overlay-Kürzel. Nutze stattdessen die Schaltfläche Overlay öffnen."
+  "settings.overlayShortcutBusy": "Ein anderes Programm nutzt das Overlay-Kürzel. Nutze stattdessen die Schaltfläche Overlay öffnen.",
+  "store.featured": "Empfohlen",
+  "store.prev": "Zurück",
+  "store.next": "Weiter",
+  "store.seeAll": "Alle ansehen",
+  "store.backShop": "Zurück zur Store-Front",
+  "store.row.free": "Kostenlos und Open Source",
+  "store.row.racing": "Rennspiele",
+  "store.row.strategy": "Strategie",
+  "store.row.space": "Weltraum",
+  "store.row.flying": "Fliegen",
+  "store.row.arcade": "Arcade und Party",
+  "game.notPlayed": "Noch nicht gespielt",
+  "game.scoreLabel": "Wertung {score} ({count})",
+  "game.noReviews": "Noch keine Bewertungen",
+  "library.viewGrid": "Rasteransicht",
+  "library.viewList": "Listenansicht",
+  "library.showMore": "Mehr anzeigen (noch {n})"
 }

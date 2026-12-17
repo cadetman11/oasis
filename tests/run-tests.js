@@ -52,6 +52,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const want of ['supertuxkart', '0 a.d.', 'battle for wesnoth', 'veloren', 'luanti', 'openttd', 'endless sky', 'openra', 'warzone 2100', 'hedgewars', 'freecol', 'unknown horizons', 'widelands', 'xonotic', 'bzflag', 'teeworlds', 'flightgear', 'pioneer', 'speed dreams', 'frozen bubble']) assert.ok(names.includes(want), 'missing game ' + want);
   });
 
+  await test('round 7: every store game and Caravan title has a hand-drawn SVG cover and wide banner', () => {
+    const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'store/games.json'), 'utf8'));
+    for (const g of cat.games) {
+      for (const [field, w, h] of [['cover', 600, 800], ['banner', 1280, 720]]) {
+        const rel = g[field];
+        assert.ok(rel && rel.endsWith('.svg'), g.slug + ' ' + field + ' path');
+        const text = fs.readFileSync(path.join(ROOT, 'store', rel), 'utf8');
+        assert.ok(text.startsWith('<svg') && text.includes(`viewBox="0 0 ${w} ${h}"`), g.slug + ' ' + field + ' viewBox');
+        assert.ok(text.length > 1500, g.slug + ' ' + field + ' has real drawing');
+        assert.ok(!/<image\b|href="http/.test(text), g.slug + ' ' + field + ' uses no borrowed bitmaps');
+      }
+    }
+    for (const [name, label] of [['jerusalem', 'dome'], ['age-of-sail', 'ship']]) {
+      const text = fs.readFileSync(path.join(ROOT, 'app/ui/art/covers', name + '.svg'), 'utf8');
+      assert.ok(text.startsWith('<svg') && text.includes('viewBox="0 0 600 800"'), name + ' cover');
+      const banner = fs.readFileSync(path.join(ROOT, 'app/ui/art/banners', name + '.svg'), 'utf8');
+      assert.ok(banner.includes('viewBox="0 0 1280 720"'), name + ' banner');
+      assert.ok(banner.length > 3000 && text.length > 1500, name + ' art detail');
+    }
+  });
   await test('translation files: 11 languages, same keys, same placeholders', () => {
     const dir = path.join(ROOT, 'app/ui/i18n');
     const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'));

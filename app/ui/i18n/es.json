@@ -308,5 +308,22 @@
   "downloads.resumeAll": "Reanudar todo",
   "downloads.queuePos": "Cola {n}",
   "settings.overlayLimits": "La superposición es una ventana aparte. No puede mostrarse sobre juegos a pantalla completa ni leer la tasa de fotogramas del juego.",
-  "settings.overlayShortcutBusy": "Otro programa usa el atajo de la superposición. Usa el botón Abrir superposición."
+  "settings.overlayShortcutBusy": "Otro programa usa el atajo de la superposición. Usa el botón Abrir superposición.",
+  "store.featured": "Destacado",
+  "store.prev": "Anterior",
+  "store.next": "Siguiente",
+  "store.seeAll": "Ver todo",
+  "store.backShop": "Volver a la tienda",
+  "store.row.free": "Gratis y de código abierto",
+  "store.row.racing": "Carreras",
+  "store.row.strategy": "Estrategia",
+  "store.row.space": "Espacio",
+  "store.row.flying": "Vuelo",
+  "store.row.arcade": "Arcade y fiesta",
+  "game.notPlayed": "Aún no jugado",
+  "game.scoreLabel": "Puntuación {score} ({count})",
+  "game.noReviews": "Aún no hay reseñas",
+  "library.viewGrid": "Vista de cuadrícula",
+  "library.viewList": "Vista de lista",
+  "library.showMore": "Mostrar más (quedan {n})"
 }

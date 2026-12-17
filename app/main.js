@@ -30,12 +30,12 @@ const BUILT_IN = [
     blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.',
     description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.',
     tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], controllerSupport: 'partial', steamDeck: 'unknown',
-    art: 'art/jerusalem.svg', banner: 'art/banners/jerusalem.svg', license: 'Caravan Games', licenseFile: 'Caravan Games studio game' },
+    art: 'art/jerusalem.svg', cover: 'art/covers/jerusalem.svg', banner: 'art/banners/jerusalem.svg', license: 'Caravan Games', licenseFile: 'Caravan Games studio game' },
   { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', url: '', offline: false, flagship: true, studio: 'Caravan Games',
     blurb: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.',
     description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.',
     tags: ['Naval', 'Adventure', 'Open World', 'In development', 'Caravan Games'], controllerSupport: 'unknown', steamDeck: 'unknown',
-    art: 'art/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', license: 'Caravan Games', licenseFile: 'Caravan Games studio game' },
+    art: 'art/age-of-sail.svg', cover: 'art/covers/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', license: 'Caravan Games', licenseFile: 'Caravan Games studio game' },
   { id: 'casino', kind: 'web', name: 'Play Chip Casino', url: (LEGACY || config.OLD_LIVE) + '/', offline: false, needsNet: true, studio: 'Caravan Games',
     blurb: 'Cards, tables, races, poker and more with pretend chips, never real money. Shared with friends, so it needs the internet.',
     description: 'Cards, tables, races, poker and more with pretend chips, never real money. Play Chip Casino is shared with friends, so it needs the internet.', tags: ['Casino', 'Cards', 'Multiplayer', 'Free'], controllerSupport: 'none', steamDeck: 'unknown',
@@ -241,7 +241,7 @@ function uiGame(g) {
   const busyText = busy.get(g.id) || (job ? ({ queued: 'In the download queue', downloading: 'Downloading', paused: 'Download paused' }[job.state] || '') : '');
   const sl = storeLib[g.id];
   const base = {
-    id: g.id, kind: g.kind, name: g.name, art: g.art || g.icon || 'art/other.svg', icon: g.icon || g.art || '', banner: g.banner || '',
+    id: g.id, kind: g.kind, name: g.name, art: g.art || g.icon || 'art/other.svg', icon: g.icon || g.art || '', cover: g.cover || (g.kind === 'store' ? g.art : '') || '', banner: g.banner || (g.kind === 'store' ? g.cover : '') || '',
     blurb: g.blurb || g.shortDescription || '', description: g.description || '', tags: g.tags || [], builtIn: BUILT_IN.some(b => b.id === g.id),
     flagship: !!g.flagship, studio: g.studio || '', source: g.source || (g.kind === 'store' ? 'oasis' : 'oasis'), needsNet: !!g.needsNet,
     installed: g.kind === 'store' ? !!(sl && sl.run) : g.kind === 'external' ? true : !!library[g.id],

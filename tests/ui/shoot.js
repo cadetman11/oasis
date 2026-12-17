@@ -20,10 +20,10 @@ const server = http.createServer((req, res) => {
 });
 
 const catalog = JSON.parse(fs.readFileSync(path.join(REPO, 'store/games.json'), 'utf8')).games;
-const store = catalog.map(g => ({ ...g, art: '/store/' + g.icon, icon: '/store/' + g.icon, screenshots: g.screenshots.map(s => '/store/' + s), licenseFile: '', downloadInfo: g.downloads.linux, downloadAvailable: g.downloads.linux.status === 'verified', inLibrary: false, downloadState: '', description: g.description, shortDescription: g.shortDescription, blurb: g.shortDescription }));
+const store = catalog.map(g => ({ ...g, art: '/store/' + g.icon, icon: '/store/' + g.icon, cover: '/store/' + g.cover, banner: '/store/' + g.banner, screenshots: g.screenshots.map(s => '/store/' + s), licenseFile: '', downloadInfo: g.downloads.linux, downloadAvailable: g.downloads.linux.status === 'verified', inLibrary: false, downloadState: '', description: g.description, shortDescription: g.shortDescription, blurb: g.shortDescription }));
 const studio = [
-  { id: 'jerusalem', kind: 'web', name: 'Road to Jerusalem', flagship: true, studio: 'Caravan Games', blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.', description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.', tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], builtIn: true, added: true, installed: true, art: 'art/jerusalem.svg', banner: 'art/banners/jerusalem.svg', size: 0, controllerSupport: 'partial', steamDeck: 'unknown', seconds: 4320, lastPlayed: 1797000000, source: 'oasis' },
-  { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', flagship: true, studio: 'Caravan Games', blurb: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.', description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.', tags: ['Naval', 'Adventure', 'Open World', 'In development'], builtIn: true, added: true, installed: false, art: 'art/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', size: 0, controllerSupport: 'unknown', steamDeck: 'unknown', seconds: 0, source: 'oasis' },
+  { id: 'jerusalem', kind: 'web', name: 'Road to Jerusalem', flagship: true, studio: 'Caravan Games', blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.', description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.', tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], builtIn: true, added: true, installed: true, art: 'art/jerusalem.svg', cover: 'art/covers/jerusalem.svg', banner: 'art/banners/jerusalem.svg', size: 0, controllerSupport: 'partial', steamDeck: 'unknown', seconds: 4320, lastPlayed: 1797000000, source: 'oasis' },
+  { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', flagship: true, studio: 'Caravan Games', blurb: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.', description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.', tags: ['Naval', 'Adventure', 'Open World', 'In development'], builtIn: true, added: true, installed: false, art: 'art/age-of-sail.svg', cover: 'art/covers/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', size: 0, controllerSupport: 'unknown', steamDeck: 'unknown', seconds: 0, source: 'oasis' },
 ];
 const storeGames = ['store-supertuxkart', 'store-openttd', 'store-0ad'].map(id => { const g = store.find(x => x.id === id); return { ...g, kind: 'store', name: g.name, blurb: g.shortDescription, builtIn: false, added: true, installed: id === 'store-openttd', source: 'oasis', downloadState: id === 'store-openttd' ? 'installed' : 'added', run: id === 'store-openttd' ? { type: 'run' } : null, seconds: id === 'store-openttd' ? 5400 : 0, lastPlayed: 1797000000, size: id === 'store-openttd' ? 520000000 : id === 'store-supertuxkart' ? 450000000 : 190000000 }; });
 const external = [
@@ -92,6 +92,11 @@ const mock = `
       if (what === 'downloadPauseAll') { jobs.forEach(j => { if (['downloading', 'queued'].includes(j.state)) j.state = 'paused'; }); st.downloads = jobs.map(j => ({ ...j })); return stateOut(); }
       if (what === 'downloadResumeAll') { jobs.forEach(j => { if (j.state === 'paused') j.state = 'queued'; }); st.downloads = jobs.map(j => ({ ...j })); return stateOut(); }
       if (what === 'downloadsClear') { for (let i = jobs.length - 1; i >= 0; i--) if (['done', 'error'].includes(jobs[i].state)) jobs.splice(i, 1); st.downloads = jobs.map(j => ({ ...j })); return stateOut(); }
+      if (what === 'manyGames') {
+        const names = ['Desert', 'Harbor', 'Sky', 'Night', 'Gold'];
+        st.games = Array.from({ length: 200 }, (_, i) => ({ id: 'many-' + i, kind: i % 3 === 0 ? 'store' : i % 3 === 1 ? 'external' : 'program', name: 'Game Title ' + String(i + 1).padStart(3, '0') + ' — ' + names[i % 5], developer: 'Studio ' + ((i % 9) + 1), art: store[i % 20].cover, cover: store[i % 20].cover, blurb: '', description: '', tags: ['Adventure'], builtIn: false, added: true, installed: i % 4 === 0, controllerSupport: i % 2 ? 'full' : 'none', steamDeck: 'unknown', seconds: (i * 137) % 9000, lastPlayed: 1797000000 - i * 1000, size: 1000000 * (i + 1), source: 'steam', downloadState: '' }));
+        return stateOut();
+      }
       if (what === 'queueJobs') {
         jobs.length = 0;
         jobs.push(
@@ -390,6 +395,73 @@ const mock = `
   console.log('SAVED VIEW opened:', await ap.locator('#view h1').innerText(), 'chips:', (await ap.locator('.chips .chip').allInnerTexts()).slice(0, 5).join(' | '));
   console.log('shot', '70-saved-view-open.png'); await ap.screenshot({ path: path.join(OUT, '70-saved-view-open.png') });
   await fCtx.close();
+  // round 7: shopfront, game pages, library grid/list and a 200-game library
+  const rCtx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const rp = await rCtx.newPage(); rp.setDefaultTimeout(8000);
+  rp.on('pageerror', e => { errors.push('R7 PAGEERROR ' + e.message); console.log('R7 PAGEERROR', e.message); });
+  rp.on('console', m => { if (m.type() === 'error') { errors.push('R7 CONSOLE ' + m.text().slice(0, 200)); console.log('R7 CONSOLE', m.text().slice(0, 300)); } });
+  await rp.addInitScript({ content: mock });
+  await rp.goto('http://127.0.0.1:8890/app/ui/index.html'); await rp.waitForTimeout(500);
+  await rp.fill('#name', 'lincoln'); await rp.fill('#password', 'caravan123'); await rp.click('#signButton');
+  await rp.waitForSelector('#shell:not([hidden])'); await rp.waitForTimeout(500);
+  await rp.click('.flagship-card'); await rp.waitForTimeout(600);
+  const firstScreen = async pg => pg.evaluate(() => { const bar = document.querySelector('.gamebar'); const r = bar && bar.getBoundingClientRect(); return { barVisible: !!r && r.bottom <= innerHeight, barBottom: r ? Math.round(r.bottom) : null, h: innerHeight }; });
+  console.log('GAME jerusalem first screen:', JSON.stringify(await firstScreen(rp)), 'score:', await rp.locator('.gamebar .scorebadge').innerText().catch(() => 'none'), 'plats:', await rp.locator('.gamebar .plat.on').count());
+  console.log('shot', '80-game-jerusalem.png'); await rp.screenshot({ path: path.join(OUT, '80-game-jerusalem.png') });
+  await rp.click('.backbtn'); await rp.waitForTimeout(350);
+  await rp.click('.navbtn:has-text("Home")'); await rp.waitForTimeout(450);
+  await rp.click('.hero-side'); await rp.waitForTimeout(700);
+  console.log('GAME age-of-sail first screen:', JSON.stringify(await firstScreen(rp)));
+  console.log('shot', '81-game-age-of-sail.png'); await rp.screenshot({ path: path.join(OUT, '81-game-age-of-sail.png') });
+  await rp.click('.backbtn'); await rp.waitForTimeout(350);
+  await rp.click('.navbtn:has-text("Store")'); await rp.waitForTimeout(700);
+  console.log('SHOP hero:', await rp.locator('.shophero h2').innerText(), 'rows:', (await rp.locator('.shoprow h2').allInnerTexts()).join(' | '));
+  console.log('shot', '71-store-front.png'); await rp.screenshot({ path: path.join(OUT, '71-store-front.png') });
+  await rp.click('.shopctl button[aria-label="Next"]'); await rp.waitForTimeout(500);
+  console.log('SHOP hero next:', await rp.locator('.shophero h2').innerText());
+  console.log('shot', '72-store-hero-next.png'); await rp.screenshot({ path: path.join(OUT, '72-store-hero-next.png') });
+  await rp.locator('.shoprow:has-text("Racing") button:has-text("See all")').click(); await rp.waitForTimeout(450);
+  console.log('SHOP racing row tiles:', await rp.locator('.grid .tile').count(), 'heading:', await rp.locator('#view h2').first().innerText());
+  console.log('shot', '73-store-racing-row.png'); await rp.screenshot({ path: path.join(OUT, '73-store-racing-row.png') });
+  await rp.click('button:has-text("Back to the store front")'); await rp.waitForTimeout(500);
+  await rp.locator('.shophero button:has-text("Open the Oasis Store page")').click(); await rp.waitForTimeout(700);
+  console.log('STORE detail:', await rp.locator('h1').first().innerText(), 'actions visible:', await rp.evaluate(() => { const a = document.querySelector('.actions'); const r = a && a.getBoundingClientRect(); return !!r && r.bottom <= innerHeight; }), 'score:', await rp.locator('.detailmeta .scorebadge').innerText().catch(() => 'none'));
+  console.log('shot', '74-store-detail.png'); await rp.screenshot({ path: path.join(OUT, '74-store-detail.png') });
+  await rp.click('.navbtn:has-text("Library")'); await rp.waitForTimeout(600);
+  console.log('LIB grid tiles:', await rp.locator('.libgrid .tile').count(), 'covers:', await rp.locator('.libgrid .tile .art.portrait img.cover').count());
+  console.log('shot', '83-library-grid.png'); await rp.screenshot({ path: path.join(OUT, '83-library-grid.png') });
+  await rp.click('.viewtoggle button[aria-label="List view"]'); await rp.waitForTimeout(500);
+  console.log('LIB list rows:', await rp.locator('.liblist .librow').count());
+  console.log('shot', '84-library-list.png'); await rp.screenshot({ path: path.join(OUT, '84-library-list.png') });
+  await rp.click('.viewtoggle button[aria-label="Grid view"]'); await rp.waitForTimeout(350);
+  const manyMs = await rp.evaluate(async () => { const t0 = performance.now(); await act('manyGames'); return Math.round(performance.now() - t0); });
+  await rp.waitForTimeout(400);
+  console.log('LIB 200 games: first render ms', manyMs, 'tiles shown', await rp.locator('.libgrid .tile').count(), 'total text', await rp.locator('.store-count').last().innerText(), 'more:', await rp.locator('.showmore button').innerText());
+  console.log('shot', '85-library-200-grid.png'); await rp.screenshot({ path: path.join(OUT, '85-library-200-grid.png') });
+  await rp.click('.showmore button'); await rp.waitForTimeout(450);
+  console.log('LIB after show more:', await rp.locator('.libgrid .tile').count(), 'more label:', await rp.locator('.showmore button').innerText());
+  await rp.click('.viewtoggle button[aria-label="List view"]'); await rp.waitForTimeout(450);
+  console.log('LIB 200 list rows:', await rp.locator('.liblist .librow').count());
+  console.log('shot', '86-library-200-list.png'); await rp.screenshot({ path: path.join(OUT, '86-library-200-list.png') });
+  await rp.click('.viewtoggle button[aria-label="Grid view"]'); await rp.waitForTimeout(300);
+  await rCtx.close();
+  for (const [w, h, tag] of [[940, 620, 'small'], [1920, 1080, 'large']]) {
+    const sCtx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const sp = await sCtx.newPage(); sp.setDefaultTimeout(8000);
+    sp.on('pageerror', e => { errors.push('R7 ' + tag + ' PAGEERROR ' + e.message); console.log('R7 ' + tag + ' PAGEERROR', e.message); });
+    await sp.addInitScript({ content: mock });
+    await sp.goto('http://127.0.0.1:8890/app/ui/index.html'); await sp.waitForTimeout(500);
+    await sp.fill('#name', 'lincoln'); await sp.fill('#password', 'caravan123'); await sp.click('#signButton');
+    await sp.waitForSelector('#shell:not([hidden])'); await sp.waitForTimeout(500);
+    await sp.click('.navbtn:has-text("Store")'); await sp.waitForTimeout(650);
+    console.log('shot', '90-' + tag + '-store-front.png'); await sp.screenshot({ path: path.join(OUT, '90-' + tag + '-store-front.png') });
+    await sp.click('.navbtn:has-text("Library")'); await sp.waitForTimeout(550);
+    console.log('shot', '91-' + tag + '-library.png'); await sp.screenshot({ path: path.join(OUT, '91-' + tag + '-library.png') });
+    await sp.click('.navbtn:has-text("Home")'); await sp.waitForTimeout(450);
+    await sp.click('.flagship-card'); await sp.waitForTimeout(650);
+    console.log('shot', '92-' + tag + '-game.png'); await sp.screenshot({ path: path.join(OUT, '92-' + tag + '-game.png') });
+    await sCtx.close();
+  }
   for (const [w, h, name] of [[940, 620, '50-small-window.png'], [1920, 1080, '51-large-window.png']]) {
     const c2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const p2 = await c2.newPage(); await p2.addInitScript({ content: mock });

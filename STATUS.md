@@ -180,3 +180,25 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
   lang-check 11 languages 0 problems; no console errors.
 - Not run: Electron window, overlay over a real game, installers on real Windows/Mac, physical
   controller, Render deploy.
+
+## Round 7 store and library look and feel (Dec 17)
+
+- Art: `tools/make-cover-art.js` draws 22 covers (600x800) and 20 banners (1280x720) as plain SVG
+  shapes; 20 store games in `store/art/<slug>/`, Caravan titles in `app/ui/art/covers/`. Contact
+  sheet checked visually. games.json cover/banner, catalog.js, server store API (coverUrl,
+  bannerUrl), main.js BUILT_IN/uiGame cover.
+- Store: hero carousel + six shelves with See all + portrait grid; search and tag chips still work.
+- Home: library-first order (hero, start, your games, jump back, saved views, what's new, wide store
+  picks).
+- Game page: banner + cover thumb + play/install bar with platform marks, score badge (getReviews)
+  and play time; secondary actions below. Store detail hero uses banner and cover.
+- Library: Grid/List toggle, portrait cover tiles, list rows with thumbs, paged 48 + Show more;
+  200-game mock first render ~10 ms.
+- i18n: 17 new keys x 11 languages (326 keys each). lang-check skips `.rowrail` children (shelf
+  scrolls sideways on purpose).
+- Fixed after screenshot review: grid density (libgrid 150px, grid 180px), external no-cover tiles
+  now portrait icon cards, list thumbs use contain for icons, IN DEVELOPMENT badge no-wrap,
+  score badge normal case.
+- Checks: 32 tests pass; 86 shoot screenshots (normal 1280, small 940x620, large 1920x1080) with
+  no errors; lang-check 11 languages 0 problems.
+- Not run: Electron window, installers on real Windows/Mac, physical controller, Render deploy.

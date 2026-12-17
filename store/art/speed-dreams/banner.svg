@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="speed-dreams banner art">
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120c10"/><stop offset="0.5" stop-color="#4a1420"/><stop offset="1" stop-color="#c04a2a"/></linearGradient><rect width="1280" height="720" fill="url(#sky)"/><circle cx="896" cy="417.59999999999997" r="302.4" fill="url(#s11)"/><defs><radialGradient id="s11" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.75"/><stop offset="0.4" stop-color="#ff8a2a" stop-opacity="0.3"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs><g fill="#1a1014"><rect x="102.4" y="316.8" width="64" height="187.20000000000002"/><rect x="204.8" y="360" width="89.60000000000001" height="144"/><rect x="998.4000000000001" y="331.2" width="64" height="172.79999999999998"/><rect x="1100.8" y="374.40000000000003" width="76.8" height="129.6"/></g><path d="M0 503.99999999999994 Q320 460.8 640 503.99999999999994 T1280 489.6 L1280 720 L0 720 Z" fill="#222"/>
+<radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="1280" height="720" fill="url(#vg)"/>
+<g transform="translate(900 380) scale(1.42)"><g>
+    <g opacity=".7"><rect x="-250" y="-60" width="180" height="10" rx="5" fill="#ffb02a"/><rect x="-280" y="-20" width="200" height="10" rx="5" fill="#ffffff"/><rect x="-240" y="24" width="160" height="10" rx="5" fill="#ffb02a"/></g>
+    <g stroke="#0c0a0e" stroke-width="4" stroke-linejoin="round">
+      <path d="M-170 52 L-120 6 L70 -4 L120 26 L190 34 L180 74 L-170 74 Z" fill="#d83a2a"/>
+      <path d="M-120 6 L70 -4 L40 26 L-132 36 Z" fill="#f2603a"/><path d="M70 -4 L120 26 L60 36 L40 26 Z" fill="#8a1a14"/>
+      <rect x="-150" y="42" width="300" height="20" rx="8" fill="#0c0a0e"/>
+      <path d="M150 34 L200 20 L204 40 L180 46 Z" fill="#0c0a0e"/><rect x="150" y="0" width="10" height="46" fill="#0c0a0e"/><rect x="138" y="-8" width="56" height="12" rx="3" fill="#ffb02a"/>
+      <circle cx="-90" cy="76" r="40" fill="#0c0a0e"/><circle cx="-90" cy="76" r="20" fill="#ffb02a"/><circle cx="-90" cy="76" r="7" fill="#ffffff"/>
+      <circle cx="96" cy="76" r="40" fill="#0c0a0e"/><circle cx="96" cy="76" r="20" fill="#ffb02a"/><circle cx="96" cy="76" r="7" fill="#ffffff"/>
+      <rect x="-30" y="8" width="70" height="16" rx="5" fill="#ffffff" opacity=".8"/>
+    </g>
+    <g fill="#fff" opacity=".85"><rect x="130" y="48" width="18" height="8"/><rect x="148" y="48" width="18" height="8"/><rect x="166" y="48" width="18" height="8"/><rect x="130" y="56" width="18" height="8" fill="#0c0a0e"/><rect x="148" y="56" width="18" height="8" fill="#0c0a0e"/><rect x="166" y="56" width="18" height="8" fill="#0c0a0e"/></g>
+  </g></g>
+</svg>
