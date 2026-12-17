@@ -58,7 +58,7 @@ ipcMain.handle('open-external', (event, url) => {
 const page = pathToFileURL(path.join(__dirname, 'ui', 'index.html')).href;
 function openWindow() {
   win = new BrowserWindow({
-    width: 1180, height: 780, minWidth: 900, minHeight: 600, title: 'Oasis Admin by Caravan Games', backgroundColor: '#0b1626', autoHideMenuBar: true,
+    width: 1180, height: 780, minWidth: 900, minHeight: 600, title: 'Oasis Admin by Caravan Games', backgroundColor: '#0b0907', autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });

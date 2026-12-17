@@ -149,3 +149,33 @@ Rockstar Launcher and Nintendo eShop:
   In development and offers the studio follow link. A screenshot gallery appears when a game
   has screenshots.
 - **Checks:** 29 launcher screenshots at 1280x820, plus full runs at 1024x700 and 1600x1000.
+
+## Craft round (round 4)
+
+- **Website and phone app:** the website store now uses rich cards like the launcher: 16:9 art with
+  a Free tag, icon, name, studio, two-line note, and platform marks (M / W / L / Web) that light up
+  when a build is ready. Phone layout: one tidy top bar, single-column cards, no clipped text.
+  The phone PWA fixes the Age of Sail icon, adds platform marks and a Free pill on the store, and
+  bumps its offline cache to `oasis-pwa-v3`.
+- **Admin Mac app:** new espresso ink, Caravan gold and lantern red design with self-hosted
+  Fraunces, IBM Plex Sans and IBM Plex Mono (in `admin/ui/fonts/`) and the Caravan logo. Sidebar
+  with Overview, Accounts, Downloads, Uploads and Reports. Overview has a quick row of five stat
+  cards, download bars and latest uploads. Accounts: search, role filter and sort, clean table.
+  Downloads: per-game table with macOS / Windows / Linux / Web counts, search and platform filter
+  (also totals for the filtered view). Uploads: publish form, kind filter and search.
+- **Launcher:** sidebar quick search across library and store (Ctrl / Cmd + K) with grouped results
+  and an empty state. Library sort by name, play time, last played or size (the launcher now
+  reports installed file size for sorting). Store tag chips filter the grid (checked in the test:
+  20 games to 2 with the Racing tag). Home has a "Your games" strip for installed titles. Settings
+  is split into clear sections: Account (with sign out), Downloads (speed limit), In-game overlay,
+  Language, Controller and About. New text keys are translated in all 11 languages.
+- **Translations and RTL:** Arabic and Hebrew audited on the most-used screens: no leftover
+  English UI text. RTL for log text stays left-to-right; dialog buttons, inputs and headings line
+  up right-to-left. Monégasque is marked "best effort" in the language list and in Settings, with
+  a note when some text falls back to English.
+- **Own-game pages:** checked `holy-land-game` (Road to Jerusalem) and `caravan-games-download`
+  for real gameplay screenshots. The repo holds only icons, a UI banner and a minimap preview;
+  there is no Age of Sail repository. No gallery was added; the pages keep the clean single banner.
+- **Checks:** `node tests/run-tests.js` 22 passed, 0 failed. 40 launcher screenshots, 11 website
+  and PWA screenshots at 1280 desktop and 390 phone widths, 7 Admin screenshots
+  (`tests/ui/admin-shot.js`, mock bridge). No console errors in any run.

@@ -262,5 +262,19 @@
   "big.exit": "TV-Modus beenden",
   "big.hintMove": "Steuerkreuz / Pfeiltasten: bewegen",
   "big.hintSelect": "A / Enter: auswählen",
-  "big.hintBack": "B / Esc: zurück"
+  "big.hintBack": "B / Esc: zurück",
+  "home.yourGames": "Deine Spiele",
+  "search.quick": "Spiele suchen",
+  "search.placeholder": "Bibliothek und Store durchsuchen",
+  "search.hint": "Gib einen Namen, ein Studio oder ein Tag ein. Ergebnisse kommen aus deiner Bibliothek und dem kostenlosen Store.",
+  "sort.label": "Sortieren nach",
+  "sort.name": "Name",
+  "sort.playtime": "Spielzeit",
+  "sort.lastPlayed": "Zuletzt gespielt",
+  "sort.size": "Größe",
+  "settings.secAccount": "Konto",
+  "settings.secDownloads": "Downloads",
+  "settings.secController": "Controller",
+  "settings.signOut": "Abmelden",
+  "lang.mcBest": "Monégasque ist ein Versuch. Ein Teil des Texts bleibt auf Englisch."
 }

@@ -157,12 +157,19 @@ function renderStore() {
   $('storeNote').textContent = list.length ? `${list.length} game${list.length === 1 ? '' : 's'} shown. Games are free. Each keeps its own licence and credits.` : 'No games match that search.';
   grid.replaceChildren(...list.map(g => {
     const shot = g.screenshotUrls?.[0] ? el('img', { src: g.screenshotUrls[0], alt: '', loading: 'lazy' }) : null;
+    const ready = ['mac', 'win', 'linux', 'web'].filter(k => g.downloads && g.downloads[k] && g.downloads[k].status && g.downloads[k].status !== 'pending');
+    const marks = [['mac', 'M', 'macOS'], ['win', 'W', 'Windows'], ['linux', 'L', 'Linux'], ['web', 'Web', 'Web']];
     return el('button', { class: 'game-card', type: 'button', 'aria-label': 'Open ' + g.name, onclick: () => openGame(g.id) },
-      el('div', { class: 'shot' }, shot),
+      el('div', { class: 'shot' }, shot, el('span', { class: 'free-tag', text: 'Free' })),
       el('div', { class: 'card-body' },
         el('img', { class: 'card-icon', src: g.iconUrl, alt: '', loading: 'lazy' }),
-        el('span', {}, el('b', { text: g.name }), el('small', { text: g.dev }))
-      ));
+        el('span', { class: 'card-txt' }, el('b', { text: g.name }), el('small', { text: g.dev }))
+      ),
+      el('p', { class: 'card-desc', text: g.shortDescription || '' }),
+      el('div', { class: 'card-foot' },
+        el('span', { class: 'plats', 'aria-label': 'Platforms' }, ...marks.map(([k, s, label]) => el('span', { class: 'plat' + (ready.includes(k) ? ' on' : ''), title: label + (ready.includes(k) ? ': ready' : ': pending'), text: s }))),
+        el('span', { class: 'card-cta', text: 'Open details' }))
+    );
   }));
 }
 $('storeSearch').oninput = () => { store.query = $('storeSearch').value; renderStore(); };

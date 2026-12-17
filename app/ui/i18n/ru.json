@@ -262,5 +262,19 @@
   "big.exit": "Выйти из режима для ТВ",
   "big.hintMove": "Крестовина / стрелки: движение",
   "big.hintSelect": "A / Enter: выбор",
-  "big.hintBack": "B / Esc: назад"
+  "big.hintBack": "B / Esc: назад",
+  "home.yourGames": "Ваши игры",
+  "search.quick": "Поиск игр",
+  "search.placeholder": "Поиск в библиотеке и магазине",
+  "search.hint": "Введите название, студию или тег. Результаты ищутся в вашей библиотеке и бесплатном магазине.",
+  "sort.label": "Сортировать по",
+  "sort.name": "Название",
+  "sort.playtime": "Время в игре",
+  "sort.lastPlayed": "Последняя игра",
+  "sort.size": "Размер",
+  "settings.secAccount": "Аккаунт",
+  "settings.secDownloads": "Загрузки",
+  "settings.secController": "Геймпад",
+  "settings.signOut": "Выйти",
+  "lang.mcBest": "Монакский язык — пробный. Часть текста остаётся на английском."
 }

@@ -262,5 +262,19 @@
   "big.exit": "צא ממסך גדול",
   "big.hintMove": "D-pad / חצים: תנועה",
   "big.hintSelect": "A / Enter: בחירה",
-  "big.hintBack": "B / Esc: חזרה"
+  "big.hintBack": "B / Esc: חזרה",
+  "home.yourGames": "המשחקים שלך",
+  "search.quick": "חיפוש משחקים",
+  "search.placeholder": "חפש בספרייה שלך ובחנות",
+  "search.hint": "הקלד שם, אולפן או תגית. התוצאות מגיעות מהספרייה שלך ומהחנות החינמית.",
+  "sort.label": "מיון לפי",
+  "sort.name": "שם",
+  "sort.playtime": "זמן משחק",
+  "sort.lastPlayed": "שוחק לאחרונה",
+  "sort.size": "גודל",
+  "settings.secAccount": "חשבון",
+  "settings.secDownloads": "הורדות",
+  "settings.secController": "בקר",
+  "settings.signOut": "התנתקות",
+  "lang.mcBest": "מונאגסקית היא ניסיון. חלק מהטקסט נשאר באנגלית."
 }

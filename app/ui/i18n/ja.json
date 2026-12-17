@@ -262,5 +262,19 @@
   "big.exit": "ビッグピクチャーを終了",
   "big.hintMove": "方向キー / スティック：移動",
   "big.hintSelect": "A / Enter：選択",
-  "big.hintBack": "B / Esc：戻る"
+  "big.hintBack": "B / Esc：戻る",
+  "home.yourGames": "あなたのゲーム",
+  "search.quick": "ゲームを検索",
+  "search.placeholder": "ライブラリとストアを検索",
+  "search.hint": "名前、スタジオ、タグを入力してください。ライブラリと無料ストアから検索します。",
+  "sort.label": "並び替え",
+  "sort.name": "名前",
+  "sort.playtime": "プレイ時間",
+  "sort.lastPlayed": "最後にプレイ",
+  "sort.size": "サイズ",
+  "settings.secAccount": "アカウント",
+  "settings.secDownloads": "ダウンロード",
+  "settings.secController": "コントローラー",
+  "settings.signOut": "サインアウト",
+  "lang.mcBest": "モナコ語は試作です。一部の文は英語のままです。"
 }

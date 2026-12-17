@@ -262,5 +262,19 @@
   "big.exit": "Exit big picture",
   "big.hintMove": "D-pad / arrows: move",
   "big.hintSelect": "A / Enter: select",
-  "big.hintBack": "B / Esc: back"
+  "big.hintBack": "B / Esc: back",
+  "home.yourGames": "Your games",
+  "search.quick": "Search games",
+  "search.placeholder": "Search your library and the store",
+  "search.hint": "Type a name, a studio or a tag. Results come from your library and the free store.",
+  "sort.label": "Sort by",
+  "sort.name": "Name",
+  "sort.playtime": "Play time",
+  "sort.lastPlayed": "Last played",
+  "sort.size": "Size",
+  "settings.secAccount": "Account",
+  "settings.secDownloads": "Downloads",
+  "settings.secController": "Controller",
+  "settings.signOut": "Sign out",
+  "lang.mcBest": "Monégasque is best effort. Some text falls back to English."
 }

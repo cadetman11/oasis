@@ -555,3 +555,21 @@ body.big .bigbar .focusable:focus { outline: 2px solid var(--focus); outline-off
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 body.big #note { bottom: 66px; z-index: 6; }
+
+/* ---------- round 4: quick search, library sort, settings sections, RTL dialogs ---------- */
+.quickbtn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 8px; padding: 7px 10px; background: var(--ink-1000); border: 1px solid var(--line); border-radius: var(--r-md); color: var(--muted); font: 500 12.5px var(--font-ui); text-align: start; cursor: pointer; flex: none; }
+.quickbtn:hover, .quickbtn.on { border-color: var(--gold-lo); color: var(--gold-hi); background: var(--ink-850); }
+.quickbtn .ic { width: 14px; height: 14px; color: var(--dim); }
+.quickbtn:hover .ic, .quickbtn.on .ic { color: var(--gold); }
+.quickbtn kbd { margin-inline-start: auto; font: 500 10px var(--font-mono); color: var(--dim); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 1px 5px; background: var(--ink-900); white-space: nowrap; direction: ltr; unicode-bidi: isolate; flex: none; }
+.quickbtn > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sortsel { flex-direction: row; align-items: center; gap: 7px; white-space: nowrap; color: var(--muted); }
+.sortsel select { width: auto; padding: 6px 26px 6px 10px; font-size: 12.5px; }
+.setsec { display: flex; align-items: center; gap: 12px; margin: 28px 0 11px; font: 600 11px var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.setsec:first-of-type { margin-top: 4px; }
+.setsec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+[dir="rtl"] .setsec { letter-spacing: 0; }
+[dir="rtl"] #logText, [dir="rtl"] .dlg pre, [dir="rtl"] .bio, [dir="rtl"] .mono { direction: ltr; text-align: left; unicode-bidi: plaintext; }
+[dir="rtl"] dialog input, [dir="rtl"] dialog textarea { text-align: right; }
+[dir="rtl"] dialog input[type="password"], [dir="rtl"] dialog input[type="url"] { direction: ltr; text-align: right; }
+[dir="rtl"] .dlg .row.end { justify-content: flex-start; }

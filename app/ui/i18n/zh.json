@@ -262,5 +262,19 @@
   "big.exit": "退出大屏幕模式",
   "big.hintMove": "方向键 / 摇杆：移动",
   "big.hintSelect": "A / Enter：选择",
-  "big.hintBack": "B / Esc：返回"
+  "big.hintBack": "B / Esc：返回",
+  "home.yourGames": "你的游戏",
+  "search.quick": "搜索游戏",
+  "search.placeholder": "搜索你的游戏库和商店",
+  "search.hint": "输入名称、工作室或标签。结果来自你的游戏库和免费商店。",
+  "sort.label": "排序方式",
+  "sort.name": "名称",
+  "sort.playtime": "游玩时间",
+  "sort.lastPlayed": "最近游玩",
+  "sort.size": "大小",
+  "settings.secAccount": "账户",
+  "settings.secDownloads": "下载",
+  "settings.secController": "手柄",
+  "settings.signOut": "退出登录",
+  "lang.mcBest": "摩纳哥语为尽力翻译，部分文字仍为英文。"
 }

@@ -118,3 +118,13 @@ Release: <https://github.com/cadetman11/oasis/releases/tag/v3.0.0> — title "Oa
 - Screenshots looked at: 29 at 1280x820 (incl. big picture home/library focus/store/detail, Age of Sail, toast, empty library/downloads/friends/reviews) plus key 1024x700 and 1600x1000 shots. No console errors.
 - Tests: `node tests/run-tests.js` 22 passed, 0 failed.
 - Release assets rebuilt on GitHub runners; local zip refreshed from main.
+
+## Round 4 finish pass (Dec 17)
+
+- Website: richer store cards (art, Free tag, icon, studio, note, platform marks, Open details); phone header and cards fixed; PWA store marks, Free pill, Age of Sail icon fix, cache v3.
+- Admin app: espresso/gold/lantern theme with Fraunces + Plex fonts and Caravan logo; sidebar tabs Overview/Accounts/Downloads/Uploads/Reports; stat row, download bars, filterable tables; screenshots in `tests/ui/admin-shot.js`.
+- Launcher: quick search (Ctrl/Cmd+K) across library and store; library sort (name, play time, last played, size); store tag chips verified (20 -> 2 for Racing); Home "Your games" strip; settings sections Account / Downloads (speed limit) / Overlay / Language / Controller / About; new keys in all 11 languages.
+- i18n: ar/he most-used screens have no leftover English (only "Oasis Store" and "{p}"); RTL dialog buttons, inputs, and log text checked in Arabic; Monégasque marked best effort.
+- Own games: no usable real gameplay screenshots in the repos (icons, UI banner, minimap only; no Age of Sail repo), so pages keep the single banner.
+- Checks: tests 22 passed; launcher 40 shots, site/PWA 11 shots, admin 7 shots; no console errors.
+- Release assets rebuilt and zip refreshed after push.

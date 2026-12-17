@@ -120,8 +120,13 @@ function viewLibrary() {
   box.push(el('p', { class: 'hint', text: 'Games you added on this phone. Install and play them with Oasis on your computer.' }));
   const items = [];
   for (const id of ['jerusalem', 'age-of-sail']) {
-    const g = id === 'jerusalem' ? { id, name: 'Road to Jerusalem', dev: 'Caravan Games', art: '../art/jerusalem.svg', note: 'Flagship title' } : { id, name: 'Age of Sail', dev: 'Caravan Games', art: '../art/age-of-sail.svg', note: 'Flagship title' };
+    const g = id === 'jerusalem' ? { id, name: 'Road to Jerusalem', dev: 'Caravan Games', art: '../art/jerusalem.svg', icon: '../art/jerusalem.svg', note: 'Flagship title' } : { id, name: 'Age of Sail', dev: 'Caravan Games', art: '../art/age-of-sail.svg', icon: '../art/age-of-sail.svg', note: 'Flagship title' };
     if (!S.library.some(x => x.id === id)) S.library.unshift(g);
+  }
+  for (const g of S.library) {
+    const game = S.games.find(x => x.id === g.id);
+    const fallback = g.id === 'age-of-sail' ? '../art/age-of-sail.svg' : g.id === 'jerusalem' ? '../art/jerusalem.svg' : '';
+    if (!g.icon) g.icon = (game && game.iconUrl) || fallback;
   }
   saveLibrary();
   for (const g of S.library) {
@@ -149,13 +154,18 @@ function viewStore() {
   box.push(el('div', { class: 'pill-row' }, ...tags.map(t => el('button', { class: 'pill' + (S.tabFilter === t ? ' on' : ''), type: 'button', text: t, onclick: () => { S.tabFilter = t; render(); } }))));
   const q = S.query.trim().toLowerCase();
   const list = S.games.filter(g => (S.tabFilter === 'All' || (g.tags || []).includes(S.tabFilter)) && (!q || [g.name, g.developer, g.description, ...(g.tags || [])].join(' ').toLowerCase().includes(q)));
-  box.push(el('p', { class: 'hint', text: list.length + ' free games. Each game keeps its own licence and credits.' }));
+  box.push(el('div', { class: 'store-count' }, el('p', { class: 'hint', text: list.length + (list.length === 1 ? ' game shown.' : ' games shown.') }), el('span', { class: 'free-pill', text: 'Free' })));
   if (!S.games.length) box.push(el('p', { class: 'empty', text: 'Loading the store...' }));
   if (S.games.length && !list.length) box.push(el('p', { class: 'empty', text: 'No games match that search.' }));
+  const readyPlats = g => ['mac', 'win', 'linux', 'web'].filter(k => g.downloads && g.downloads[k] && g.downloads[k].status && g.downloads[k].status !== 'pending');
+  const marks = [['mac', 'M', 'macOS'], ['win', 'W', 'Windows'], ['linux', 'L', 'Linux'], ['web', 'Web', 'Web']];
   for (const g of list) {
+    const ready = readyPlats(g);
     box.push(el('button', { class: 'game-row', type: 'button', onclick: () => openDetail(g.id) },
       el('img', { class: 'icon', src: g.iconUrl, alt: '', loading: 'lazy' }),
-      el('span', { class: 'txt' }, el('b', { text: g.name }), el('small', { text: g.dev + ' · ' + (g.shortDescription || '') })),
+      el('span', { class: 'txt' }, el('b', { text: g.name }),
+        el('small', { class: 'dev', text: g.dev }),
+        el('span', { class: 'plats', 'aria-label': 'Platforms ' + (ready.join(', ') || 'pending') }, ...marks.map(([k, s, label]) => el('span', { class: 'plat' + (ready.includes(k) ? ' on' : ''), title: label, text: s })))),
       el('span', { class: 'btn small' + (inLibrary(g.id) ? ' done' : ''), text: inLibrary(g.id) ? 'In library' : 'Add' })));
   }
   return box;

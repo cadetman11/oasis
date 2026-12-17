@@ -237,6 +237,7 @@ function uiGame(g) {
     open: windows.has(g.id) || running.has(g.id), busy: busyText, seconds: played(g.id), lastPlayed: lastPlayed[g.id] || profile?.lastPlayed?.[g.id] || 0,
     controllerSupport: g.controllerSupport || 'unknown', steamDeck: g.steamDeck || 'unknown', developer: g.developer || g.studio || '', waiting: false,
     available: true,
+    size: (() => { try { if (g.kind === 'store' && sl && sl.file && fs.existsSync(sl.file)) return fs.statSync(sl.file).size; if (g.kind === 'external' && g.path && fs.existsSync(g.path)) { const st = fs.statSync(g.path); return st.isDirectory() ? 0 : st.size; } } catch { /* size is optional */ } return 0; })(),
   };
   if (g.kind === 'store') {
     Object.assign(base, {

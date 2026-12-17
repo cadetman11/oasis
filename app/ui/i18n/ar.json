@@ -262,5 +262,19 @@
   "big.exit": "الخروج من الشاشة الكبيرة",
   "big.hintMove": "D-pad / الأسهم: تحريك",
   "big.hintSelect": "A / Enter: اختيار",
-  "big.hintBack": "B / Esc: رجوع"
+  "big.hintBack": "B / Esc: رجوع",
+  "home.yourGames": "ألعابك",
+  "search.quick": "البحث عن الألعاب",
+  "search.placeholder": "ابحث في مكتبتك والمتجر",
+  "search.hint": "اكتب اسمًا أو استوديو أو وسمًا. تأتي النتائج من مكتبتك ومن المتجر المجاني.",
+  "sort.label": "الترتيب حسب",
+  "sort.name": "الاسم",
+  "sort.playtime": "وقت اللعب",
+  "sort.lastPlayed": "آخر لعب",
+  "sort.size": "الحجم",
+  "settings.secAccount": "الحساب",
+  "settings.secDownloads": "التنزيلات",
+  "settings.secController": "ذراع التحكم",
+  "settings.signOut": "تسجيل الخروج",
+  "lang.mcBest": "الموناكي ترجمة تجريبية. بعض النص يظهر بالإنجليزية."
 }

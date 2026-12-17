@@ -262,5 +262,19 @@
   "big.exit": "Sair do modo TV",
   "big.hintMove": "Direcional / setas: mover",
   "big.hintSelect": "A / Enter: escolher",
-  "big.hintBack": "B / Esc: voltar"
+  "big.hintBack": "B / Esc: voltar",
+  "home.yourGames": "Os teus jogos",
+  "search.quick": "Procurar jogos",
+  "search.placeholder": "Procurar na tua biblioteca e na loja",
+  "search.hint": "Escreve um nome, um estúdio ou uma etiqueta. Os resultados vêm da tua biblioteca e da loja gratuita.",
+  "sort.label": "Ordenar por",
+  "sort.name": "Nome",
+  "sort.playtime": "Tempo de jogo",
+  "sort.lastPlayed": "Último jogo",
+  "sort.size": "Tamanho",
+  "settings.secAccount": "Conta",
+  "settings.secDownloads": "Transferências",
+  "settings.secController": "Comando",
+  "settings.signOut": "Sair",
+  "lang.mcBest": "O monegasco é uma tentativa. Algum texto fica em inglês."
 }

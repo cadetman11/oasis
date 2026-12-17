@@ -262,5 +262,19 @@
   "big.exit": "Sciortî",
   "big.hintMove": "D-pad / arrows: move",
   "big.hintSelect": "A / Enter: select",
-  "big.hintBack": "B / Esc: inderrê"
+  "big.hintBack": "B / Esc: inderrê",
+  "home.yourGames": "I tò zughi",
+  "search.quick": "Çerca zughi",
+  "search.placeholder": "Çerca inta teu biblioteca e into negosiu",
+  "search.hint": "Scrivi in nomme, in studio ò in'etichetta. I resultati vegnan da a teu biblioteca e da u negosiu gratuitu.",
+  "sort.label": "Ordina pe",
+  "sort.name": "Nomme",
+  "sort.playtime": "Tempo de zughu",
+  "sort.lastPlayed": "Ürtimo zughu",
+  "sort.size": "Grandessa",
+  "settings.secAccount": "Conto",
+  "settings.secDownloads": "Descàreghi",
+  "settings.secController": "Controller",
+  "settings.signOut": "Sciòrti",
+  "lang.mcBest": "U muneascu o l'è in tentativu. In po de testu o resta in ingleize."
 }

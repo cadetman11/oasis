@@ -22,13 +22,13 @@ const server = http.createServer((req, res) => {
 const catalog = JSON.parse(fs.readFileSync(path.join(REPO, 'store/games.json'), 'utf8')).games;
 const store = catalog.map(g => ({ ...g, art: '/store/' + g.icon, icon: '/store/' + g.icon, screenshots: g.screenshots.map(s => '/store/' + s), licenseFile: '', downloadInfo: g.downloads.linux, downloadAvailable: g.downloads.linux.status === 'verified', inLibrary: false, downloadState: '', description: g.description, shortDescription: g.shortDescription, blurb: g.shortDescription }));
 const studio = [
-  { id: 'jerusalem', kind: 'web', name: 'Road to Jerusalem', flagship: true, studio: 'Caravan Games', blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.', description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.', tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], builtIn: true, added: true, installed: true, art: 'art/jerusalem.svg', banner: 'art/banners/jerusalem.svg', controllerSupport: 'partial', steamDeck: 'unknown', seconds: 4320, lastPlayed: 1797000000, source: 'oasis' },
-  { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', flagship: true, studio: 'Caravan Games', blurb: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.', description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.', tags: ['Naval', 'Adventure', 'Open World', 'In development'], builtIn: true, added: true, installed: false, art: 'art/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', controllerSupport: 'unknown', steamDeck: 'unknown', seconds: 0, source: 'oasis' },
+  { id: 'jerusalem', kind: 'web', name: 'Road to Jerusalem', flagship: true, studio: 'Caravan Games', blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.', description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.', tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], builtIn: true, added: true, installed: true, art: 'art/jerusalem.svg', banner: 'art/banners/jerusalem.svg', size: 0, controllerSupport: 'partial', steamDeck: 'unknown', seconds: 4320, lastPlayed: 1797000000, source: 'oasis' },
+  { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', flagship: true, studio: 'Caravan Games', blurb: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.', description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.', tags: ['Naval', 'Adventure', 'Open World', 'In development'], builtIn: true, added: true, installed: false, art: 'art/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', size: 0, controllerSupport: 'unknown', steamDeck: 'unknown', seconds: 0, source: 'oasis' },
 ];
-const storeGames = ['store-supertuxkart', 'store-openttd', 'store-0ad'].map(id => { const g = store.find(x => x.id === id); return { ...g, kind: 'store', name: g.name, blurb: g.shortDescription, builtIn: false, added: true, installed: id === 'store-openttd', source: 'oasis', downloadState: id === 'store-openttd' ? 'installed' : 'added', run: id === 'store-openttd' ? { type: 'run' } : null, seconds: id === 'store-openttd' ? 5400 : 0, lastPlayed: 1797000000 }; });
+const storeGames = ['store-supertuxkart', 'store-openttd', 'store-0ad'].map(id => { const g = store.find(x => x.id === id); return { ...g, kind: 'store', name: g.name, blurb: g.shortDescription, builtIn: false, added: true, installed: id === 'store-openttd', source: 'oasis', downloadState: id === 'store-openttd' ? 'installed' : 'added', run: id === 'store-openttd' ? { type: 'run' } : null, seconds: id === 'store-openttd' ? 5400 : 0, lastPlayed: 1797000000, size: id === 'store-openttd' ? 520000000 : id === 'store-supertuxkart' ? 450000000 : 190000000 }; });
 const external = [
-  { id: 'ext-1', kind: 'external', name: 'Counter-Strike 2', source: 'steam', appid: '730', needsSteam: true, art: '/store/art/frozen-bubble/icon.png', blurb: '', description: '', tags: ['steam'], builtIn: false, added: true, installed: true, controllerSupport: 'partial', steamDeck: 'verified', seconds: 0, sourceLabel: 'steam' },
-  { id: 'ext-2', kind: 'external', name: 'Celeste', source: 'itch', art: '/store/art/teeworlds/icon.png', blurb: '', description: '', tags: ['itch'], builtIn: false, added: true, installed: true, controllerSupport: 'full', steamDeck: 'playable', seconds: 0 },
+  { id: 'ext-1', kind: 'external', name: 'Counter-Strike 2', source: 'steam', appid: '730', needsSteam: true, art: '/store/art/frozen-bubble/icon.png', blurb: '', description: '', tags: ['steam'], builtIn: false, added: true, installed: true, controllerSupport: 'partial', steamDeck: 'verified', seconds: 0, sourceLabel: 'steam', size: 420000000 },
+  { id: 'ext-2', kind: 'external', name: 'Celeste', source: 'itch', art: '/store/art/teeworlds/icon.png', blurb: '', description: '', tags: ['itch'], builtIn: false, added: true, installed: true, controllerSupport: 'full', steamDeck: 'playable', seconds: 0, size: 180000000 },
 ];
 const lang = code => { try { return JSON.parse(fs.readFileSync(path.join(REPO, 'app/ui/i18n', code + '.json'), 'utf8')); } catch { return {}; } };
 const strings = {}; for (const c of ['en', 'ar', 'he']) strings[c] = lang(c);
@@ -76,7 +76,7 @@ const mock = `
       if (what === 'storeInstall') return stateOut({ said: 'The download is in the queue.' });
       if (what === 'scan') { st.scan = { results: [{ id: 'ext-a', name: 'SuperTuxKart', source: 'standalone', needsSteam: false, art: '/store/art/supertuxkart/icon.png' }, { id: 'ext-b', name: 'Endless Sky', source: 'steam', needsSteam: true, appid: '404410', art: '/store/art/endless-sky/icon.png' }, { id: 'ext-c', name: 'Veloren', source: 'itch', art: '/store/art/veloren/icon.png' }] }; return stateOut({ said: 'Scan finished.' }); }
       if (what === 'addFound') { const add = d.ids === 'all' ? st.scan.results : st.scan.results.filter(r => d.ids.includes(r.id)); st.games = [...st.games, ...add.map(r => ({ id: r.id, kind: 'external', name: r.name, source: r.source, art: r.art, installed: true, added: true, controllerSupport: 'unknown', steamDeck: 'unknown', tags: [r.source], blurb: '', description: '', builtIn: false }))]; return stateOut({ said: add.length + ' games added to your library.' }); }
-      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; return stateOut(); }
+      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; if ('speedLimitKB' in d) st.speedLimitKB = Number(d.speedLimitKB) || 0; return stateOut(); }
       if (what === 'enableBiometric') { st.biometric = { ...st.biometric, enabled: d.on }; return stateOut({ said: 'Fingerprint ' + (d.on ? 'is on.' : 'is off.') }); }
       if (what === 'setProfile') { if (d.equipped) st.account = { ...st.account, equipped: d.equipped }; if (d.background) st.account = { ...st.account, background: d.background }; if (d.bio != null) st.account = { ...st.account, bio: d.bio }; return stateOut({ said: 'Profile saved.' }); }
       if (what === 'play') return stateOut({ said: 'Starting the game.' });
@@ -178,6 +178,54 @@ const mock = `
   await page.click('.tile >> nth=0'); await page.waitForTimeout(450);
   await page.click('button:has-text("Add to library")'); await page.waitForTimeout(400);
   console.log('shot', '26-toast.png'); await page.screenshot({ path: path.join(OUT, '26-toast.png') });
+  // round 4: quick search, library sort, store tag filter, home your-games strip, settings sections, RTL dialogs
+  await page.click('.navbtn:has-text("Home")'); await page.waitForTimeout(400);
+  console.log('shot', '31-home-your-games.png'); await page.screenshot({ path: path.join(OUT, '31-home-your-games.png') });
+  await page.keyboard.press('Control+k'); await page.waitForTimeout(450);
+  await page.fill('#globalSearch', 'tux'); await page.waitForTimeout(450);
+  console.log('SEARCH tux', await page.locator('#searchResults .tile').count());
+  console.log('shot', '32-quick-search.png'); await page.screenshot({ path: path.join(OUT, '32-quick-search.png') });
+  await page.fill('#globalSearch', 'racing'); await page.waitForTimeout(400);
+  console.log('shot', '33-quick-search-tag.png'); await page.screenshot({ path: path.join(OUT, '33-quick-search-tag.png') });
+  await page.fill('#globalSearch', 'zzzz'); await page.waitForTimeout(350);
+  console.log('shot', '34-quick-search-empty.png'); await page.screenshot({ path: path.join(OUT, '34-quick-search-empty.png') });
+  await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(400);
+  await page.selectOption('#libSort', 'size'); await page.waitForTimeout(350);
+  const sizeOrder = await page.locator('#view .tile b').allInnerTexts();
+  console.log('SORT size', sizeOrder.join(' | '));
+  console.log('shot', '35-library-sort-size.png'); await page.screenshot({ path: path.join(OUT, '35-library-sort-size.png') });
+  await page.selectOption('#libSort', 'lastPlayed'); await page.waitForTimeout(300);
+  console.log('SORT lastPlayed', (await page.locator('#view .tile b').allInnerTexts()).join(' | '));
+  await page.selectOption('#libSort', 'playtime'); await page.waitForTimeout(300);
+  console.log('SORT playtime', (await page.locator('#view .tile b').allInnerTexts()).join(' | '));
+  await page.selectOption('#libSort', 'name'); await page.waitForTimeout(250);
+  console.log('SORT name', (await page.locator('#view .tile b').allInnerTexts()).join(' | '));
+  await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(350);
+  const beforeTag = await page.locator('.tile').count();
+  await page.click('.chips .chip:has-text("Racing")'); await page.waitForTimeout(400);
+  const afterTag = await page.locator('.tile').count();
+  console.log('TAGFILTER', beforeTag, '->', afterTag, await page.locator('#storeCount').innerText());
+  console.log('shot', '36-store-tag-filtered.png'); await page.screenshot({ path: path.join(OUT, '36-store-tag-filtered.png') });
+  await page.click('.chips .chip >> nth=0'); await page.waitForTimeout(250);
+  await page.click('.navbtn:has-text("Settings")'); await page.waitForTimeout(450);
+  console.log('shot', '37-settings-top.png'); await page.screenshot({ path: path.join(OUT, '37-settings-top.png') });
+  await page.selectOption('#setSpeed', '1024'); await page.waitForTimeout(400);
+  console.log('SPEED', await page.locator('#setSpeed').inputValue());
+  await page.locator('.setsec').nth(3).scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  console.log('shot', '38-settings-mid.png'); await page.screenshot({ path: path.join(OUT, '38-settings-mid.png') });
+  await page.selectOption('#setLang', 'mc'); await page.waitForTimeout(650);
+  await page.locator('#setLang').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  console.log('shot', '39-settings-monaco.png'); await page.screenshot({ path: path.join(OUT, '39-settings-monaco.png') });
+  await page.selectOption('#setLang', 'ar'); await page.waitForTimeout(650);
+  await page.evaluate(() => showLog('سجل Oasis', 'line one 123\nline two 456')); await page.waitForTimeout(350);
+  console.log('shot', '40-arabic-log-dialog.png'); await page.screenshot({ path: path.join(OUT, '40-arabic-log-dialog.png') });
+  await page.click('#logClose'); await page.waitForTimeout(200);
+  await page.evaluate(() => { promptAsk({ title: 'أدخل الاسم', text: 'اكتب اسم اللعبة', value: 'لعبة' }); }); await page.waitForTimeout(350);
+  console.log('shot', '41-arabic-prompt-dialog.png'); await page.screenshot({ path: path.join(OUT, '41-arabic-prompt-dialog.png') });
+  await page.click('#promptCancel'); await page.waitForTimeout(200);
+  await page.selectOption('#setLang', 'en'); await page.waitForTimeout(600);
+  await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(350);
+  await page.click('.tile >> nth=0'); await page.waitForTimeout(400);
   // empty reviews
   await page.evaluate(() => window.oasis.do('emptyReviews'));
   await page.click('.tab:has-text("Reviews")'); await page.waitForTimeout(550);

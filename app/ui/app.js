@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const bridge = window.oasis || window.caravan;
 const LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
-const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 'עברית', es: 'Español', ru: 'Русский', zh: '中文', ja: '日本語', it: 'Italiano', mc: 'Monégasque', de: 'Deutsch' };
+const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 'עברית', es: 'Español', ru: 'Русский', zh: '中文', ja: '日本語', it: 'Italiano', mc: 'Monégasque (best effort)', de: 'Deutsch' };
 const RTL = new Set(['ar', 'he']);
 let state = null, STR = {}, EN = {}, LANG = 'en', note = '', shownNote = '', noteKind = '';
 let bigMode = false, typingTimer = 0, whatsShownKey = '', gamepadEdge = {}, padPrev = [];
@@ -81,6 +81,7 @@ function applyStatic() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
   document.title = t('app.name');
+  const qk = $('quickKbd'); if (qk) qk.textContent = state?.platform === 'darwin' ? '⌘K' : 'Ctrl K';
 }
 
 /* ---------- actions ---------- */
@@ -184,11 +185,12 @@ function drawShell() {
   $('version').textContent = t('settings.version', { v: s.version });
   $('me').replaceChildren(avatar(s.account.name, s.account.face), h('span', null, s.account.name + (s.account.owner ? ' · ' + t('profile.owner') : '')));
   drawNav();
+  const qb = $('quickSearch'); if (qb) qb.classList.toggle('on', ui.view === 'search');
   if (bigMode) ensureBigBars();
 }
 
 /* ---------- views ---------- */
-const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', libFilter: 'all', reviews: null, posts: null, replyTo: null, stars: 5, scanningNote: '', andMore: false };
+const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', searchQuery: '', libFilter: 'all', libSort: 'name', reviews: null, posts: null, replyTo: null, stars: 5, scanningNote: '', andMore: false };
 
 function draw(force) {
   if (!state) return;
@@ -240,6 +242,7 @@ function renderView() {
   else if (ui.view === 'friends') node = viewFriends();
   else if (ui.view === 'profile') node = viewProfile();
   else if (ui.view === 'settings') node = viewSettings();
+  else if (ui.view === 'search') node = viewSearch();
   else node = viewHome();
   const viewKey = [ui.view, ui.gameId || '', ui.storeId || '', ui.storeTab || ''].join('|');
   if (viewKey !== lastViewKey) { node.classList.add('enter'); lastViewKey = viewKey; }
@@ -266,6 +269,10 @@ function viewHome() {
     if (flags[1]) hero.append(h('div', { class: 'home-aside' }, flagshipCard(flags[1], 'hero-side')));
     wrap.append(hero);
   }
+  const installed = state.games.filter(g => g.installed && !g.flagship && ['store', 'external', 'program', 'web'].includes(g.kind)).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || (b.seconds || 0) - (a.seconds || 0) || String(a.name).localeCompare(String(b.name)));
+  if (installed.length) wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.yourGames')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
+    h('div', { class: 'rail' }, installed.slice(0, 5).map(gameTile))));
   const recent = state.games.filter(g => (g.seconds > 0 || g.open) && !g.flagship).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || b.seconds - a.seconds).slice(0, 4);
   if (recent.length) wrap.append(h('section', { class: 'section' },
     h('div', { class: 'section-head' }, h('h2', null, t('home.jumpBack')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
@@ -534,6 +541,39 @@ function viewStoreDetail() {
   return wrap;
 }
 
+/* ---------- quick search ---------- */
+function searchResults() {
+  const box = h('div', { id: 'searchResults' });
+  const q = ui.searchQuery.trim();
+  if (!q) { box.append(emptyState('empty-search', t('search.hint'))); return box; }
+  const n = norm(q);
+  const lib = state.games.filter(g => norm([g.name, g.developer, g.studio, (g.tags || []).join(' '), g.blurb].join(' ')).includes(n));
+  const store = state.store.filter(g => norm([g.name, g.developer, (g.tags || []).join(' '), g.shortDescription].join(' ')).includes(n));
+  if (!lib.length && !store.length) { box.append(emptyState('empty-search', t('store.none'))); return box; }
+  if (lib.length) box.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.libraryTitle')), h('span', { class: 'small' }, String(lib.length))),
+    h('div', { class: 'grid' }, lib.map(gameTile))));
+  if (store.length) box.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('nav.store')), h('span', { class: 'small' }, String(store.length))),
+    h('div', { class: 'grid' }, store.map(storeTile))));
+  return box;
+}
+function viewSearch() {
+  const wrap = h('div');
+  const input = h('input', { type: 'search', id: 'globalSearch', placeholder: t('search.placeholder'), 'aria-label': t('search.placeholder'), value: ui.searchQuery, oninput: e => { ui.searchQuery = e.target.value; const old = $('searchResults'); if (old) old.replaceWith(searchResults()); } });
+  wrap.append(h('div', { class: 'pagehead' },
+    h('div', null, h('h1', null, t('search.quick')), h('p', null, t('search.hint'))),
+    h('div', { class: 'searchbox' }, icon('search'), input)));
+  wrap.append(searchResults());
+  return wrap;
+}
+function openQuickSearch() {
+  if (!state || !state.account) return;
+  ui.view = 'search'; ui.searchQuery = ''; $('view').scrollTop = 0;
+  draw(true);
+  setTimeout(() => { const el = $('globalSearch'); if (el) el.focus(); }, 40);
+}
+
 /* ---------- library ---------- */
 function smartList() { try { return JSON.parse(localStorage.getItem('oasis.smart') || '[]'); } catch { return []; } }
 function matchRule(g, rule, value) {
@@ -557,7 +597,12 @@ function filterLibrary() {
   else if (f.startsWith('smart:')) { const c = smartList()[Number(f.slice(6))]; if (c) { rule = c.rule; value = c.value; } }
   else { const d = smartDefaults.find(x => x.id === f); if (d) { rule = d.rule; value = d.value || ''; } }
   const list = games.filter(g => matchRule(g, rule, value));
-  if (f === 'playtime') list.sort((a, b) => b.seconds - a.seconds);
+  const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), LANG === 'en' ? undefined : LANG);
+  const sort = ui.libSort || 'name';
+  if (sort === 'playtime') list.sort((a, b) => (b.seconds || 0) - (a.seconds || 0) || byName(a, b));
+  else if (sort === 'lastPlayed') list.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || (b.seconds || 0) - (a.seconds || 0) || byName(a, b));
+  else if (sort === 'size') list.sort((a, b) => (b.size || 0) - (a.size || 0) || byName(a, b));
+  else list.sort(byName);
   return list;
 }
 function openGame(id) {
@@ -566,11 +611,14 @@ function openGame(id) {
 }
 function viewLibrary() {
   const wrap = h('div');
+  const sortSel = h('select', { id: 'libSort', 'aria-label': t('sort.label'), onchange: e => { ui.libSort = e.target.value; draw(true); } },
+    ...[['name', 'sort.name'], ['playtime', 'sort.playtime'], ['lastPlayed', 'sort.lastPlayed'], ['size', 'sort.size']].map(([v, k]) => h('option', { value: v, selected: (ui.libSort || 'name') === v }, t(k))));
   wrap.append(h('div', { class: 'pagehead' },
     h('div', null, h('h1', null, t('library.title')), h('p', null, t('library.subtitle'))),
     h('div', { class: 'row' },
       h('button', { class: 'focusable', type: 'button', disabled: state.scanning, onclick: () => act('scan') }, icon('scan'), state.scanning ? t('library.scanning') : t('library.scan')),
-      h('button', { class: 'focusable', type: 'button', onclick: async () => { const p = await bridge.do('pickExternal', {}); if (!p || !p.pickedPath) return; state = p; const name = await promptAsk({ title: t('library.addFile'), text: t('library.addFileName'), value: p.pickedName }); if (name) await act('addExternal', { name, path: p.pickedPath }); } }, t('library.addFile')))));
+      h('button', { class: 'focusable', type: 'button', onclick: async () => { const p = await bridge.do('pickExternal', {}); if (!p || !p.pickedPath) return; state = p; const name = await promptAsk({ title: t('library.addFile'), text: t('library.addFileName'), value: p.pickedName }); if (name) await act('addExternal', { name, path: p.pickedPath }); } }, t('library.addFile')),
+      h('label', { class: 'inline sortsel' }, h('span', { class: 'small' }, t('sort.label')), sortSel))));
   if (state.scan) {
     const results = state.scan.results || [];
     wrap.append(h('section', { class: 'panel' },
@@ -864,41 +912,66 @@ function viewSettings() {
   const s = state.settings, b = state.biometric || {}, o = state.overlay || {};
   const wrap = h('div');
   wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('nav.settings')), h('p', null, t('settings.subtitle')))));
+  const sec = title => h('h2', { class: 'setsec' }, title);
   const langSel = h('select', { id: 'setLang', onchange: async e => { await act('updateSettings', { language: e.target.value }); await applyLanguage(); } });
   fillLangSelect(langSel);
-  const grid = h('div', { class: 'settings-grid' });
-  wrap.append(grid);
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.language')), h('label', { class: 'inline' }, h('span', null, t('settings.languageHint')), langSel),
-    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.rtlNote'))));
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.offline')), checkRow('setOffline', t('settings.offlineLabel'), !!s.offline, on => act('updateSettings', { offline: on })),
-    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.offlineHint'))));
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.biometrics')),
-    h('p', { class: 'small' }, b.available ? t('settings.bioAvailable', { label: b.label }) : t('settings.bioUnavailable', { label: b.label || t('settings.biometrics') })),
-    checkRow('setBio', t('settings.bioSignIn', { label: b.label || '' }), !!b.enabled, on => act('enableBiometric', { on }), !b.available),
-    checkRow('setBioConfirm', t('settings.bioConfirm'), !!b.confirm, on => act('updateSettings', { biometricConfirm: on }), !b.available || !b.enabled),
-    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.bioPrivacy'))));
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.overlay')),
-    checkRow('setOverlay', t('settings.overlayEnable'), !!s.overlay, on => act('updateSettings', { overlay: on })),
-    checkRow('setOverlaySafe', t('settings.overlaySafe'), !!o.safeMode, on => act('updateSettings', { overlaySafe: on })),
-    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.overlayHint', { keys: (state.platform === 'darwin' ? '⌘⇧O' : 'Ctrl+Shift+O') })),
-    h('p', { class: 'small' }, t('settings.overlaySafeHint')),
-    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm', type: 'button', disabled: !s.overlay, onclick: () => act('overlay') }, t('settings.overlayOpen')))));
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.input')),
-    h('p', { class: 'small' }, t('settings.keyboard', { layout: state.keyboard?.label || 'us', source: state.keyboard?.source || '' })),
-    h('p', { class: 'small' }, t('settings.controller')),
-    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm main', type: 'button', onclick: () => toggleBig() }, icon('tv'), t('nav.big')))));
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.updates')),
-    h('p', { class: 'small' }, t('settings.version', { v: state.version }) + ' · ' + t('settings.platform', { p: state.platform + ' ' + state.system })),
-    h('div', { class: 'row', style: 'margin-top:8px' },
-      state.update.version ? h('button', { class: 'main sm', type: 'button', disabled: state.update.busy, onclick: () => act('takeUpdate') }, t('settings.updateTo', { v: state.update.version })) : h('button', { class: 'sm', type: 'button', onclick: () => act('checkUpdate') }, t('settings.checkUpdates')),
-      h('button', { class: 'sm', type: 'button', onclick: () => act('rollbackLauncher') }, t('settings.rollbackLauncher')))));
-  grid.append(h('div', { class: 'panel' }, h('h3', null, t('settings.about')),
-    h('p', null, t('settings.aboutLine', { v: state.version })),
-    h('p', { class: 'small', style: 'margin-top:4px' }, t('settings.aboutText')),
-    h('div', { class: 'row', style: 'margin-top:8px' },
-      h('a', { class: 'small', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, 'caravan-game.onrender.com'),
-      h('a', { class: 'small', href: 'https://github.com/cadetman11/caravan-games-launcher', target: '_blank', rel: 'noopener' }, 'github.com/cadetman11/caravan-games-launcher'),
-      h('button', { class: 'sm', type: 'button', onclick: async () => { const r = await bridge.do('log', {}); showLog(t('settings.logTitle'), r?.log || ''); } }, t('settings.showLog')))));
+  const acct = state.account || {};
+  wrap.append(sec(t('settings.secAccount')), h('div', { class: 'settings-grid' },
+    h('div', { class: 'panel' },
+      h('div', { class: 'row', style: 'gap:12px;align-items:center' },
+        avatar(acct.name, acct.face, 'xl'),
+        h('div', { class: 'grow', style: 'min-width:0' },
+          h('b', { style: 'color:var(--heading);font-size:15px' }, acct.name + (acct.owner ? ' · ' + t('profile.owner') : '')),
+          h('div', { class: 'small' }, t('settings.aboutLine', { v: state.version }))),
+        h('button', { class: 'focusable', type: 'button', onclick: async () => { await act('signOut'); const next = await bridge.do('state', {}); if (next) { state = next; draw(true); } } }, t('settings.signOut')))),
+    h('div', { class: 'panel' }, h('h3', null, t('settings.offline')),
+      checkRow('setOffline', t('settings.offlineLabel'), !!s.offline, on => act('updateSettings', { offline: on })),
+      h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.offlineHint'))),
+    h('div', { class: 'panel' }, h('h3', null, t('settings.biometrics')),
+      h('p', { class: 'small' }, b.available ? t('settings.bioAvailable', { label: b.label }) : t('settings.bioUnavailable', { label: b.label || t('settings.biometrics') })),
+      checkRow('setBio', t('settings.bioSignIn', { label: b.label || '' }), !!b.enabled, on => act('enableBiometric', { on }), !b.available),
+      checkRow('setBioConfirm', t('settings.bioConfirm'), !!b.confirm, on => act('updateSettings', { biometricConfirm: on }), !b.available || !b.enabled),
+      h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.bioPrivacy')))));
+  const speeds = [0, 256, 512, 1024, 2048, 5120, 10240];
+  const curSpeed = Number(state.speedLimitKB ?? s.speedLimitKB ?? 0);
+  if (!speeds.includes(curSpeed)) speeds.push(curSpeed);
+  speeds.sort((x, y) => x - y);
+  const speedSel = h('select', { id: 'setSpeed', onchange: e => act('updateSettings', { speedLimitKB: Number(e.target.value) }) },
+    ...speeds.map(kb => h('option', { value: String(kb), selected: kb === curSpeed }, kb ? (kb >= 1024 ? (kb / 1024) + ' MB/s' : kb + ' KB/s') : t('downloads.noLimit'))));
+  wrap.append(sec(t('settings.secDownloads')), h('div', { class: 'settings-grid' },
+    h('div', { class: 'panel' }, h('h3', null, t('downloads.title')),
+      h('label', { class: 'inline' }, h('span', null, t('downloads.speedLimit')), speedSel),
+      h('p', { class: 'small', style: 'margin-top:6px' }, t('downloads.queueNote')))));
+  wrap.append(sec(t('settings.overlay')), h('div', { class: 'settings-grid' },
+    h('div', { class: 'panel' },
+      checkRow('setOverlay', t('settings.overlayEnable'), !!s.overlay, on => act('updateSettings', { overlay: on })),
+      checkRow('setOverlaySafe', t('settings.overlaySafe'), !!o.safeMode, on => act('updateSettings', { overlaySafe: on })),
+      h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.overlayHint', { keys: (state.platform === 'darwin' ? '⌘⇧O' : 'Ctrl+Shift+O') })),
+      h('p', { class: 'small' }, t('settings.overlaySafeHint')),
+      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm', type: 'button', disabled: !s.overlay, onclick: () => act('overlay') }, t('settings.overlayOpen'))))));
+  wrap.append(sec(t('settings.language')), h('div', { class: 'settings-grid' },
+    h('div', { class: 'panel' },
+      h('label', { class: 'inline' }, h('span', null, t('settings.languageHint')), langSel),
+      h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.rtlNote')),
+      lang() === 'mc' ? h('p', { class: 'small', style: 'margin-top:4px;color:var(--gold)' }, t('lang.mcBest')) : null)));
+  wrap.append(sec(t('settings.secController')), h('div', { class: 'settings-grid' },
+    h('div', { class: 'panel' },
+      h('p', { class: 'small' }, t('settings.keyboard', { layout: state.keyboard?.label || 'us', source: state.keyboard?.source || '' })),
+      h('p', { class: 'small' }, t('settings.controller')),
+      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm main', type: 'button', onclick: () => toggleBig() }, icon('tv'), t('nav.big'))))));
+  wrap.append(sec(t('settings.about')), h('div', { class: 'settings-grid' },
+    h('div', { class: 'panel' }, h('h3', null, t('settings.updates')),
+      h('p', { class: 'small' }, t('settings.version', { v: state.version }) + ' · ' + t('settings.platform', { p: state.platform + ' ' + state.system })),
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        state.update?.version ? h('button', { class: 'main sm', type: 'button', disabled: state.update.busy, onclick: () => act('takeUpdate') }, t('settings.updateTo', { v: state.update.version })) : h('button', { class: 'sm', type: 'button', onclick: () => act('checkUpdate') }, t('settings.checkUpdates')),
+        h('button', { class: 'sm', type: 'button', onclick: () => act('rollbackLauncher') }, t('settings.rollbackLauncher')))),
+    h('div', { class: 'panel' }, h('h3', null, t('app.studio')),
+      h('p', null, t('settings.aboutLine', { v: state.version })),
+      h('p', { class: 'small', style: 'margin-top:4px' }, t('settings.aboutText')),
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        h('a', { class: 'small', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, 'caravan-game.onrender.com'),
+        h('a', { class: 'small', href: 'https://github.com/cadetman11/caravan-games-launcher', target: '_blank', rel: 'noopener' }, 'github.com/cadetman11/caravan-games-launcher'),
+        h('button', { class: 'sm', type: 'button', onclick: async () => { const r = await bridge.do('log', {}); showLog(t('settings.logTitle'), r?.log || ''); } }, t('settings.showLog'))))));
   return wrap;
 }
 function showLog(title, text) { $('logTitle').textContent = title; $('logText').textContent = text || ''; $('logDialog').showModal(); }
@@ -994,6 +1067,7 @@ function bigBack() {
   if ($('shotDialog').open) { $('shotDialog').close(); return; }
   if (ui.view === 'storeDetail') { ui.view = 'store'; draw(true); return; }
   if (ui.view === 'game') { ui.view = 'library'; draw(true); return; }
+  if (ui.view === 'search') { ui.view = 'home'; draw(true); return; }
   if (ui.view !== 'home') { ui.view = 'home'; draw(true); }
   else toggleBig();
 }
@@ -1030,6 +1104,14 @@ document.addEventListener('keydown', e => {
   else if (k === 'q' || k === 'Q' || k === 'PageUp') { e.preventDefault(); bigTab(-1); }
   else if (k === 'e' || k === 'E' || k === 'PageDown') { e.preventDefault(); bigTab(1); }
   else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); bigBack(); }
+});
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || String(e.key).toLowerCase() !== 'k') return;
+  if (!state || !state.account) return;
+  e.preventDefault();
+  const input = $('globalSearch');
+  if (ui.view === 'search' && input) { input.focus(); input.select(); }
+  else openQuickSearch();
 });
 window.addEventListener('error', e => { try { bridge.do('reportError', { message: String(e.message || e.error), stack: (e.error && e.error.stack) || '' }); } catch { /* ignore */ } });
 window.addEventListener('unhandledrejection', e => { try { bridge.do('reportError', { message: 'Promise: ' + String(e.reason?.message || e.reason), stack: e.reason?.stack || '' }); } catch { /* ignore */ } });
