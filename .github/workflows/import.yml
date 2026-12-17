@@ -20,7 +20,7 @@ jobs:
           set -e
           curl -fsSL -X POST -o /tmp/oasis.zip "${{ inputs.url }}"
           unzip -q /tmp/oasis.zip -d /tmp/oasis
-          rm -rf /tmp/oasis/Oasis-by-Caravan-Games/.git
+          rm -rf /tmp/oasis/Oasis-by-Caravan-Games/.git /tmp/oasis/Oasis-by-Caravan-Games/.github
           cp -a /tmp/oasis/Oasis-by-Caravan-Games/. .
       - name: Commit and push
         run: |
@@ -28,7 +28,7 @@ jobs:
           git config user.email "oasis@caravangames.local"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Add multi-platform build workflow and new download links"
+            git commit -m "Update Oasis project files: build script, download links, red and yellow theme"
             git push
           fi
       - name: Remove this one-time workflow

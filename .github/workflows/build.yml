@@ -1,0 +1,68 @@
+name: Build Oasis launchers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: mac
+            electron: darwin-arm64
+            python: python3
+            files: dist/Oasis-Setup.dmg
+          - os: windows-latest
+            target: win
+            electron: win32-x64
+            python: python
+            files: dist/Oasis-Windows.zip dist/Oasis-Setup.exe
+          - os: ubuntu-latest
+            target: linux
+            electron: linux-x64
+            python: python3
+            files: dist/Oasis-Linux.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Electron
+        shell: bash
+        run: |
+          set -e
+          mkdir -p vendor/${{ matrix.electron }}
+          curl -fsSL -o vendor/${{ matrix.electron }}/electron-v33.4.11-${{ matrix.electron }}.zip \
+            https://github.com/electron/electron/releases/download/v33.4.11/electron-v33.4.11-${{ matrix.electron }}.zip
+          ls -la vendor/${{ matrix.electron }}
+
+      - name: Build
+        shell: bash
+        run: |
+          set -e
+          ${{ matrix.python }} build.py ${{ matrix.target }}
+          ls -la dist
+
+      - name: Keep build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: oasis-${{ matrix.target }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v3.0.0
+        run: |
+          set -e
+          for f in ${{ matrix.files }}; do
+            gh release upload "$RELEASE_TAG" "$f" --clobber
+          done
