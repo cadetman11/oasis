@@ -13,7 +13,7 @@ jobs:
       - name: Fetch files
         run: |
           set -e
-          curl -fsSL --http1.1 --retry 5 --retry-all-errors -o /tmp/round8.tar.gz "https://pomf2.lain.la/f/v70wp69n.tar.gz"
+          curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 120 -o /tmp/round8.tar.gz "https://tmpfiles.org/dl/1797486150.e95f5cb6e2dd772a/wZAjGKl4aOag/round8.tar.gz"
           tar -xzf /tmp/round8.tar.gz
           ls -la site/art/covers app/ui/art/covers tools/make-cover-art.js
           ls store/art/*/cover.svg | wc -l
