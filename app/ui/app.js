@@ -164,6 +164,9 @@ $('signForm').onsubmit = async e => {
 };
 $('bioSignIn').onclick = async () => { const next = await act('signInBiometric'); if (next?.error) $('doorNote').textContent = next.error; };
 $('doorLang').onchange = async () => { await act('updateSettings', { language: $('doorLang').value }); await applyLanguage(); };
+$('doorServer').onclick = () => { $('serverDialogBody').replaceChildren(connectionPanel()); $('serverDialog').showModal(); };
+$('serverDialogClose').onclick = () => $('serverDialog').close();
+$('serverDialog').addEventListener('close', () => $('serverDialogBody').replaceChildren());
 
 /* ---------- shell ---------- */
 const NAV = [
@@ -216,7 +219,7 @@ function draw(force) {
     return;
   }
   drawDoor();
-  if (!state.account && !state.settings.guest) { applyStatic(); if (note) $('doorNote').textContent = note; return; }
+  if (!state.account && !state.settings.guest) { applyStatic(); if ($('doorServer')) $('doorServer').title = state.server?.address || ''; if (note) $('doorNote').textContent = note; return; }
   const active = document.activeElement;
   const typing = active && $('view').contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
   if (typing && !force) { drawShell(); drawNote(); updateDownloadBars(); return; }
@@ -1228,6 +1231,47 @@ function checkRow(id, label, checked, onchange, disabled) {
   const input = h('input', { type: 'checkbox', id, checked, disabled, onchange: e => onchange(e.target.checked) });
   return h('label', { class: 'check' }, input, h('span', null, label));
 }
+function connectionPanel() {
+  const srv = state.server || { address: '', defaultAddress: '', custom: false, publicDefault: false };
+  const input = h('input', { type: 'text', id: 'setServer', value: srv.address || '', placeholder: srv.defaultAddress || '', dir: 'ltr', autocomplete: 'off', spellcheck: 'false' });
+  const status = h('p', { id: 'serverStatus', class: 'small', role: 'status', style: 'margin-top:6px' }, '');
+  const setStatus = (text, kind) => { status.textContent = text || ''; status.style.color = kind === 'good' ? 'var(--good)' : kind === 'bad' ? 'var(--bad)' : 'var(--muted)'; };
+  const afterSave = async r => {
+    if (!r || r.errorKey) { setStatus(t((r && r.errorKey) || 'settings.serverInvalid'), 'bad'); return; }
+    let next = null; try { next = await bridge.do('state', {}); } catch { next = null; }
+    if (next) { state = next; draw(true); }
+    if (!r.changed) showToast(t('settings.serverSaved'));
+    if ($('serverDialog')?.open) $('serverDialog').close();
+    $('serverDialogBody').replaceChildren();
+  };
+  const testBtn = h('button', { class: 'sm focusable', type: 'button', id: 'testServer', onclick: async () => {
+    testBtn.disabled = true; setStatus(t('settings.serverTesting'), 'muted');
+    let r = null; try { r = await bridge.do('testServer', { address: input.value }); } catch { r = null; }
+    testBtn.disabled = false;
+    if (!r) return setStatus(t('settings.serverOffline'), 'bad');
+    if (r.status === 'connected') setStatus(t('settings.serverConnected'), 'good');
+    else if (r.status === 'offline') setStatus(t('settings.serverOffline'), 'bad');
+    else setStatus(t(r.messageKey || 'settings.serverWrong'), 'bad');
+  } }, t('settings.serverTest'));
+  const saveBtn = h('button', { class: 'sm main focusable', type: 'button', id: 'saveServer', onclick: async () => {
+    let r = null; try { r = await bridge.do('setServer', { address: input.value }); } catch { r = null; }
+    await afterSave(r);
+  } }, t('settings.serverSave'));
+  const resetBtn = srv.custom ? h('button', { class: 'sm focusable', type: 'button', id: 'resetServer', onclick: async () => {
+    input.value = srv.defaultAddress || '';
+    let r = null; try { r = await bridge.do('setServer', { address: '' }); } catch { r = null; }
+    await afterSave(r);
+  } }, t('settings.serverReset')) : null;
+  return h('div', { class: 'panel serverpanel' },
+    h('h3', null, t('settings.connectionTitle')),
+    h('p', { class: 'small' }, t('settings.serverNow'), ' ', h('code', { class: 'pathline', style: 'display:inline;margin:0', dir: 'ltr' }, srv.address || '')),
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('span', { class: 'badge ' + (srv.custom ? 'brass' : 'dim') }, srv.custom ? t('settings.serverCustom') : t('settings.serverDefault'))),
+    h('label', { class: 'field', style: 'margin-top:8px' }, h('span', null, t('settings.serverAddress')), input),
+    h('div', { class: 'row', style: 'margin-top:8px' }, testBtn, saveBtn, resetBtn),
+    status,
+    h('p', { class: 'small muted', style: 'margin-top:6px' }, t('settings.serverDefaultHint')));
+}
+
 function viewSettings() {
   const s = state.settings, b = state.biometric || {}, o = state.overlay || {};
   const wrap = h('div');
@@ -1259,6 +1303,7 @@ function viewSettings() {
       checkRow('setBio', t('settings.bioSignIn', { label: b.label || '' }), !!b.enabled, on => act('enableBiometric', { on }), !b.available),
       checkRow('setBioConfirm', t('settings.bioConfirm'), !!b.confirm, on => act('updateSettings', { biometricConfirm: on }), !b.available || !b.enabled),
       h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.bioPrivacy')))));
+  wrap.append(sec(t('settings.secConnection')), h('div', { class: 'settings-grid' }, connectionPanel()));
   const speeds = [0, 256, 512, 1024, 2048, 5120, 10240];
   const curSpeed = Number(state.speedLimitKB ?? s.speedLimitKB ?? 0);
   if (!speeds.includes(curSpeed)) speeds.push(curSpeed);

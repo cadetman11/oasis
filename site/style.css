@@ -293,3 +293,10 @@ input[type="file"] { color: var(--muted); font: inherit; font-size: 14px; }
 input[type="file"]::file-selector-button { background: var(--navy-700); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; margin-right: 10px; cursor: pointer; font: inherit; }
 input[type="file"]::file-selector-button:hover { border-color: var(--brass); color: var(--brass-light); }
 @media (max-width: 640px) { #profilePanel { scroll-margin-top: 132px; } }
+
+/* Round 13: server address card on the website */
+.server-card { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.server-card h3 { color: var(--brass-light); }
+.server-card code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; }
+.server-badge { display: inline-block; margin-inline-start: 6px; font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+.server-card .note { margin-top: 0; }

@@ -9,7 +9,7 @@ Oasis is the game launcher and free store from Caravan Games. Caravan Games is t
 | Website + phone app | `site/`, `site/app/` | Public website and the installable Oasis PWA |
 | Store catalogue | `store/` | `games.json`, art, real licence texts |
 | Mac admin app | `admin/` | Electron app for downloads, accounts and uploads |
-| Tests | `tests/` | `node tests/run-tests.js` (41 checks) and UI screenshot scripts |
+| Tests | `tests/` | `node tests/run-tests.js` (42 checks) and UI screenshot scripts |
 | Builders | `build.py`, `src/installer.nsi`, `publish-update.py` | Installers and launcher updates |
 
 ## Quick start
@@ -71,9 +71,7 @@ npx electron .
 ```
 
 The sign-in window opens. Make an account with a name and a password of 8 or more characters.
-To point the launcher at a local server: `OASIS_SERVER=http://127.0.0.1:8787 npx electron .`
-By default it talks to `https://caravan-game.onrender.com`. Old accounts from the previous
-Casino server can still sign in and are moved to an Oasis account.
+To point the launcher at a local server, use **Settings → Connection** (or **Server settings** on the first-run door): enter `http://127.0.0.1:8787`, click **Test** (`Connected`), then **Save**. You can also start with `OASIS_SERVER=http://127.0.0.1:8787 npx electron .`. The default address stays `https://caravan-game.onrender.com`; the website account section and phone app Profile have the same Connection card. Old accounts from the previous Casino server can still sign in and are moved to an Oasis account.
 
 ## Build the installers (on a Mac)
 
@@ -143,6 +141,8 @@ UI checks (need Playwright + Chromium):
 - `node tests/ui/site-shot.js <base> <out-dir>`: website and phone app screenshots.
 - `node tests/ui/site-lang-check.js <base> [out-dir]`: all 11 languages on website, phone site and phone app.
 - `node tests/ui/site-auth-check.js <base>`: website and phone app accounts against a running server.
+- `node tests/ui/server-address-check.js <playwright> [out-dir]`: starts two real servers and checks the Connection card on the website and phone app: current server, Test (connected, wrong address, offline, public site not deployed), Save, reload, Use default.
+- `node tests/ui/site-sweep.js <base> <out-dir> <playwright>`: website and phone app Connection card in English, Arabic and Hebrew at 1280, 940 and 390 widths; fails on overflow, clipped text, raw keys, page errors or wrong-language notes.
 - `node tests/ui/site-round10-check.js <base> [out-dir]`: real-server profile, friends, reviews, discussion, reports, owner-only admin, Arabic/Hebrew store, phone sign-in and offline errors.
 - `node tests/ui/e2e-journey.js [out-dir]`: starts a fresh real server with a clean data folder and runs the whole new-player journey: website register, store search, game page, review post/edit, helpful from a second player, discussion post/report/hide, library add, friend search/add, avatar upload, Arabic and back, then phone app sign-in with the same account.
 - `node tests/ui/launcher-e2e.js [out-dir]`: launcher side against a fresh real server (sign in, library sync, review edit/helpful, discussion post/reply/hide, Arabic and back), the real GitHub release check, and a real Teeworlds download with size and zip check; also prints server timings.
@@ -469,3 +469,13 @@ Rockstar Launcher and Nintendo eShop:
 - **Fresh-eyes fixes (English, Arabic, Hebrew):** removed dead `caravan-game.onrender.com` links from the first-run door, game pages and Settings (the address returns 404 until Render is deployed); the door now shows a plain note, and studio links point to the live GitHub repository. The phone app header now stays on one row on a 390 px phone (the Sign in button no longer wraps), and bottom tab labels no longer split Arabic words. PWA cache is `oasis-pwa-v8`. The default launcher server address is still `caravan-game.onrender.com`; use `OASIS_SERVER` or deploy it first.
 - **Speed on this small machine:** launcher page boot to door 112 ms, sign-in to Home 146 ms, store list 12 ms (20 games), store search `tux` 3 ms, 200-game library first render 9 ms (48 tiles shown, Show more 152 left). Fresh server start 129–160 ms; `/healthz` 0.7 ms, store list 4–5 ms (English) and 3.5–3.9 ms (Arabic), reviews 0.8–1 ms, posts 0.6–0.95 ms, `/api/oasis/me` 0.4–0.6 ms on average.
 - **Checks:** `node tests/run-tests.js` 41 passed, 0 failed; launcher `shoot.js` 103 shots, no errors; `lang-check.js` 11 languages, 0 problems; `final-shots.js` 63 images, no errors; `site-lang-check.js` 11 languages, 0 problems; `site-auth-check.js` 0 problems; `site-round10-check.js` 0 problems; `site-shot.js` no errors; `e2e-journey.js` 0 problems; `launcher-e2e.js` 0 problems. Not run: Electron window, native folder dialog, real installers on Windows/Mac, physical controller, Render deploy, live newer-release download, real phone.
+
+
+## Round 13: server address in the UI, real release notes, DEPLOY checklist and bug sweep (round 13)
+
+- **Connection settings in the launcher:** Settings has a new **Connection** section, and the first-run door has a **Server settings** button. Both show the current Oasis server (Default or Custom), a server address field, **Test**, **Save** and **Use default**. Test asks `/healthz` and says clearly: connected, wrong address, offline, or that the public site is not deployed yet. The default address is still `https://caravan-game.onrender.com`. The address logic is in `app/server-address.js` and is covered by unit tests and UI shots.
+- **Website and phone app Connection card:** the website account section and phone app Profile show the current server and have the same Test / Save / Use default controls. A custom server is saved in `localStorage` as `oasis.server`; API calls and store art then use that address. Saving a different server signs the player out locally so they sign in on the new server. The CSP in both HTML files allows `http:` and `https:` so a server on the player's computer works. The PWA cache is `oasis-pwa-v9`.
+- **Real release notes:** GitHub release `v3.0.0` now has readable notes with What is new in 3.0.0, Features, Fixes, Known limits and the download table (no invented version). `app/changelog.json` matches, so the launcher What's new window is useful.
+- **Short DEPLOY.md for Lincoln:** checklist for the Render Blueprint (`caravan-game`, Free plan, `OASIS_DATA`, `OASIS_OWNER=lincoln`, first account `lincoln` becomes owner), GitHub connection, the optional `RENDER_API_KEY` in Freebuff secrets, live-site page checklist, failure notes and free-plan storage limits.
+- **Bug sweep:** launcher in English, Arabic and Hebrew at 1280x820, 940x620 and 1920x1080 (63 final shots), plus door dialog and Settings Connection shots at 1280 and 940 (115 `shoot.js` shots). Website and phone app Connection card in English, Arabic and Hebrew at 1280, 940 and 390 widths (`tests/ui/site-sweep.js`, 0 problems). Fixed a leftover status note in the old language when the website language changes, and cleared the door dialog body on close so the page never has two `#setServer` fields.
+- **Checks:** `node tests/run-tests.js` 42 passed, 0 failed; `shoot.js` 115 shots, no errors; `lang-check.js` 11 languages, 0 problems; `final-shots.js` 63 images, no errors; `site-lang-check.js` 11 languages, 0 problems; `site-auth-check.js` 0 problems; `site-round10-check.js` 0 problems; `site-shot.js` no errors; `server-address-check.js` 26 checks, 0 problems; `site-sweep.js` 0 problems; `e2e-journey.js` 0 problems; `launcher-e2e.js` 0 problems. Not run: Electron window, native folder dialog, real installers on Windows/Mac, physical controller, Render deploy, live newer-release download, real phone.

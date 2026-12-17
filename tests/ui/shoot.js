@@ -53,7 +53,7 @@ const mock = `
   const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }, { id: 'p-2', by: 'tom', text: 'I am in! Which track?', at: 1797000500, parent: 'p-1', canHide: false }] };
   const fresh = window.__fresh === true;
   let st = {
-    account: null, version: '3.0.0', update: { version: '', busy: false }, release: { version: '3.1.0', name: 'Oasis by Caravan Games 3.1.0', notes: ['Oasis by Caravan Games 3.1.0','','## What is new','- Website and phone app in 11 languages.','- Your library on your account.','- Launcher updates from GitHub releases with a file check.'].join(String.fromCharCode(10)), url: 'https://github.com/cadetman11/oasis/releases/tag/v3.1.0', publishedAt: '2026-12-18T05:00:00Z', asset: { name: 'Oasis-Linux.zip', size: 119550227, verified: true } }, releaseDownload: { busy: false, path: '', bytes: 0, verified: '', error: '' }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
+    account: null, version: '3.0.0', update: { version: '', busy: false }, server: { address: 'https://caravan-game.onrender.com', defaultAddress: 'https://caravan-game.onrender.com', custom: false, publicDefault: true }, release: { version: '3.1.0', name: 'Oasis by Caravan Games 3.1.0', notes: ['Oasis by Caravan Games 3.1.0','','## What is new','- Website and phone app in 11 languages.','- Your library on your account.','- Launcher updates from GitHub releases with a file check.'].join(String.fromCharCode(10)), url: 'https://github.com/cadetman11/oasis/releases/tag/v3.1.0', publishedAt: '2026-12-18T05:00:00Z', asset: { name: 'Oasis-Linux.zip', size: 119550227, verified: true } }, releaseDownload: { busy: false, path: '', bytes: 0, verified: '', error: '' }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
     note: '', people: [{ name: 'maria', avatar: '', online: true }, { name: 'tom', avatar: '', online: false }], found: null, chatWith: '', chat: null,
     games: [], store, downloads: [], speedLimitKB: 0,
     changelog: [{ version: '3.0.0', date: '2026-12-17', title: 'Oasis 3.0.0', changes: ['Welcome flow on first launch', 'Saved views on Home', 'Overlay panels fixed', 'Incremental game updates'] }],
@@ -128,6 +128,21 @@ const mock = `
       if (what === 'openReleaseFile') return stateOut({ note: 'Opened the update file.' });
       if (what === 'updatesList') return { games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', have: '1.4.2', latest: '1.5.0' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', have: '0 A.D. 0.0.26 (64-bit)', latest: '0 A.D. 0.27 (64-bit)' } ] };
       if (what === 'chooseInstallDir') { st.settings = { ...st.settings, installDir: '/home/lincoln/Games/Oasis' }; return { dir: st.settings.installDir }; }
+      if (what === 'testServer') {
+        const a = String(d.address || '').trim();
+        if (!a || !(a.startsWith('http://') || a.startsWith('https://'))) return { ok: false, status: 'wrong', messageKey: 'settings.serverInvalid' };
+        if (a.includes('onrender.com')) return { ok: false, status: 'wrong', notDeployed: true, messageKey: 'settings.serverNotDeployed' };
+        if (a.includes('offline')) return { ok: false, status: 'offline', messageKey: 'settings.serverOffline' };
+        return { ok: true, status: 'connected', address: a };
+      }
+      if (what === 'setServer') {
+        const a = String(d.address || '').trim();
+        if (a && !(a.startsWith('http://') || a.startsWith('https://'))) return { errorKey: 'settings.serverInvalid' };
+        const next = a || st.server.defaultAddress;
+        const changed = next !== st.server.address;
+        st.server = { ...st.server, address: next, custom: next !== st.server.defaultAddress };
+        return { ok: true, address: next, changed };
+      }
       if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; if ('speedLimitKB' in d) st.speedLimitKB = Number(d.speedLimitKB) || 0; if ('language' in d) { st.games = localizedGames(st.settings.language); st.store = localizedStore(st.settings.language); } return stateOut(); }
       if (what === 'enableBiometric') { st.biometric = { ...st.biometric, enabled: d.on }; return stateOut({ said: 'Fingerprint ' + (d.on ? 'is on.' : 'is off.') }); }
       if (what === 'setProfile') { if (d.equipped) st.account = { ...st.account, equipped: d.equipped }; if (d.background) st.account = { ...st.account, background: d.background }; if (d.bio != null) st.account = { ...st.account, bio: d.bio }; return stateOut({ said: 'Profile saved.' }); }
@@ -578,6 +593,33 @@ const mock = `
       await lp.locator('.shophero .in button.main').click(); await lp.waitForTimeout(800);
       console.log('shot', idCode + '-' + code + '-' + size + '-store-detail.png'); await lp.screenshot({ path: path.join(OUT, idCode + '-' + code + '-' + size + '-store-detail.png') });
       await lCtx.close();
+    }
+  }
+  for (const [w, h, size] of [[1280, 820, '1280'], [940, 620, '940']]) {
+    for (const code of ['en', 'ar', 'he']) {
+      const cctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const cp = await cctx.newPage(); cp.setDefaultTimeout(8000);
+      cp.on('pageerror', e => { errors.push('R13 ' + code + ' ' + size + ' PAGEERROR ' + e.message); console.log('R13 PAGEERROR', e.message); });
+      await cp.addInitScript({ content: mock });
+      await cp.goto('http://127.0.0.1:8890/app/ui/index.html'); await cp.waitForTimeout(500);
+      await cp.selectOption('#doorLang', code); await cp.waitForTimeout(500);
+      await cp.click('#doorServer'); await cp.waitForSelector('#serverDialog[open]');
+      await cp.fill('#setServer', 'http://127.0.0.1:8787');
+      await cp.click('#testServer'); await cp.waitForTimeout(350);
+      const status = await cp.textContent('#serverStatus');
+      if (!status || status.includes('settings.')) { errors.push('R13 door status ' + code + ' ' + size + ': ' + status); console.log('R13 BAD STATUS', code, size, status); }
+      console.log('shot', '104-' + size + '-' + code + '-door-server.png'); await cp.screenshot({ path: path.join(OUT, '104-' + size + '-' + code + '-door-server.png') });
+      await cp.click('#saveServer'); await cp.waitForTimeout(450);
+      await cp.fill('#name', 'lincoln'); await cp.fill('#password', 'caravan123'); await cp.click('#signButton');
+      await cp.waitForSelector('#shell:not([hidden])'); await cp.waitForTimeout(450);
+      await cp.click('.navbtn >> nth=8'); await cp.waitForTimeout(450);
+      await cp.locator('#setServer').scrollIntoViewIfNeeded();
+      console.log('shot', '105-' + size + '-' + code + '-settings-connection.png'); await cp.screenshot({ path: path.join(OUT, '105-' + size + '-' + code + '-settings-connection.png') });
+      await cp.fill('#setServer', 'https://caravan-game.onrender.com');
+      await cp.click('#testServer'); await cp.waitForTimeout(350);
+      const st2 = await cp.textContent('#serverStatus');
+      if (!st2 || st2.includes('settings.')) { errors.push('R13 notdeployed ' + code + ' ' + size + ': ' + st2); console.log('R13 BAD NOTDEPLOYED', code, size, st2); }
+      await cctx.close();
     }
   }
   console.log('screens done. errors:', errors.length ? errors : 'none');

@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 const { spawn, execFile } = require('child_process');
 const config = require('./config');
+const serverAddress = require('./server-address');
 const games = require('./games');
 const updates = require('./updates');
 const gameBackup = require('./game-backup');
@@ -21,7 +22,8 @@ const overlay = require('./overlay');
 const achievementHook = require('./achievement-hook');
 
 const VERSION = config.VERSION;
-const SERVER = config.SERVER;
+const DEFAULT_SERVER = config.SERVER;
+let server = DEFAULT_SERVER;
 const LEGACY = config.LEGACY;
 if (config.DATA_ENV) app.setPath('userData', config.DATA_ENV);
 
@@ -142,14 +144,32 @@ async function get(base, route, token = '') {
   return { status: reply.status, data: await reply.json().catch(() => ({})) };
 }
 const api = (route, opts = {}) => (opts.method === 'GET' || !opts.body
-  ? get(SERVER, route, opts.token ?? ticket)
+  ? get(server, route, opts.token ?? ticket)
   : (async () => {
     const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': storeLanguage() };
     const token = opts.token ?? ticket;
     if (token) headers.Authorization = 'Bearer ' + token;
-    const reply = await net.fetch(SERVER + route, { method: opts.method || 'POST', headers, body: JSON.stringify(opts.body), cache: 'no-store' });
+    const reply = await net.fetch(server + route, { method: opts.method || 'POST', headers, body: JSON.stringify(opts.body), cache: 'no-store' });
     return { status: reply.status, data: await reply.json().catch(() => ({})) };
   })());
+
+const normalizeServerAddress = value => serverAddress.normalize(value);
+async function testServerAddress(value) { return serverAddress.test((address, options) => net.fetch(address, options), value, { publicDefault: config.LIVE }); }
+function setServerAddress(value) {
+  const raw = String(value || '').trim();
+  const address = raw ? normalizeServerAddress(raw) : DEFAULT_SERVER;
+  if (!address) return { errorKey: 'settings.serverInvalid' };
+  if (address === server) return { ok: true, address, changed: false };
+  account = ticket = profile = found = chat = null; chatWith = ''; friendsCache = [];
+  try { fs.rmSync(file('account.json'), { force: true }); } catch { /* ignore */ }
+  server = address;
+  settings.server = address === DEFAULT_SERVER ? '' : address;
+  write('settings.json', settings);
+  online = false;
+  pendingNote = uiText('settings.serverSavedSignIn');
+  tell();
+  return { ok: true, address, changed: true };
+}
 
 function adoptSession(data, note) {
   ticket = data.session;
@@ -168,18 +188,18 @@ async function signIn(name, password, newPassword) {
   const clean = String(name || '').trim();
   const same = account && account.name.toLowerCase() === clean.toLowerCase();
   try {
-    let res = await post(SERVER, '/api/oasis/signin', { name: clean, password, key: same && !password ? account.key : '' });
+    let res = await post(server, '/api/oasis/signin', { name: clean, password, key: same && !password ? account.key : '' });
     if (res.status === 404 && password && String(password).length >= 8) {
-      res = await post(SERVER, '/api/oasis/register', { name: clean, password });
+      res = await post(server, '/api/oasis/register', { name: clean, password });
       if (res.status === 200) { return adoptSession(res.data); }
     }
     if (res.status === 200) return adoptSession(res.data);
     // older account on the old casino server: sign in there, then make the same account on Oasis
-    if (LEGACY && LEGACY !== SERVER && res.status === 404 && password) {
+    if (LEGACY && LEGACY !== server && (server === config.LIVE || server === config.OLD_LIVE) && res.status === 404 && password) {
       const old = await post(LEGACY, '/api/studio/signin', { name: clean, password, newPassword });
       if (old.status === 200) {
-        let made = await post(SERVER, '/api/oasis/register', { name: clean, password });
-        if (made.status === 409) made = await post(SERVER, '/api/oasis/signin', { name: clean, password });
+        let made = await post(server, '/api/oasis/register', { name: clean, password });
+        if (made.status === 409) made = await post(server, '/api/oasis/signin', { name: clean, password });
         if (made.status === 200) return adoptSession(made.data, 'Your Caravan Games account now works on Oasis.');
       }
     }
@@ -199,7 +219,7 @@ async function authed(route, opts = {}) {
   try {
     let res = await api(route, opts);
     if (res.status === 401) {
-      const again = await post(SERVER, '/api/oasis/signin', { name: account.name, key: account.key });
+      const again = await post(server, '/api/oasis/signin', { name: account.name, key: account.key });
       if (again.status !== 200) return { error: again.data.error || 'Sign in again.', status: again.status };
       ticket = again.data.session; account.session = ticket; write('account.json', account);
       res = await api(route, opts);
@@ -317,6 +337,7 @@ function state(note) {
   return {
     account: account ? { name: account.name, face: faceOf(), bio: profile?.bio || '', background: profile?.background || '', equipped: profile?.equipped || {}, unlocked: profile?.unlocked || {}, owner: !!profile?.owner } : null,
     version: VERSION, update, online: online && !settings.offline, offlineMode: !!settings.offline, owner: !!profile?.owner,
+    server: { address: server, defaultAddress: DEFAULT_SERVER, custom: server !== DEFAULT_SERVER, publicDefault: DEFAULT_SERVER === config.LIVE },
     release: release && updates.newer(release.version, VERSION) ? { version: release.version, name: release.name, notes: release.notes, url: release.url, publishedAt: release.publishedAt, asset: (() => { const a = updates.assetFor(release.assets, process.platform, process.arch); return a ? { name: a.name, size: a.size, verified: !!a.digest } : null; })() } : null,
     releaseDownload,
     system: games.SYSTEM, platform: process.platform, note: note || pendingNote, people: friendsCache.map(p => ({ ...p, face: p.avatar || '' })),
@@ -373,7 +394,7 @@ const TYPES = { '.html': 'text/html', '.htm': 'text/html', '.js': 'text/javascri
 
 async function passOn(request, url) {
   const isPost = request.method === 'POST';
-  const base = url.hostname === 'casino' ? (LEGACY || config.OLD_LIVE) : SERVER;
+  const base = url.hostname === 'casino' ? (LEGACY || config.OLD_LIVE) : server;
   try {
     const reply = await net.fetch(base + url.pathname + url.search, { method: isPost ? 'POST' : 'GET', cache: 'no-store', signal: request.signal,
       headers: isPost ? { 'Content-Type': 'application/json' } : {}, body: isPost ? await request.arrayBuffer() : undefined });
@@ -645,7 +666,7 @@ async function confirmGate(details) {
   } else {
     if (!account) return 'Sign in first.';
     try {
-      const check = await post(SERVER, '/api/oasis/signin', { name: account.name, password: details.password });
+      const check = await post(server, '/api/oasis/signin', { name: account.name, password: details.password });
       if (check.status !== 200) return 'That password is not right.';
       if (check.data.session) { ticket = check.data.session; account.session = ticket; write('account.json', account); }
     } catch { return 'No connection to check your password. Try again online.'; }
@@ -1145,6 +1166,8 @@ const actions = {
   },
   dismissWhatsNew: () => { settings.lastVersion = VERSION; write('settings.json', settings); tell(); return {}; },
   updateSettings: patch => updateSettings(patch),
+  testServer: ({ address }) => testServerAddress(address),
+  setServer: ({ address }) => setServerAddress(address),
   // store
   storeAdd: async ({ id, password }) => {
     const gate = await confirmGate({ password }); if (gate) return typeof gate === 'string' ? { error: gate } : gate;
@@ -1295,6 +1318,7 @@ else {
     storeLib = read('storelib.json', {});
     external = read('external.json', []);
     settings = { ...settings, ...read('settings.json', {}) };
+    { const savedServer = normalizeServerAddress(settings.server); if (savedServer) server = savedServer; }
     legacyCatalog = read('catalog.json', null);
     pending = read('played.json', {});
     launches = read('launches.json', {});

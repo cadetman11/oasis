@@ -10,6 +10,7 @@ const store = {
   name: localStorage.getItem('oasis.name') || '',
   games: [], filter: 'All', query: '', current: null, mode: 'signin', account: null,
   lang: localStorage.getItem('oasis.lang') || '', deviceLang: !!localStorage.getItem('oasis.lang'),
+  server: localStorage.getItem('oasis.server') || '',
   friends: [], myReviews: [], caravan: [],
 };
 let TR = {}, EN = {}, LANG = 'en';
@@ -39,12 +40,62 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+const PUBLIC_SITE = 'https://caravan-game.onrender.com';
+function normalizeServer(value) {
+  let s = String(value || '').trim();
+  if (!s) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'http://' + s;
+  try {
+    const u = new URL(s);
+    if (!['http:', 'https:'].includes(u.protocol)) return null;
+    if (u.username || u.password || u.search || u.hash) return null;
+    if (u.pathname && u.pathname !== '/') return null;
+    return u.origin;
+  } catch { return null; }
+}
+function apiBase() { return store.server || ''; }
+function apiUrl(path) { return apiBase() + path; }
+function assetUrl(u) { return (typeof u === 'string' && u.startsWith('/') && apiBase()) ? apiBase() + u : u; }
+function serverAddressValue() { return store.server || location.origin; }
+async function testServerAddress(value) {
+  const address = normalizeServer(value);
+  if (!address) return { ok: false, status: 'wrong', messageKey: 'web.serverInvalid' };
+  try {
+    const reply = await fetch(address + '/healthz', { cache: 'no-store', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    let data = {};
+    try { data = await reply.json(); } catch { /* not JSON */ }
+    if (reply.ok && data && data.service === 'oasis') return { ok: true, status: 'connected', address };
+    if (address === PUBLIC_SITE && reply.status === 404) return { ok: false, status: 'wrong', address, notDeployed: true, messageKey: 'web.serverNotDeployed' };
+    return { ok: false, status: 'wrong', address, messageKey: 'web.serverWrong' };
+  } catch { return { ok: false, status: 'offline', address, messageKey: 'web.serverOffline' }; }
+}
+function drawServer() {
+  const now = serverAddressValue();
+  if ($('serverNow')) $('serverNow').textContent = now;
+  if ($('serverBadge')) $('serverBadge').textContent = store.server ? t('web.serverCustom') : t('web.serverDefault');
+  if ($('serverAddress') && document.activeElement !== $('serverAddress')) $('serverAddress').value = now;
+}
+function setServerNote(text, bad) { if ($('serverNote')) note($('serverNote'), text, bad); }
+async function saveServer(value) {
+  const raw = String(value || '').trim();
+  const addr = raw ? normalizeServer(raw) : location.origin;
+  if (!addr) { setServerNote(t('web.serverInvalid'), true); return; }
+  const next = addr === location.origin ? '' : addr;
+  const changed = next !== store.server;
+  store.server = next;
+  if (next) localStorage.setItem('oasis.server', next); else localStorage.removeItem('oasis.server');
+  if (changed) {
+    setSession(''); store.account = null; store.friends = []; store.myReviews = []; store.games = []; store.caravan = [];
+    drawAccount(); drawServer(); setServerNote(t('web.serverSavedSignIn'), false);
+    await loadStore();
+  } else { drawServer(); setServerNote(t('web.serverSaved'), false); }
+}
 async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': LANG };
   if (store.session) headers.Authorization = 'Bearer ' + store.session;
   let reply;
   try {
-    reply = await fetch(path, { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
+    reply = await fetch(apiUrl(path), { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
   } catch { return { ok: false, code: 'net.offline', error: t('error.network') }; }
   let data = {};
   try { data = await reply.json(); } catch { /* not JSON */ }
@@ -74,6 +125,8 @@ async function applyLang(next, saveToAccount = false, persist = true) {
   const nav = document.querySelector('header nav');
   if (nav) nav.setAttribute('aria-label', t('web.navLabel'));
   drawAuth();
+  if ($('serverNow')) drawServer();
+  if ($('serverNote')) $('serverNote').textContent = '';
   $('signOut').textContent = t('settings.signOut');
   store.filter = 'All';
   if (store.games.length) await loadStore();
@@ -338,8 +391,9 @@ async function loadStore() {
   const r = await api('/api/oasis/store');
   if (!r.ok || !Array.isArray(r.games)) { $('storeGrid').replaceChildren(el('p', { class: 'empty', text: t('web.storeCouldNotLoad') })); return; }
   // short descriptions come from the project; some entries use shortDescription; make sure developer is present
-  store.games = r.games.map(g => ({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
-  store.caravan = r.caravan || [];
+  const fix = g => ({ ...g, iconUrl: assetUrl(g.iconUrl), coverUrl: assetUrl(g.coverUrl), bannerUrl: assetUrl(g.bannerUrl), screenshotUrls: (g.screenshotUrls || []).map(assetUrl) });
+  store.games = r.games.map(g => fix({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
+  store.caravan = (r.caravan || []).map(fix);
   renderFilters();
   renderStore();
   if (store.account) drawAccount();
@@ -493,6 +547,16 @@ $('friendSearch').oninput = async () => {
     el('span', { class: 'who' }, el('b', { text: p.name })),
     el('button', { class: 'btn small ' + (p.friends ? 'ghost' : 'primary'), type: 'button', text: p.friends ? t('friends.remove') : t('friends.add'), onclick: () => friendAction(p.friends ? 'remove' : 'add', p.name) }))));
 };
+$('serverTest').onclick = async () => {
+  const btn = $('serverTest'); btn.disabled = true; setServerNote(t('web.serverTesting'), false);
+  const r = await testServerAddress($('serverAddress').value);
+  btn.disabled = false;
+  if (r.status === 'connected') setServerNote(t('web.serverConnected'), false);
+  else if (r.status === 'offline') setServerNote(t('web.serverOffline'), true);
+  else setServerNote(t(r.messageKey || 'web.serverWrong'), true);
+};
+$('serverSave').onclick = () => saveServer($('serverAddress').value);
+$('serverReset').onclick = () => { $('serverAddress').value = location.origin; return saveServer(location.origin); };
 (async function start() {
   await applyLang(store.lang || 'en', false, !!store.lang);
   await loadMe();

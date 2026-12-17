@@ -14,6 +14,7 @@ const S = {
   friends: [], people: [], reviewGame: '', reviewEditId: '',
   authMode: 'signin', detail: null, caravan: [],
   lang: localStorage.getItem('oasis.lang') || '', deviceLang: !!localStorage.getItem('oasis.lang'),
+  server: localStorage.getItem('oasis.server') || '',
 };
 let TR = {}, EN = {}, LANG = 'en';
 
@@ -37,12 +38,59 @@ function toast(text) {
   const node = $('toast'); node.textContent = text; node.classList.add('on');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('on'), 2400);
 }
+const PUBLIC_SITE = 'https://caravan-game.onrender.com';
+function normalizeServer(value) {
+  let s = String(value || '').trim();
+  if (!s) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'http://' + s;
+  try {
+    const u = new URL(s);
+    if (!['http:', 'https:'].includes(u.protocol)) return null;
+    if (u.username || u.password || u.search || u.hash) return null;
+    if (u.pathname && u.pathname !== '/') return null;
+    return u.origin;
+  } catch { return null; }
+}
+function apiBase() { return S.server || ''; }
+function apiUrl(path) { return apiBase() + path; }
+function assetUrl(u) { return (typeof u === 'string' && u.startsWith('/') && apiBase()) ? apiBase() + u : u; }
+function serverAddressValue() { return S.server || location.origin; }
+async function testServerAddress(value) {
+  const address = normalizeServer(value);
+  if (!address) return { ok: false, status: 'wrong', messageKey: 'web.serverInvalid' };
+  try {
+    const reply = await fetch(address + '/healthz', { cache: 'no-store', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    let data = {};
+    try { data = await reply.json(); } catch { /* not JSON */ }
+    if (reply.ok && data && data.service === 'oasis') return { ok: true, status: 'connected', address };
+    if (address === PUBLIC_SITE && reply.status === 404) return { ok: false, status: 'wrong', address, notDeployed: true, messageKey: 'web.serverNotDeployed' };
+    return { ok: false, status: 'wrong', address, messageKey: 'web.serverWrong' };
+  } catch { return { ok: false, status: 'offline', address, messageKey: 'web.serverOffline' }; }
+}
+async function savePwaServer(value) {
+  const raw = String(value || '').trim();
+  const addr = raw ? normalizeServer(raw) : location.origin;
+  if (!addr) return { error: t('web.serverInvalid') };
+  const next = addr === location.origin ? '' : addr;
+  const changed = next !== S.server;
+  S.server = next;
+  if (next) localStorage.setItem('oasis.server', next); else localStorage.removeItem('oasis.server');
+  if (changed) {
+    S.session = ''; S.name = ''; S.account = null; S.friends = []; S.games = []; S.caravan = [];
+    S.library = S.library.filter(x => ['jerusalem', 'age-of-sail'].includes(x.id)); saveLibrary();
+    localStorage.removeItem('oasis.session'); localStorage.removeItem('oasis.name');
+    $('openAuth').textContent = t('sign.in');
+    await loadStore(true);
+    render();
+  }
+  return { changed };
+}
 async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', 'X-Oasis-Lang': LANG };
   if (S.session) headers.Authorization = 'Bearer ' + S.session;
   let reply;
   try {
-    reply = await fetch(path, { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
+    reply = await fetch(apiUrl(path), { method: options.method || 'GET', headers, body: options.body ? JSON.stringify(options.body) : undefined });
     setNet(true);
   } catch { setNet(false); return { ok: false, code: 'net.offline', error: t('error.network') }; }
   let data = {};
@@ -205,8 +253,9 @@ async function loadStore(force = false) {
   if (S.games.length && !force) return;
   const r = await api('/api/oasis/store');
   if (r.ok && Array.isArray(r.games)) {
-    S.games = r.games.map(g => ({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
-    S.caravan = r.caravan || [];
+    const fix = g => ({ ...g, iconUrl: assetUrl(g.iconUrl), coverUrl: assetUrl(g.coverUrl), bannerUrl: assetUrl(g.bannerUrl), screenshotUrls: (g.screenshotUrls || []).map(assetUrl) });
+    S.games = r.games.map(g => fix({ ...g, dev: g.developer || t('web.openSourceCommunity') }));
+    S.caravan = (r.caravan || []).map(fix);
     setNet(true);
   }
 }
@@ -383,8 +432,42 @@ function viewReviews() {
   box.push(el('div', { class: 'card' }, reviewBox(id)));
   return box;
 }
+function serverCard() {
+  const now = serverAddressValue();
+  const input = el('input', { type: 'url', id: 'pwaServerAddress', value: now, dir: 'ltr', autocomplete: 'off', spellcheck: 'false' });
+  const status = el('p', { id: 'pwaServerNote', class: 'note', role: 'status' });
+  const setNote = (text, bad) => { status.textContent = text || ''; status.style.color = bad ? 'var(--bad)' : ''; };
+  const testBtn = el('button', { class: 'btn', type: 'button', id: 'pwaServerTest', text: t('web.serverTest'), onclick: async () => {
+    testBtn.disabled = true; setNote(t('web.serverTesting'), false);
+    const r = await testServerAddress(input.value);
+    testBtn.disabled = false;
+    if (r.status === 'connected') setNote(t('web.serverConnected'), false);
+    else if (r.status === 'offline') setNote(t('web.serverOffline'), true);
+    else setNote(t(r.messageKey || 'web.serverWrong'), true);
+  } });
+  const saveBtn = el('button', { class: 'btn primary', type: 'button', id: 'pwaServerSave', text: t('web.serverSave'), onclick: async () => {
+    const r = await savePwaServer(input.value);
+    if (r.error) return setNote(r.error, true);
+    toast(t(r.changed ? 'web.serverSavedSignIn' : 'web.serverSaved'));
+    if (!r.changed) render();
+  } });
+  const resetBtn = el('button', { class: 'btn', type: 'button', id: 'pwaServerReset', text: t('web.serverReset'), onclick: async () => {
+    input.value = location.origin;
+    const r = await savePwaServer(location.origin);
+    if (r.error) return setNote(r.error, true);
+    toast(t(r.changed ? 'web.serverSavedSignIn' : 'web.serverSaved'));
+    if (!r.changed) render();
+  } });
+  return el('div', { class: 'card server-card' },
+    el('h3', { text: t('web.secConnection') }),
+    el('p', { class: 'hint' }, t('web.serverNow') + ' ', el('code', { dir: 'ltr', text: now }), ' ', el('span', { class: 'server-badge', text: S.server ? t('web.serverCustom') : t('web.serverDefault') })),
+    el('label', {}, t('web.serverAddress'), input),
+    el('div', { class: 'row' }, testBtn, saveBtn, resetBtn),
+    status,
+    el('p', { class: 'hint', text: t('web.serverDefaultHint') }));
+}
 function viewProfile() {
-  if (!S.account) return [el('div', { class: 'card' }, el('h2', { text: t('profile.title') }), el('p', { class: 'hint', text: t('web.profilePrompt') }), el('div', { class: 'row' }, el('button', { class: 'btn primary', type: 'button', text: t('sign.in'), onclick: () => openAuth('signin') }), el('button', { class: 'btn', type: 'button', text: t('web.createAccount'), onclick: () => openAuth('register') })))];
+  if (!S.account) return [el('div', { class: 'card' }, el('h2', { text: t('profile.title') }), el('p', { class: 'hint', text: t('web.profilePrompt') }), el('div', { class: 'row' }, el('button', { class: 'btn primary', type: 'button', text: t('sign.in'), onclick: () => openAuth('signin') }), el('button', { class: 'btn', type: 'button', text: t('web.createAccount'), onclick: () => openAuth('register') }))), serverCard()];
   const a = S.account;
   const box = [];
   box.push(el('div', { class: 'card row' }, avatar(a.name, a.avatar, 'avatar big'), el('div', {}, el('h2', { text: a.name + (a.owner ? ' · ' + t('profile.owner') : '') }), el('p', { class: 'hint', text: t('web.profileSince', { date: new Date(a.createdAt * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG) }) }))));
@@ -420,6 +503,7 @@ function viewProfile() {
     ...Object.entries(a.playtime || {}).filter(([, n]) => n >= 60).sort((x, y) => y[1] - x[1]).map(([g, n]) => { const meta = S.games.find(x => x.id === g); return el('p', { text: (meta ? meta.name : (PLAYERS[g] || g)) + ': ' + playtimeText(n) }); })));
   const unlocked = Object.entries(a.unlocked || {}).flatMap(([g, list]) => list.map(i => g + ' · ' + i));
   box.push(el('div', { class: 'card' }, el('h3', { text: t('web.unlocksTitle') }), el('p', { class: 'hint', text: unlocked.length ? t('web.unlocksSome') : t('web.unlocksNone') }), ...unlocked.map(u => el('p', { class: 'pill', text: u }))));
+  box.push(serverCard());
   box.push(el('p', { class: 'hint', text: t('web.profileTip') }));
   return box;
 }

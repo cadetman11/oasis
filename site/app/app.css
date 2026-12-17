@@ -182,3 +182,10 @@ html[dir="rtl"] .game-row .txt, html[dir="rtl"] .cover-card b, html[dir="rtl"] .
 .bar .chip.lang { max-width: 92px; padding: 5px 3px; flex: none; }
 #openAuth { flex: none; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; padding: 5px 10px; font-size: 12px; }
 .net { flex: none; }
+
+/* Round 13: server address card in the phone app */
+.server-card { display: flex; flex-direction: column; gap: 9px; }
+.server-card h3 { color: var(--brass-light); }
+.server-card code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.server-badge { display: inline-block; font-size: 10.5px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; color: var(--muted); }
+.server-card .note { min-height: 0; }

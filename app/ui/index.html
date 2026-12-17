@@ -61,6 +61,7 @@
       <p id="doorNote" role="status"></p>
       <p class="small" data-i18n="sign.hint">New here? Pick a name and a password of 8 characters or more that you do not use anywhere else.</p>
       <label class="inline"><span data-i18n="settings.language">Language</span><select id="doorLang"></select></label>
+      <button type="button" id="doorServer" class="link small" data-i18n="sign.serverSettings">Server settings</button>
       <span class="small note" data-i18n="sign.website">Use the same name and password on the website and in the phone app.</span>
     </div>
   </form>
@@ -150,6 +151,12 @@
 <dialog id="logDialog" class="dlg wide">
   <div class="dlghead"><b id="logTitle"></b><span class="grow"></span><button type="button" id="logCopy" data-i18n="crash.copy">Copy log</button><button type="button" id="logClose" data-i18n="common.close">Close</button></div>
   <pre id="logText"></pre>
+</dialog>
+
+<dialog id="serverDialog" class="dlg">
+  <h2 data-i18n="settings.secConnection">Connection</h2>
+  <div id="serverDialogBody"></div>
+  <div class="row end"><button type="button" id="serverDialogClose" class="main" data-i18n="common.close">Close</button></div>
 </dialog>
 
 <dialog id="whatsNew" class="dlg">

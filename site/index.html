@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oasis by Caravan Games</title>
 <meta name="description" content="Oasis by Caravan Games: the free launcher and store for Road to Jerusalem, Age of Sail and 20 free open-source games. For Mac, Windows and Linux.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; style-src 'self'; script-src 'self'; connect-src 'self' http: https:">
 <meta name="theme-color" content="#241911">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
@@ -137,6 +137,14 @@
         </div>
         <p id="profileNote" class="note" role="status"></p>
       </div>
+    </div>
+    <div id="serverPanel" class="card server-card">
+      <h3 data-i18n="web.secConnection">Connection</h3>
+      <p class="hint"><span data-i18n="web.serverNow">Current server:</span> <code id="serverNow" dir="ltr"></code> <span id="serverBadge" class="server-badge"></span></p>
+      <label><span data-i18n="web.serverAddress">Server address</span> <input id="serverAddress" type="url" dir="ltr" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button class="btn small primary" id="serverTest" type="button" data-i18n="web.serverTest">Test</button><button class="btn small" id="serverSave" type="button" data-i18n="web.serverSave">Save</button><button class="btn small ghost" id="serverReset" type="button" data-i18n="web.serverReset">Use default</button></div>
+      <p id="serverNote" class="note" role="status"></p>
+      <p class="hint" data-i18n="web.serverDefaultHint">The default address is this site. To use a server on your own computer, enter its address here.</p>
     </div>
   </section>
 </main>

@@ -97,7 +97,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(pwa.includes('coverUrl') && pwa.includes('bannerUrl') && pwa.includes('cover-grid'), 'phone app store uses covers and banners');
     assert.ok(pwa.includes("bannerUrl: '../art/jerusalem.svg'"), 'phone app keeps the Caravan banner');
     assert.ok(!/screenshotUrls: \['\.\.\/art\/jerusalem\.svg'\]/.test(pwa), 'phone app does not pass Caravan art off as screenshots');
-    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v8"), 'phone app cache name is bumped');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'site/app/sw.js'), 'utf8').includes("oasis-pwa-v9"), 'phone app cache name is bumped');
     const vm = require('vm');
     for (const rel of ['site/site.js', 'site/app/app.js', 'app/ui/app.js', 'app/main.js']) {
       new vm.Script(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
@@ -1059,6 +1059,62 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/ui/i18n/en.json'), 'utf8'));
     for (const k of ['ach.firstLaunch', 'ach.firstHour', 'ach.firstWeek', 'ach.clockNote', 'ach.reportedTitle', 'update.available', 'update.whatsNewTitle']) assert.ok(en[k], 'missing ' + k);
     assert.ok(fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8').includes('Counted by Oasis') === false && /ach\.clockNote/.test(fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8')));
+  });
+
+  await test('round 13: server address settings test connected, wrong, offline and not-deployed, and the UI is wired', async () => {
+    const sa = require(path.join(ROOT, 'app/server-address.js'));
+    assert.strictEqual(sa.normalize('http://127.0.0.1:8787/'), 'http://127.0.0.1:8787');
+    assert.strictEqual(sa.normalize('localhost:8787'), 'http://localhost:8787');
+    assert.strictEqual(sa.normalize('  https://oasis.example  '), 'https://oasis.example');
+    assert.strictEqual(sa.normalize(''), '');
+    assert.strictEqual(sa.normalize('https://example.com/path'), null);
+    assert.strictEqual(sa.normalize('ftp://example.com'), null);
+    assert.strictEqual(sa.normalize('javascript:alert(1)'), null);
+    const http = require('http');
+    const srv = http.createServer((req, res) => {
+      if (req.url === '/healthz') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'oasis' })); }
+      else { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ service: 'other' })); }
+    });
+    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    const base = `http://127.0.0.1:${srv.address().port}`;
+    const srv2 = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ service: 'other' })); });
+    await new Promise(r => srv2.listen(0, '127.0.0.1', r));
+    const other = `http://127.0.0.1:${srv2.address().port}`;
+    try {
+      const good = await sa.test(fetch, base);
+      assert.strictEqual(good.status, 'connected'); assert.strictEqual(good.ok, true);
+      const wrong = await sa.test(fetch, other);
+      assert.strictEqual(wrong.status, 'wrong'); assert.strictEqual(wrong.messageKey, 'settings.serverWrong');
+      const invalid = await sa.test(fetch, 'not a url with spaces');
+      assert.strictEqual(invalid.status, 'wrong'); assert.strictEqual(invalid.messageKey, 'settings.serverInvalid');
+      const offline = await sa.test(() => Promise.reject(new Error('down')), base);
+      assert.strictEqual(offline.status, 'offline'); assert.strictEqual(offline.messageKey, 'settings.serverOffline');
+      const notDeployed = await sa.test(async () => ({ ok: false, status: 404, json: async () => ({}) }), 'https://caravan-game.onrender.com');
+      assert.strictEqual(notDeployed.status, 'wrong'); assert.strictEqual(notDeployed.messageKey, 'settings.serverNotDeployed');
+      const publicDown = await sa.test(async () => { throw new Error('down'); }, 'https://caravan-game.onrender.com');
+      assert.strictEqual(publicDown.status, 'offline');
+    } finally { srv.close(); srv2.close(); }
+    const mainJs = fs.readFileSync(path.join(ROOT, 'app/main.js'), 'utf8');
+    assert.ok(mainJs.includes("require('./server-address')") && mainJs.includes('serverAddress.test') && mainJs.includes('settings.server') && mainJs.includes('testServer:') && mainJs.includes('setServer:'), 'launcher uses the server address module and saves the address');
+    const appJs = fs.readFileSync(path.join(ROOT, 'app/ui/app.js'), 'utf8');
+    assert.ok(appJs.includes('function connectionPanel') && appJs.includes("t('settings.secConnection')") && appJs.includes("t(r.messageKey || 'settings.serverWrong')") && appJs.includes("t('settings.serverDefaultHint')"), 'launcher Connection panel is wired');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'app/server-address.js'), 'utf8').includes('settings.serverNotDeployed'), 'not-deployed message is used');
+    const launcherHtml = fs.readFileSync(path.join(ROOT, 'app/ui/index.html'), 'utf8');
+    assert.ok(launcherHtml.includes('data-i18n="sign.serverSettings"') && launcherHtml.includes('id="serverDialog"'), 'launcher door has server settings');
+    const siteJs = fs.readFileSync(path.join(ROOT, 'site/site.js'), 'utf8');
+    assert.ok(siteJs.includes("localStorage.getItem('oasis.server')") && siteJs.includes('function testServerAddress') && siteJs.includes('apiUrl(path)') && siteJs.includes('assetUrl('), 'website uses the custom server address');
+    const pwaJs = fs.readFileSync(path.join(ROOT, 'site/app/app.js'), 'utf8');
+    assert.ok(pwaJs.includes("localStorage.getItem('oasis.server')") && pwaJs.includes('function serverCard') && pwaJs.includes('savePwaServer') && pwaJs.includes('apiUrl(path)'), 'phone app uses the custom server address');
+    for (const f of ['site/index.html', 'site/app/index.html']) {
+      const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      assert.ok(html.includes("connect-src 'self' http: https:") && html.includes("img-src 'self' data: https: http:"), f + ' allows a local server');
+    }
+    const deploy = fs.readFileSync(path.join(ROOT, 'DEPLOY.md'), 'utf8');
+    for (const word of ['Blueprint', 'caravan-game', 'Free', 'OASIS_DATA', 'OASIS_OWNER', 'lincoln', 'RENDER_API_KEY', 'healthz']) assert.ok(deploy.includes(word), 'DEPLOY.md missing ' + word);
+    const log = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/changelog.json'), 'utf8'));
+    assert.strictEqual(log[0].version, '3.0.0');
+    assert.ok(log[0].changes.some(c => c.includes('Connection settings')), '3.0.0 notes mention Connection settings');
+    assert.ok(!log.some(e => parseFloat(e.version) > 3), 'no unreleased version is listed');
   });
 
   console.log(`\n${passed} passed, ${failed} failed`);

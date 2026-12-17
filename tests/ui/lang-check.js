@@ -54,7 +54,7 @@ const mock = `
   const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }] };
   let st = {
     account: { name: 'lincoln', face: '', bio: 'Making games at Caravan Games.', background: 'dome', equipped: { jerusalem: 'knight' }, unlocked: { jerusalem: ['pilgrim', 'knight'] }, owner: true },
-    version: '3.0.0', update: { version: '', busy: false }, release: { version: '3.1.0', name: 'Oasis by Caravan Games 3.1.0', notes: ['Real release notes from GitHub.','- Website and phone app in 11 languages.'].join(String.fromCharCode(10)), url: 'https://github.com/cadetman11/oasis/releases/tag/v3.1.0', publishedAt: '2026-12-18T05:00:00Z', asset: { name: 'Oasis-Linux.zip', size: 119550227, verified: true } }, releaseDownload: { busy: false, path: '', bytes: 0, verified: '', error: '' }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
+    version: '3.0.0', update: { version: '', busy: false }, server: { address: 'https://caravan-game.onrender.com', defaultAddress: 'https://caravan-game.onrender.com', custom: false, publicDefault: true }, release: { version: '3.1.0', name: 'Oasis by Caravan Games 3.1.0', notes: ['Real release notes from GitHub.','- Website and phone app in 11 languages.'].join(String.fromCharCode(10)), url: 'https://github.com/cadetman11/oasis/releases/tag/v3.1.0', publishedAt: '2026-12-18T05:00:00Z', asset: { name: 'Oasis-Linux.zip', size: 119550227, verified: true } }, releaseDownload: { busy: false, path: '', bytes: 0, verified: '', error: '' }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
     note: '', people: [{ name: 'maria', avatar: '', online: true }], found: null, chatWith: '', chat: null,
     games: [...studio, ...storeGames], store, downloads: [{ id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 }], speedLimitKB: 0,
     settings: { language: 'en', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false, welcomeDone: true, guest: false, installDir: '', defaultGamesDir: '/home/lincoln/.local/share/oasis/games' }, changelog: [],
@@ -72,6 +72,21 @@ const mock = `
       if (what === 'signOut') { st = { ...st, account: null, games: [] }; return stateOut(); }
       if (what === 'getReviews') return stateOut(reviews);
       if (what === 'getPosts') return stateOut(posts);
+      if (what === 'testServer') {
+        const a = String(d.address || '').trim();
+        if (!a || !(a.startsWith('http://') || a.startsWith('https://'))) return { ok: false, status: 'wrong', messageKey: 'settings.serverInvalid' };
+        if (a.includes('onrender.com')) return { ok: false, status: 'wrong', notDeployed: true, messageKey: 'settings.serverNotDeployed' };
+        if (a.includes('offline')) return { ok: false, status: 'offline', messageKey: 'settings.serverOffline' };
+        return { ok: true, status: 'connected', address: a };
+      }
+      if (what === 'setServer') {
+        const a = String(d.address || '').trim();
+        if (a && !(a.startsWith('http://') || a.startsWith('https://'))) return { errorKey: 'settings.serverInvalid' };
+        const next = a || st.server.defaultAddress;
+        const changed = next !== st.server.address;
+        st.server = { ...st.server, address: next, custom: next !== st.server.defaultAddress };
+        return { ok: true, address: next, changed };
+      }
       if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; st.games = localizedGames(st.settings.language); st.store = localizedStore(st.settings.language); return stateOut(); }
       if (what === 'storage') { const dir = st.settings.installDir || '/home/lincoln/.local/share/oasis/games'; return { total: 6322000000, games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', bytes: 842000000, note: '', folder: dir + '/jerusalem' }, { id: 'store-openttd', name: 'OpenTTD', kind: 'store', bytes: 1280000000, note: '', folder: dir + '/store-openttd' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', bytes: 4200000000, note: '', folder: dir + '/store-0ad' }, { id: 'store-xonotic', name: 'Xonotic', kind: 'store', bytes: null, note: 'flatpak', folder: '' } ], folder: dir, defaultFolder: '/home/lincoln/.local/share/oasis/games', custom: !!st.settings.installDir }; }
       if (what === 'updatesList') return { games: [ { id: 'jerusalem', name: 'Road to Jerusalem', kind: 'web', have: '1.4.2', latest: '1.5.0' }, { id: 'store-0ad', name: '0 A.D.', kind: 'store', have: '0 A.D. 0.0.26 (64-bit)', latest: '0 A.D. 0.27 (64-bit)' } ] };
