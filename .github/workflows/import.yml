@@ -27,10 +27,19 @@ jobs:
           git config user.name "Oasis Builder"
           git config user.email "oasis@caravangames.local"
           git add -A
-          git commit -m "Import Oasis by Caravan Games 3.0.0 (launcher, server, website, PWA, admin, store, tests)"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Oasis project files"
+            git push
+          fi
       - name: Attach the zip to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload v3.0.0 /tmp/oasis.zip --clobber
+          cp /tmp/oasis.zip /tmp/Oasis-by-Caravan-Games.zip
+          gh release upload v3.0.0 /tmp/Oasis-by-Caravan-Games.zip --clobber
+          gh release delete-asset v3.0.0 oasis.zip -y || true
+      - name: Remove this one-time workflow
+        run: |
+          git rm -q .github/workflows/import.yml
+          git commit -m "Remove the one-time import workflow"
+          git push
