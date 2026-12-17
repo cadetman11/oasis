@@ -1,0 +1,76 @@
+# Oasis by Caravan Games — status
+
+Updated 17 December 2026. Branch `freebuff/6d0758c708f909cb30d18926` (local commits on top of `main` f2e979d).
+Nothing was pushed (no GitHub credentials here).
+
+## What was found
+
+- `https://caravan-game.onrender.com` answered **"Not Found"** when checked (still 404 on 17 December).
+- The `site` folder of `caravan-games-download` is the old static Caravan Games landing page:
+  Windows/Mac/Linux download links for Road to Jerusalem and Play Chip Casino, no accounts or login.
+  Files: `index.html`, `style.css`, `page.js`, `icon.png`, `jerusalem.svg`, `casino.svg`.
+
+## Phase 1 — core Oasis
+
+| # | Item | Status | Details |
+|---|---|---|---|
+| 1 | Rename to "Oasis by Caravan Games" | Done (not packaged here) | Package metadata, window title, about, dock/tray icon, overlay, crash window, app id `games.caravan.oasis`, `build.py` and `installer.nsi` renamed. `config.migrate()` copies old `Caravan Games` user data once (tested). Installers themselves were not built here (needs a Mac / NSIS). |
+| 2 | Branding | Done | Navy + brass sidebar. Home top shows Caravan Games' own banners for Road to Jerusalem and Age of Sail (SVG art made for Oasis; Age of Sail "in development"). Store games use their own art only on their own cards/pages. Checked in screenshots. The original Caravan Games camel logo is kept in the launcher (door, sidebar, big picture, app icon `app/icon.png`, `src/icon.svg`) and on the website and PWA. The website and PWA use the old Caravan Games red and yellow colours (warm brown, gold, red buttons, serif headings). |
+| 3 | Store, 20 games | Done, 3 links pending | `store/games.json`: 20 games, 53 verified links (mac/win/linux), 4 Linux via Flathub, 3 marked pending with official explanation: Unknown Horizons (Linux), Pioneer (macOS), Speed Dreams (macOS). Real licence texts, authors, project links, icon, 3 real screenshots and a full description for every game. Browse, search, tags, add to library, install. |
+| 4 | Library and scanner | Done (Linux paths tested; Mac/Windows paths not run) | Own games, store games, external games. Launches `.dmg`/`.app`, `.exe`, Linux binaries/AppImage/Flatpak; Steam games start Steam quietly first. Scanner reads Steam libraries, Epic, GOG, itch.io and standalone apps; "Add all" with name/art matching (tested on a fake Linux home: Steam, GOG, itch found and matched; Epic parser written but untested). |
+| 5 | Accounts and biometrics | Partial | Accounts are shared: Oasis launcher, website login/profile and PWA all use the same server accounts; owner can see owner tools. Launcher has Touch ID / Windows Hello / Linux fprintd code through OS helpers (`security`, PowerShell WinRT, `fprintd-verify`) for sign-in and purchase/install confirmation, with password fallback and "remember this device". The server protocol and password fallback are tested; the real biometric prompts could not be run here. |
+| 6 | Downloads, play time, patches, offline, rollback, crash popup | Done, real installers not run | Download manager: queue, pause/resume with Range, speed limit, cancel/remove, verify files (hash repair), disk space check. Play time and last played. Patch notes / "What's new" after updates. Offline mode starts installed games without internet. Road to Jerusalem update keeps `.prev` copy and rolls back. Crash popup with Copy log. Pause/resume, speed limit, cancel, update and rollback are unit-tested. |
+
+## Phase 2 — community and feel
+
+| # | Item | Status | Details |
+|---|---|---|---|
+| 7 | Avatars and backgrounds unlocked in games | Done | Unlock rules per game by play time / milestones; profile shows unlocked items, locked ones with the requirement, "Use" equips them; server rejects locked items and validates images. |
+| 8 | Reviews and discussions | Done | Per-game Reviews tab (1–5 stars + short review) and Discussion tab (posts + replies) with report and hide. 3 reports auto-hide an item until the owner checks it. Server tested; UI tested with the mock bridge. |
+| 9 | Smart collections | Done | Auto collections: installed here, controller ready, handheld/Deck, most played, Caravan & Oasis, from Steam, tags, play time. Own collections can be added (Alt-click removes a ★ one). |
+| 10 | Keyboard layout detection, controller, big picture | Partial | Layout is detected and shown; controller and keyboard/gamepad navigation work in the DOM-driven UI, including Big picture (TV) mode. Tested in Chromium UI with mock bridge; a physical controller was not available. |
+| 11 | 11 languages + RTL | Done, Monégasque partial | en, pt, ar, he, es, ru, zh, ja, it, mc, de — 264 keys each, same placeholders, validated by test. Arabic and Hebrew switch the layout to RTL (screenshot checked). Default follows the system language. Monégasque is best-effort: genuine words where known, several entries fall back to French/English. |
+| 12 | In-game overlay | Partial (never run inside a real game) | Separate transparent always-on-top window: browser, achievement tracker, notepad, FPS counter, friends chat. Off by default; safe mode option. Hooked to a hotkey in the launcher; not tested over a real fullscreen game. |
+
+## Other products
+
+| # | Item | Status | Details |
+|---|---|---|---|
+| 13 | Oasis phone app (PWA) | Done | `site/app/`: add to home screen, manifest, icons, service worker/offline page; login, library, friends, store, reviews, profile. Checked in a 390×844 mobile Chromium session (no JS errors). |
+| 14 | Mac admin app | Built, not visually checked | `admin/`: Electron app, owner-only. Accounts, downloads, reports, uploads (launcher builds, store games; no mods — Bazaar is cancelled). Endpoints tested with curl; the window itself was not rendered in this VM. |
+
+## What was verified here
+
+- `node tests/run-tests.js`: **22 passed, 0 failed** — catalogue/licences/art, 11 language files, system language,
+  keyboard layout, old-data migration, downloads (pause+resume hash match, speed limit, cancel), Road to
+  Jerusalem `site-manifest.json` incremental sync (only changed file, fallback when the manifest is bad or
+  missing), installer program finding and zip extraction, launcher update + rollback, library scan, server API
+  (accounts, profile, unlocks, play time, friends, messages, reviews, posts, reports/hide, store, downloads
+  counter, owner-only studio uploads, legacy `/api/studio/signin` + `/api/studio/launcher`), static website,
+  PWA files, store art, path-escape protection.
+- Launcher UI in headless Chromium with a mock bridge: 14 screenshots looked at (door, Home, Road to
+  Jerusalem page, Library, Scan/Add all, Store, Store game page, Reviews, Discussion, Downloads, Profile,
+  Settings, Arabic RTL, Big picture). No console errors. Found and fixed a render loop in the Play button.
+- Website + PWA in headless Chromium against the real server: home, sign-in, store dialog with download
+  buttons and review form, phone PWA signed in — screenshots looked at, no JS errors.
+- All JS files pass `node --check`; `build.py` passes `py_compile`.
+
+## What was not run (honest list)
+
+- **The Electron window itself** could not be started in this cloud VM (no display; Xvfb/XKB failed to start
+  here). So `app/main.js` IPC, the overlay window, the crash window and the admin window were only
+  syntax-checked and their modules tested in Node; the visual UI was tested in Chromium with a mocked bridge.
+- **No Mac, no Windows.** `build.py` packaging, `installer.nsi`, the `.dmg`, Touch ID and Windows Hello
+  prompts, and real `.dmg`/`.exe`/`.app` launches were not executed or built.
+- **No real game install** through the store download manager (requires the Electron window); direct links,
+  download engine, archive extraction and executable finding were tested separately.
+- **A physical controller and real fullscreen overlay** were not available.
+- **Render deployment**: `render.yaml` is ready, not deployed. The free plan has no persistent disk, so the
+  JSON database resets on restart/deploy; use a persistent disk for lasting accounts.
+
+## Server and data notes
+
+- Server: `server/server.js`, no dependencies, routes under `/api/oasis/*` plus old `/api/studio/*`.
+- Store art served at `/store/...`; website at `/`, PWA at `/app/`.
+- Store download buttons on the website currently open the verified official project links; they do not
+  proxy downloads through the server.

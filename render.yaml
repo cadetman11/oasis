@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: oasis-server
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: ""
+    startCommand: node server/server.js
+    envVars:
+      - key: OASIS_DATA
+        value: /opt/render/project/src/server/data
+      - key: OASIS_OWNER
+        sync: false

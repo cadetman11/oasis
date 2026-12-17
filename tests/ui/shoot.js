@@ -1,0 +1,137 @@
+'use strict';
+/* Visual check of the launcher page with headless Chromium and a mock of the Electron bridge.
+   Run: node tests/ui/shoot.js <path-to-playwright> <out-dir>
+   Needs the repo served over http (the script starts its own static server on 8890). */
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const REPO = path.resolve(__dirname, '..', '..');
+const pw = require(process.argv[2] || 'playwright');
+const OUT = process.argv[3] || '/tmp/shots';
+fs.mkdirSync(OUT, { recursive: true });
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => {
+  const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
+  const file = path.resolve(REPO, rel);
+  if (!file.startsWith(REPO) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end('no'); }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+
+const catalog = JSON.parse(fs.readFileSync(path.join(REPO, 'store/games.json'), 'utf8')).games;
+const store = catalog.map(g => ({ ...g, art: '/store/' + g.icon, icon: '/store/' + g.icon, screenshots: g.screenshots.map(s => '/store/' + s), licenseFile: '', downloadInfo: g.downloads.linux, downloadAvailable: g.downloads.linux.status === 'verified', inLibrary: false, downloadState: '', description: g.description, shortDescription: g.shortDescription, blurb: g.shortDescription }));
+const studio = [
+  { id: 'jerusalem', kind: 'web', name: 'Road to Jerusalem', flagship: true, studio: 'Caravan Games', blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.', description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.', tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], builtIn: true, added: true, installed: true, art: 'art/jerusalem.svg', banner: 'art/banners/jerusalem.svg', controllerSupport: 'partial', steamDeck: 'unknown', seconds: 4320, lastPlayed: 1797000000, source: 'oasis' },
+  { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', flagship: true, studio: 'Caravan Games', blurb: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.', description: 'The next flagship title from Caravan Games. Take command of a tall ship, read the wind, run out the guns and make your name on the trade routes of the age of sail. In development — follow it here and in the Oasis store for the first build.', tags: ['Naval', 'Adventure', 'Open World', 'In development'], builtIn: true, added: true, installed: false, art: 'art/age-of-sail.svg', banner: 'art/banners/age-of-sail.svg', controllerSupport: 'unknown', steamDeck: 'unknown', seconds: 0, source: 'oasis' },
+];
+const storeGames = ['store-supertuxkart', 'store-openttd', 'store-0ad'].map(id => { const g = store.find(x => x.id === id); return { ...g, kind: 'store', name: g.name, blurb: g.shortDescription, builtIn: false, added: true, installed: id === 'store-openttd', source: 'oasis', downloadState: id === 'store-openttd' ? 'installed' : 'added', run: id === 'store-openttd' ? { type: 'run' } : null, seconds: id === 'store-openttd' ? 5400 : 0, lastPlayed: 1797000000 }; });
+const external = [
+  { id: 'ext-1', kind: 'external', name: 'Counter-Strike 2', source: 'steam', appid: '730', needsSteam: true, art: '/store/art/frozen-bubble/icon.png', blurb: '', description: '', tags: ['steam'], builtIn: false, added: true, installed: true, controllerSupport: 'partial', steamDeck: 'verified', seconds: 0, sourceLabel: 'steam' },
+  { id: 'ext-2', kind: 'external', name: 'Celeste', source: 'itch', art: '/store/art/teeworlds/icon.png', blurb: '', description: '', tags: ['itch'], builtIn: false, added: true, installed: true, controllerSupport: 'full', steamDeck: 'playable', seconds: 0 },
+];
+const lang = code => { try { return JSON.parse(fs.readFileSync(path.join(REPO, 'app/ui/i18n', code + '.json'), 'utf8')); } catch { return {}; } };
+const strings = {}; for (const c of ['en', 'ar']) strings[c] = lang(c);
+
+const mock = `
+(() => {
+  const store = ${JSON.stringify(store)};
+  const studio = ${JSON.stringify(studio)};
+  const storeGames = ${JSON.stringify(storeGames)};
+  const external = ${JSON.stringify(external)};
+  const strings = ${JSON.stringify(strings)};
+  const reviews = { reviews: [{ id: 'r-1', by: 'maria', stars: 5, text: 'Racing with friends on the couch is the best. Works with a controller out of the box.', at: 1797000000, canHide: false }, { id: 'r-2', by: 'tom', stars: 4, text: 'Great tracks and a lot of fun. The AI is a little easy at first.', at: 1796000000, canHide: false }], score: 4.5, count: 2 };
+  const posts = { posts: [{ id: 'p-1', by: 'maria', text: 'Anyone up for a race on Saturday?', at: 1797000000, parent: null, canHide: false }, { id: 'p-2', by: 'tom', text: 'I am in! Which track?', at: 1797000500, parent: 'p-1', canHide: false }] };
+  let st = {
+    account: null, version: '3.0.0', update: { version: '', busy: false }, online: true, offlineMode: false, owner: true, system: 'linux', platform: 'linux',
+    note: '', people: [{ name: 'maria', avatar: '', online: true }, { name: 'tom', avatar: '', online: false }], found: null, chatWith: '', chat: null,
+    games: [], store, downloads: [], speedLimitKB: 0,
+    settings: { language: '', systemLanguage: 'en', offline: false, overlay: false, overlaySafe: true, biometricEnabled: false, biometricConfirm: false },
+    biometric: { available: true, label: 'Fingerprint', enabled: false, confirm: false, remember: '' }, overlay: { enabled: false, safeMode: true, open: false, shortcut: 'CommandOrControl+Shift+O' },
+    keyboard: { layout: 'us', label: 'us', source: 'Linux' }, scan: null, scanning: false, whatsNew: [], patches: {}, logs: { file: '/tmp/oasis.log' },
+  };
+  const jobs = [
+    { id: 'store-0ad', gameId: 'store-0ad', name: '0 A.D.', state: 'downloading', received: 148000000, total: 420000000, speed: 5242880, error: '', kind: 'dmg', addedAt: Date.now() - 60000 },
+    { id: 'store-widelands', gameId: 'store-widelands', name: 'Widelands', state: 'paused', received: 22000000, total: 180000000, speed: 0, error: '', kind: 'appimage', addedAt: Date.now() - 30000 },
+    { id: 'store-xonotic', gameId: 'store-xonotic', name: 'Xonotic', state: 'queued', received: 0, total: 0, speed: 0, error: '', kind: 'zip', addedAt: Date.now() },
+  ];
+  const stateOut = (extra = {}) => ({ ...st, ...extra });
+  window.oasis = {
+    i18n: async code => strings[code] || strings.en,
+    copy: async () => true,
+    watch: () => {},
+    do: async (what, d = {}) => {
+      if (what === 'state') return stateOut();
+      if (what === 'signIn') {
+        st = { ...st, account: { name: 'lincoln', face: '', bio: 'Making games at Caravan Games.', background: 'dome', equipped: { jerusalem: 'knight' }, unlocked: { jerusalem: ['pilgrim', 'knight'], 'age-of-sail': [], 'store-openttd': ['explorer'] }, owner: true }, games: [...studio, ...storeGames, ...external], downloads: jobs };
+        return stateOut();
+      }
+      if (what === 'signOut') { st = { ...st, account: null, games: [] }; return stateOut(); }
+      if (what === 'getReviews') return stateOut(reviews);
+      if (what === 'getPosts') return stateOut(posts);
+      if (what === 'storeAdd') { st.store = st.store.map(g => g.id === d.id ? { ...g, inLibrary: true } : g); return stateOut({ said: 'Added to your library.' }); }
+      if (what === 'storeInstall') return stateOut({ said: 'The download is in the queue.' });
+      if (what === 'scan') { st.scan = { results: [{ id: 'ext-a', name: 'SuperTuxKart', source: 'standalone', needsSteam: false, art: '/store/art/supertuxkart/icon.png' }, { id: 'ext-b', name: 'Endless Sky', source: 'steam', needsSteam: true, appid: '404410', art: '/store/art/endless-sky/icon.png' }, { id: 'ext-c', name: 'Veloren', source: 'itch', art: '/store/art/veloren/icon.png' }] }; return stateOut({ said: 'Scan finished.' }); }
+      if (what === 'addFound') { const add = d.ids === 'all' ? st.scan.results : st.scan.results.filter(r => d.ids.includes(r.id)); st.games = [...st.games, ...add.map(r => ({ id: r.id, kind: 'external', name: r.name, source: r.source, art: r.art, installed: true, added: true, controllerSupport: 'unknown', steamDeck: 'unknown', tags: [r.source], blurb: '', description: '', builtIn: false }))]; return stateOut({ said: add.length + ' games added to your library.' }); }
+      if (what === 'updateSettings') { const patch = { ...d }; delete patch.id; delete patch.password; st.settings = { ...st.settings, ...patch }; if ('offline' in d) st.offlineMode = d.offline; if ('biometricConfirm' in d) st.biometric = { ...st.biometric, confirm: d.biometricConfirm }; if ('overlay' in d) st.overlay = { ...st.overlay, enabled: d.overlay }; if ('overlaySafe' in d) st.overlay = { ...st.overlay, safeMode: d.overlaySafe }; return stateOut(); }
+      if (what === 'enableBiometric') { st.biometric = { ...st.biometric, enabled: d.on }; return stateOut({ said: 'Fingerprint ' + (d.on ? 'is on.' : 'is off.') }); }
+      if (what === 'setProfile') { if (d.equipped) st.account = { ...st.account, equipped: d.equipped }; if (d.background) st.account = { ...st.account, background: d.background }; if (d.bio != null) st.account = { ...st.account, bio: d.bio }; return stateOut({ said: 'Profile saved.' }); }
+      if (what === 'play') return stateOut({ said: 'Starting the game.' });
+      if (what === 'overlay') return stateOut({ said: 'Overlay toggled.' });
+      if (what === 'log') return stateOut({ log: '[2026-12-17] Oasis by Caravan Games 3.0.0 starting' });
+      if (what === 'downloadPause' || what === 'downloadResume' || what === 'downloadCancel' || what === 'downloadRemove') return stateOut();
+      return stateOut({ said: '' });
+    },
+  };
+})();`;
+
+(async () => {
+  await new Promise(r => server.listen(8890, '127.0.0.1', r));
+  const browser = await pw.chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  const step = m => console.log('STEP', m);
+  const errors = [];
+  page.on('pageerror', e => { errors.push('PAGEERROR ' + e.message); console.log('PAGEERROR', e.message); }); page.on('crash', () => console.log('PAGE CRASHED'));
+  page.on('console', m => { if (m.type() === 'error') { errors.push('CONSOLE ' + m.text().slice(0, 200)); console.log('CONSOLE', m.text().slice(0, 300)); } });
+  await page.addInitScript({ content: mock });
+  await page.goto('http://127.0.0.1:8890/app/ui/index.html');
+  await page.waitForTimeout(700);
+  console.log('shot', '01-door.png'); await page.screenshot({ path: path.join(OUT, '01-door.png') });
+  await page.fill('#name', 'lincoln'); await page.fill('#password', 'caravan123'); await page.click('#signButton');
+  await page.waitForSelector('#shell:not([hidden])'); await page.waitForTimeout(500);
+  console.log('shot', '02-home.png'); await page.screenshot({ path: path.join(OUT, '02-home.png') });
+  await page.click('.flagship-card'); await page.waitForTimeout(300);
+  console.log('shot', '03-road-to-jerusalem.png'); await page.screenshot({ path: path.join(OUT, '03-road-to-jerusalem.png') });
+  await page.click('.navbtn:has-text("Library")'); await page.waitForTimeout(300);
+  console.log('shot', '04-library.png'); await page.screenshot({ path: path.join(OUT, '04-library.png') });
+  await page.click('#view button:has-text("Scan this computer")'); await page.waitForTimeout(400);
+  console.log('shot', '05-library-scan.png'); await page.screenshot({ path: path.join(OUT, '05-library-scan.png') });
+  await page.click('button:has-text("Add all")'); await page.waitForTimeout(300);
+  await page.click('.navbtn:has-text("Store")'); await page.waitForTimeout(300);
+  console.log('shot', '06-store.png'); await page.screenshot({ path: path.join(OUT, '06-store.png') });
+  await page.click('.tile >> nth=0'); await page.waitForTimeout(400);
+  console.log('shot', '07-store-detail.png'); await page.screenshot({ path: path.join(OUT, '07-store-detail.png') });
+  await page.click('.tab:has-text("Reviews")'); await page.waitForTimeout(500);
+  console.log('shot', '08-store-reviews.png'); await page.screenshot({ path: path.join(OUT, '08-store-reviews.png') });
+  await page.click('.tab:has-text("Discussion")'); await page.waitForTimeout(500);
+  console.log('shot', '09-store-discussion.png'); await page.screenshot({ path: path.join(OUT, '09-store-discussion.png') });
+  await page.click('.tab:has-text("About")'); await page.waitForTimeout(300);
+  await page.click('.navbtn:has-text("Downloads")'); await page.waitForTimeout(400);
+  console.log('shot', '10-downloads.png'); await page.screenshot({ path: path.join(OUT, '10-downloads.png') });
+  await page.click('.navbtn:has-text("Profile")'); await page.waitForTimeout(400);
+  console.log('shot', '11-profile.png'); await page.screenshot({ path: path.join(OUT, '11-profile.png'), fullPage: false });
+  await page.click('.navbtn:has-text("Settings")'); await page.waitForTimeout(300);
+  console.log('shot', '12-settings.png'); await page.screenshot({ path: path.join(OUT, '12-settings.png') });
+  await page.selectOption('#setLang', 'ar'); await page.waitForTimeout(600);
+  await page.click('.navbtn >> nth=0'); await page.waitForTimeout(500);
+  console.log('shot', '13-home-arabic-rtl.png'); await page.screenshot({ path: path.join(OUT, '13-home-arabic-rtl.png') });
+  await page.click('.navbtn >> nth=6'); await page.waitForTimeout(300);
+  await page.selectOption('#setLang', 'en'); await page.waitForTimeout(500);
+  await page.click('.navbtn >> nth=2'); await page.waitForTimeout(300);
+  await page.click('.navbtn >> nth=7'); await page.waitForTimeout(500);
+  console.log('shot', '14-big-picture.png'); await page.screenshot({ path: path.join(OUT, '14-big-picture.png') });
+  console.log('screens done. errors:', errors.length ? errors : 'none');
+  await browser.close(); server.close();
+})().catch(e => { console.error('SHOOT FAIL', e); process.exit(1); });

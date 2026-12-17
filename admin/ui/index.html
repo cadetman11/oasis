@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+<title>Oasis Admin by Caravan Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="login">
+  <form id="loginForm">
+    <p class="kicker">Caravan Games</p>
+    <h1>Oasis Admin</h1>
+    <p class="lead">Downloads, accounts and uploads for Oasis.</p>
+    <label>Server address <input id="server" type="url" placeholder="https://caravan-game.onrender.com" autocomplete="url" required></label>
+    <label>Owner name <input id="name" maxlength="16" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" maxlength="64" autocomplete="current-password" required></label>
+    <button class="main" id="loginButton">Sign in</button>
+    <p id="loginNote" role="status"></p>
+    <small>Use the first Oasis account (the studio owner), or the name set in OASIS_OWNER on the server.</small>
+  </form>
+</section>
+
+<div id="shell" hidden>
+  <header>
+    <span class="brand"><span class="mark">O</span><b>Oasis</b><small>Admin</small></span>
+    <span class="grow"></span>
+    <span id="who"></span>
+    <span id="refreshed"></span>
+    <button id="refresh">Refresh</button>
+    <button id="signOut">Sign out</button>
+  </header>
+  <nav id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="accounts">Accounts</button>
+    <button data-tab="uploads">Uploads</button>
+    <button data-tab="reports">Reports</button>
+  </nav>
+  <p id="note" role="status"></p>
+  <main id="view"></main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

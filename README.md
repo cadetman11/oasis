@@ -1,18 +1,92 @@
 # Oasis by Caravan Games
 
-Oasis is the game launcher and free store from Caravan Games, for Mac, Windows and Linux. Caravan Games is the studio, so Road to Jerusalem and Age of Sail sit at the top, with 20 free open-source games in the Oasis Store.
+Oasis is the game launcher and free store from Caravan Games. Caravan Games is the studio: **Road to Jerusalem** and **Age of Sail** sit at the top. The Oasis Store adds 20 free, open-source games. The launcher, website and phone app keep the original Caravan Games camel logo, and the website and phone app use the old Caravan Games red and yellow colours.
 
-This repository holds the launcher (`app/`), the account and store server (`server/`), the website and phone app (`site/`), the Mac admin app (`admin/`), the store (`store/`) and the tests (`tests/`).
+| Part | Folder | What it is |
+|---|---|---|
+| Launcher | `app/` | Electron app (Mac, Windows, Linux) with plain HTML/CSS/JS UI |
+| Server | `server/server.js` | Plain Node account + store server, JSON database, no packages |
+| Website + phone app | `site/`, `site/app/` | Public website and the installable Oasis PWA |
+| Store catalogue | `store/` | `games.json`, art, real licence texts |
+| Mac admin app | `admin/` | Electron app for downloads, accounts and uploads |
+| Tests | `tests/` | `node tests/run-tests.js` (22 checks) and UI screenshot scripts |
+| Builders | `build.py`, `src/installer.nsi`, `publish-update.py` | Installers and launcher updates |
 
-Download the whole project from the Releases page (Oasis-by-Caravan-Games.zip), unzip it, then follow `README.md` inside.
+`STATUS.md` says what is done, what is partial and what was not run.
 
-Quick start on a Mac:
+## Run the server on a Mac
+
+Needs Node 18 or newer. No `npm install`.
 
 ```bash
-node server/server.js          # website at http://localhost:8787 and phone app at /app/
-cd app && npm install && npx electron .
-python3 build.py mac           # makes dist/Oasis-Setup.dmg
-node tests/run-tests.js        # 22 checks
+cd oasis
+node server/server.js
 ```
 
-See `STATUS.md` in the zip for what is done, partial, or not run yet.
+Open http://localhost:8787 for the website and http://localhost:8787/app/ for the phone app.
+The first account registered becomes the owner (Lincoln). To fix the owner name, set `OASIS_OWNER=lincoln`.
+Data is saved in `server/data/oasis-db.json` (change with `OASIS_DATA=/some/folder`).
+
+## Run the launcher from source
+
+```bash
+cd app
+npm install          # only needed to fetch Electron for development
+npx electron .
+```
+
+To point the launcher at a local server: `OASIS_SERVER=http://127.0.0.1:8787 npx electron .`
+By default it talks to `https://caravan-game.onrender.com`. Old accounts from the previous
+Casino server can still sign in and are moved to an Oasis account.
+
+## Build the installers (on a Mac)
+
+```bash
+python3 build.py mac     # dist/Oasis-Setup.dmg
+python3 build.py win     # dist/Oasis-Windows.zip + Oasis-Setup.exe (needs NSIS)
+python3 build.py linux   # dist/Oasis-Linux.zip + Oasis-Linux.tar.xz
+```
+
+`build.py` copies `store/` inside the packaged app, so the store works offline from the first start.
+The Mac app is **Oasis by Caravan Games.app** (`games.caravan.oasis`). Existing Caravan Games data
+(account, installed Road to Jerusalem copy, settings) is copied once at first start.
+
+## Website and deployment
+
+`server/server.js` serves the website, the PWA and the store art from the same service.
+`render.yaml` describes a Render web service (`node server/server.js`, no build step).
+On Render's free plan the file system is temporary, so the JSON database resets on deploys and
+restarts. For accounts that must survive, attach a persistent disk and set `OASIS_DATA` to it.
+
+The old https://caravan-game.onrender.com returned "Not Found" when checked. Its old static
+landing page is in `cadetman11/caravan-games-download/site`; the new site is in `site/`.
+
+## Admin app (owner only)
+
+```bash
+cd admin
+npm install
+npx electron .
+```
+
+Sign in with the owner account against the Oasis server. It shows accounts, downloads, reports,
+and lets you add or remove uploads (launcher builds, store games).
+
+## Store links
+
+`store/games.json` has 20 games. 53 download links were checked against each project's official site
+(macOS, Windows, Linux). 4 Linux entries point to Flathub (Wesnoth, Luanti, Hedgewars, BZFlag).
+3 entries are clearly marked **pending** because no official build exists for that system:
+Unknown Horizons (Linux), Pioneer (macOS), Speed Dreams (macOS). Each game has its real licence text
+in `store/licenses/`, credits and a project link.
+
+## Tests
+
+```bash
+node tests/run-tests.js
+```
+
+Covers the catalogue, all 11 language files, system language picking, old-data migration, downloads
+(pause/resume, speed limit, cancel), Road to Jerusalem's incremental `site-manifest.json` sync,
+installers, launcher updates and rollback, the library scan, and the whole Oasis server API.
+UI screenshots: see `tests/ui/shoot.js` and `tests/ui/site-shot.js` (need Playwright + Chromium).

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oasis by Caravan Games</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'">
+<meta name="theme-color" content="#241911">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oasis">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <img src="icons/icon-192.png" alt="" width="30" height="30">
+    <div class="brand"><b>Oasis</b><small>by Caravan Games</small></div>
+    <span class="grow"></span>
+    <span id="net" class="net" title="Connection"></span>
+    <button id="openAuth" class="chip">Sign in</button>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabs" aria-label="Oasis sections">
+    <button data-tab="library" class="on"><span aria-hidden="true">▦</span>Library</button>
+    <button data-tab="store"><span aria-hidden="true">◆</span>Store</button>
+    <button data-tab="friends"><span aria-hidden="true">☺</span>Friends</button>
+    <button data-tab="reviews"><span aria-hidden="true">★</span>Reviews</button>
+    <button data-tab="profile"><span aria-hidden="true">●</span>Profile</button>
+  </nav>
+</div>
+
+<section id="auth" class="sheet" hidden>
+  <div class="panel">
+    <button class="x" id="closeAuth" aria-label="Close">×</button>
+    <h1>Sign in to Oasis</h1>
+    <p class="hint">The same account works in the launcher, the website and here.</p>
+    <div class="seg"><button id="modeSignin" class="on">Sign in</button><button id="modeRegister">Create account</button></div>
+    <form id="authForm">
+      <label>Name <input id="authName" maxlength="16" autocomplete="username" autocapitalize="none" required></label>
+      <label>Password <input id="authPass" type="password" maxlength="64" autocomplete="current-password" required></label>
+      <button class="primary" id="authGo" type="submit">Sign in</button>
+      <p id="authNote" class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section id="detail" class="sheet" hidden>
+  <div class="panel tall">
+    <button class="x" id="closeDetail" aria-label="Close">×</button>
+    <div id="detailBody"></div>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

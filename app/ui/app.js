@@ -1,0 +1,918 @@
+'use strict';
+/* Oasis by Caravan Games: the launcher page. Everything people type is set as text, never as HTML. */
+const $ = id => document.getElementById(id);
+const bridge = window.oasis || window.caravan;
+const LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
+const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 'עברית', es: 'Español', ru: 'Русский', zh: '中文', ja: '日本語', it: 'Italiano', mc: 'Monégasque', de: 'Deutsch' };
+const RTL = new Set(['ar', 'he']);
+let state = null, STR = {}, EN = {}, LANG = 'en', note = '', shownNote = '';
+let bigMode = false, typingTimer = 0, whatsShownKey = '', gamepadEdge = {}, padPrev = [];
+const smartDefaults = [{ id: 'all', rule: 'all' }, { id: 'installed', rule: 'installed' }, { id: 'controller', rule: 'controller' }, { id: 'deck', rule: 'deck' }, { id: 'playtime', rule: 'playtime' }, { id: 'pc', rule: 'source', value: 'oasis' }, { id: 'steam', rule: 'source', value: 'steam' }];
+
+const UNLOCKS = {
+  jerusalem: [
+    { id: 'pilgrim', type: 'avatar', label: 'Pilgrim', minutes: 10, cls: 'bg-parchment' },
+    { id: 'knight', type: 'avatar', label: 'Knight of the Holy Sepulchre', minutes: 60, cls: 'bg-knight' },
+    { id: 'dome', type: 'background', label: 'Dome at Dusk', minutes: 300, cls: 'bg-dome' },
+  ],
+  'age-of-sail': [
+    { id: 'deckhand', type: 'avatar', label: 'Deckhand', minutes: 5, cls: 'bg-nightsea' },
+    { id: 'captain', type: 'avatar', label: 'Captain', minutes: 60, cls: 'bg-tallship' },
+    { id: 'tallship', type: 'background', label: 'Tall Ship at Sunset', minutes: 180, cls: 'bg-tallship' },
+  ],
+  _default: [
+    { id: 'explorer', type: 'avatar', label: 'Explorer', minutes: 30, cls: 'bg-desert' },
+    { id: 'veteran', type: 'avatar', label: 'Veteran', minutes: 180, cls: 'bg-knight' },
+    { id: 'horizon', type: 'background', label: 'Golden Horizon', minutes: 600, cls: 'bg-horizon' },
+  ],
+};
+const rooted = new Set();
+
+/* ---------- tiny DOM helpers ---------- */
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else if (k === 'value') n.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected') n[k] = !!v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(6)) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+const icon = name => h('span', { class: 'ic', html: `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"></use></svg>` });
+function t(key, vars) {
+  let s = STR[key] ?? EN[key] ?? key;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), v);
+  return s;
+}
+function lang() { return state?.settings?.language || pickLang(state?.settings?.systemLanguage || 'en'); }
+function pickLang(sys) { return LANGS.includes(sys) ? sys : 'en'; }
+function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function fmtBytes(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(0) + ' KB'; if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB'; return (n / 1073741824).toFixed(2) + ' GB'; }
+function fmtTime(sec) { sec = Math.floor(Number(sec) || 0); if (!sec) return ''; if (sec < 60) return t('time.seconds', { n: sec }); if (sec < 3600) return t('time.minutes', { n: Math.floor(sec / 60) }); return t('time.hours', { n: (sec / 3600).toFixed(1) }); }
+function fmtDate(ts) { if (!ts) return ''; try { return new Date(ts * 1000).toLocaleDateString(LANG === 'en' ? undefined : LANG, { year: 'numeric', month: 'short', day: 'numeric' }); } catch { return new Date(ts * 1000).toLocaleDateString(); } }
+function stars(n) { return '★'.repeat(Math.max(0, Math.min(5, Math.round(n)))) + '☆'.repeat(Math.max(0, 5 - Math.round(n))); }
+function avatar(name, face, cls) {
+  const node = h('span', { class: 'avatar ' + (cls || '') }, face ? h('img', { src: face, alt: '' }) : String(name || '?').slice(0, 1).toUpperCase());
+  return node;
+}
+
+/* ---------- i18n ---------- */
+async function loadStrings(code) {
+  if (!window.oasis?.i18n) { if (!Object.keys(EN).length) { try { EN = await (await fetch('i18n/en.json')).json(); } catch { EN = {}; } } STR = EN; return; }
+  if (!Object.keys(EN).length) EN = (await window.oasis.i18n('en')) || {};
+  STR = code === 'en' ? EN : ((await window.oasis.i18n(code)) || {});
+  LANG = code;
+  document.documentElement.lang = code;
+  document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
+}
+function applyStatic() {
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
+  document.title = t('app.name');
+}
+
+/* ---------- actions ---------- */
+async function act(what, details = {}) {
+  note = '';
+  let next = await bridge.do(what, details);
+  if (next && next.needPassword) {
+    const pwd = await promptAsk({ title: t('purchase.title'), text: t('purchase.text'), password: true });
+    if (pwd == null) return next;
+    next = await bridge.do(what, { ...details, password: pwd });
+  }
+  if (!next) return next;
+  state = next;
+  note = next.error || next.said || '';
+  if (note) shownNote = note;
+  draw(true);
+  return next;
+}
+
+/* ---------- prompt dialog ---------- */
+let promptResolve = null;
+function promptAsk({ title, text, value = '', password = false }) {
+  return new Promise(resolve => {
+    promptResolve = resolve;
+    $('promptTitle').textContent = title || '';
+    $('promptText').textContent = text || '';
+    const input = $('promptInput');
+    input.type = password ? 'password' : 'text';
+    input.value = value;
+    $('prompt').showModal();
+    setTimeout(() => input.focus(), 30);
+  });
+}
+function closePrompt(value) { if ($('prompt').open) $('prompt').close(); const r = promptResolve; promptResolve = null; if (r) r(value); }
+$('promptOk').onclick = () => closePrompt($('promptInput').value);
+$('promptCancel').onclick = () => closePrompt(null);
+$('prompt').addEventListener('cancel', e => { e.preventDefault(); closePrompt(null); });
+$('promptInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closePrompt($('promptInput').value); } });
+
+/* ---------- sign-in door ---------- */
+function fillLangSelect(sel) {
+  sel.replaceChildren(h('option', { value: '' }, t('lang.system')), ...LANGS.map(c => h('option', { value: c }, LANG_NAMES[c])));
+  sel.value = state.settings.language || '';
+}
+function drawDoor() {
+  $('door').hidden = !!state.account;
+  $('shell').hidden = !state.account;
+  if (state.account) return;
+  fillLangSelect($('doorLang'));
+  const bio = $('bioSignIn');
+  const b = state.biometric || {};
+  bio.hidden = !(b.available && b.enabled && b.remember);
+  bio.textContent = t('sign.bio', { label: b.label || 'biometrics', name: b.remember || '' });
+  if (note && $('doorNote').textContent !== note) $('doorNote').textContent = note;
+}
+$('signForm').onsubmit = async e => {
+  e.preventDefault();
+  $('signButton').disabled = true;
+  $('doorNote').textContent = t('sign.working');
+  const next = await act('signIn', { name: $('name').value, password: $('password').value, newPassword: $('fresh').value });
+  $('signButton').disabled = false;
+  if (next?.error) $('doorNote').textContent = next.error;
+  if (next?.upgrade) { $('freshRow').hidden = false; $('fresh').focus(); }
+  else if (next && !next.error && !next.account) { $('password').value = ''; $('fresh').value = ''; $('freshRow').hidden = true; }
+  if (next?.account) draw(true);
+};
+$('bioSignIn').onclick = async () => { const next = await act('signInBiometric'); if (next?.error) $('doorNote').textContent = next.error; };
+$('doorLang').onchange = async () => { await act('updateSettings', { language: $('doorLang').value }); await applyLanguage(); };
+
+/* ---------- shell ---------- */
+const NAV = [
+  ['home', 'i-home', 'nav.home'], ['store', 'i-store', 'nav.store'], ['library', 'i-library', 'nav.library'], ['downloads', 'i-download', 'nav.downloads'],
+  ['friends', 'i-friends', 'nav.friends'], ['profile', 'i-user', 'nav.profile'], ['-'], ['settings', 'i-settings', 'nav.settings'], ['big', 'i-tv', 'nav.big'],
+];
+function drawNav() {
+  const nav = $('nav');
+  nav.replaceChildren(...NAV.map(([id, ic, key]) => {
+    if (id === '-') return h('div', { class: 'navsep' });
+    const on = id === 'big' ? bigMode : ui.view === id || (id === 'store' && ui.view === 'storeDetail') || (id === 'library' && ui.view === 'game');
+    return h('button', { class: 'navbtn focusable' + (on ? ' on' : ''), type: 'button', onclick: () => navTo(id) }, icon(ic), h('span', null, t(key)));
+  }));
+}
+function navTo(id) {
+  if (id === 'big') { toggleBig(); return; }
+  ui.view = id; ui.storeTab = 'about'; ui.reviews = null; ui.posts = null; note = '';
+  if (bigMode && !['home', 'store', 'library', 'downloads'].includes(id)) { /* big mode shows these views the same way */ }
+  draw(true);
+  $('view').scrollTop = 0;
+  setTimeout(() => focusFirst(), 40);
+}
+function drawShell() {
+  const s = state;
+  const onlineTxt = s.offlineMode ? t('status.offlineMode') : s.online ? t('status.online') : t('status.offline');
+  $('connection').textContent = onlineTxt;
+  $('connection').className = s.offlineMode ? 'off' : s.online ? 'on' : 'off';
+  $('version').textContent = t('settings.version', { v: s.version });
+  $('me').replaceChildren(avatar(s.account.name, s.account.face), h('span', null, s.account.name + (s.account.owner ? ' · ' + t('profile.owner') : '')));
+  drawNav();
+}
+
+/* ---------- views ---------- */
+const ui = { view: 'home', gameId: null, storeId: null, storeTab: 'about', storeQuery: '', storeTag: '', libFilter: 'all', reviews: null, posts: null, replyTo: null, stars: 5, scanningNote: '', andMore: false };
+
+function draw(force) {
+  if (!state) return;
+  const langCode = lang();
+  if (langCode !== LANG) {
+    loadStrings(langCode).then(() => { applyStatic(); drawNav(); draw(true); });
+    return;
+  }
+  drawDoor();
+  if (!state.account) { applyStatic(); if (note) $('doorNote').textContent = note; return; }
+  const active = document.activeElement;
+  const typing = active && $('view').contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+  if (typing && !force) { drawShell(); drawNote(); updateDownloadBars(); return; }
+  drawShell();
+  applyStatic();
+  const scroller = $('view');
+  const top = scroller.scrollTop;
+  renderView();
+  if (!force) scroller.scrollTop = top;
+  drawNote();
+  drawChat();
+  maybeWhatsNew();
+}
+function drawNote() {
+  if (note || shownNote) { $('note').textContent = note || shownNote; clearTimeout(typingTimer); typingTimer = setTimeout(() => { shownNote = ''; $('note').textContent = ''; }, 6000); }
+}
+function renderView() {
+  const v = $('view');
+  let node;
+  if (ui.view === 'home') node = viewHome();
+  else if (ui.view === 'store') node = viewStore();
+  else if (ui.view === 'storeDetail') node = viewStoreDetail();
+  else if (ui.view === 'library') node = viewLibrary();
+  else if (ui.view === 'game') node = viewGame();
+  else if (ui.view === 'downloads') node = viewDownloads();
+  else if (ui.view === 'friends') node = viewFriends();
+  else if (ui.view === 'profile') node = viewProfile();
+  else if (ui.view === 'settings') node = viewSettings();
+  else node = viewHome();
+  v.replaceChildren(node);
+  updateDownloadBars();
+}
+
+/* ---------- home ---------- */
+function flagshipCard(g) {
+  return h('button', { class: 'flagship-card focusable', type: 'button', onclick: () => openGame(g.id), 'aria-label': g.name },
+    h('img', { src: g.banner || g.art, alt: '' }),
+    h('span', { class: 'over' },
+      h('span', { class: 'badge brass' }, g.kind === 'upcoming' ? t('game.inDevelopment') : 'Caravan Games'),
+      h('h2', null, g.name),
+      h('p', null, g.blurb),
+      h('span', { class: 'row', style: null }, h('span', { class: 'badge good' }, g.kind === 'upcoming' ? t('game.follow') : g.installed ? t('status.installed') : t('status.free')), g.kind !== 'upcoming' ? h('span', { class: 'small' }, t('home.open')) : null),
+    ));
+}
+function viewHome() {
+  const wrap = h('div');
+  const flags = state.games.filter(g => g.flagship);
+  wrap.append(h('section', { class: 'flagship-wrap' },
+    h('div', { class: 'flagship-head' }, h('span', { class: 'studio' }, 'CARAVAN GAMES'), h('h1', null, t('home.flagship'))),
+    h('div', { class: 'flagship' }, flags.map(flagshipCard))));
+  const recent = state.games.filter(g => (g.seconds > 0 || g.open) && !g.flagship).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || b.seconds - a.seconds).slice(0, 4);
+  if (recent.length) wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.jumpBack')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
+    h('div', { class: 'rail' }, recent.map(gameTile))));
+  wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.storeTitle')), h('button', { class: 'text', onclick: () => { ui.view = 'store'; draw(true); } }, t('home.seeStore'))),
+    h('div', { class: 'rail' }, state.store.slice(0, 4).map(storeTile))));
+  const inLib = state.games.filter(g => !g.flagship && ['store', 'external', 'program', 'web'].includes(g.kind) && g.added);
+  if (inLib.length) wrap.append(h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, t('home.libraryTitle')), h('button', { class: 'text', onclick: () => { ui.view = 'library'; draw(true); } }, t('home.allLibrary'))),
+    h('div', { class: 'rail' }, inLib.slice(0, 4).map(gameTile))));
+  return wrap;
+}
+
+/* ---------- tiles ---------- */
+function statusText(g) {
+  if (g.kind === 'upcoming') return t('game.inDevelopment');
+  if (g.busy) return g.busy;
+  if (g.open) return t('status.running');
+  if (g.kind === 'external') return t('status.fromSource', { source: t('source.' + (g.source || 'standalone')) });
+  if (g.installed) return t('status.installed');
+  if (g.added) return t('status.added');
+  return '';
+}
+function tileArt(g) {
+  const art = h('div', { class: 'art' });
+  const src = g.kind === 'store' ? (g.icon || g.art) : (g.art || g.icon || 'art/other.svg');
+  if (g.kind === 'external' && g.externalArt) art.append(h('img', { class: 'cover', src: g.externalArt, alt: '', loading: 'lazy', onerror: e => { e.target.remove(); art.append(h('img', { class: 'icon', src: g.art || 'art/other.svg', alt: '' })); } }));
+  else if (g.kind === 'store' || g.kind === 'external') art.append(h('img', { class: 'icon', src: src || 'art/other.svg', alt: '', loading: 'lazy' }));
+  else art.append(h('img', { class: 'cover', src: src || 'art/other.svg', alt: '', loading: 'lazy' }));
+  return art;
+}
+function gameTile(g) {
+  const canPlay = g.kind !== 'upcoming' && (g.installed || g.kind === 'web');
+  const primary = () => (g.open ? act('stop', { id: g.id }) : act('play', { id: g.id }));
+  return h('article', { class: 'tile focusable', tabindex: '0', onclick: e => { if (!e.target.closest('button')) openGame(g.id); }, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openGame(g.id); } },
+    tileArt(g),
+    h('div', { class: 'body' },
+      h('b', null, g.name),
+      h('span', { class: 'sub' }, statusText(g) || g.developer || g.studio || ''),
+      h('div', { class: 'foot' },
+        h('span', { class: 'small' }, g.seconds ? fmtTime(g.seconds) : (g.tags && g.tags[0]) || ''),
+        g.kind === 'upcoming' ? h('span', { class: 'badge warn' }, t('game.inDevelopment')) :
+          h('button', { class: 'sm ' + (canPlay || g.added ? 'main' : ''), type: 'button', disabled: !!g.busy && !g.open, onclick: e => { e.stopPropagation(); primary(); } }, g.open ? t('game.stop') : canPlay || g.downloadState === 'needsInstaller' ? t('game.play') : t('game.install')))));
+}
+function storeTile(g) {
+  return h('article', { class: 'tile focusable', tabindex: '0', onclick: () => openStore(g.id), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openStore(g.id); } },
+    tileArt(g),
+    h('div', { class: 'body' },
+      h('b', null, g.name),
+      h('span', { class: 'sub' }, g.developer),
+      h('span', { class: 'desc' }, g.shortDescription),
+      h('div', { class: 'foot' },
+        h('span', { class: 'badge brass' }, t('store.free')),
+        h('span', { class: 'small' }, g.inLibrary ? (g.run ? t('status.installed') : t('status.added')) : (g.downloadAvailable ? '' : t('store.pendingBuild'))))));
+}
+
+/* ---------- store ---------- */
+function storeTags() {
+  const count = {};
+  for (const g of state.store) for (const tag of g.tags || []) count[tag] = (count[tag] || 0) + 1;
+  return Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
+}
+function filteredStore() {
+  const q = norm(ui.storeQuery);
+  return state.store.filter(g => {
+    const okTag = !ui.storeTag || (g.tags || []).includes(ui.storeTag);
+    const okQ = !q || norm([g.name, g.developer, g.authors, g.shortDescription, g.description, (g.tags || []).join(' ')].join(' ')).includes(q);
+    return okTag && okQ;
+  });
+}
+function storeGrid() {
+  const list = filteredStore();
+  return list.length ? h('div', { class: 'grid' }, list.map(storeTile)) : h('div', { class: 'empty' }, t('store.none'));
+}
+function viewStore() {
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'pagehead' },
+    h('div', null, h('h1', null, t('store.title')), h('p', null, t('store.subtitle'))),
+    h('input', { type: 'search', id: 'storeSearch', placeholder: t('store.search'), 'aria-label': t('store.search'), value: ui.storeQuery, oninput: e => { ui.storeQuery = e.target.value; $('storeGrid').replaceChildren(storeGrid()); } })));
+  const chips = h('div', { class: 'chips' },
+    h('button', { class: 'chip' + (!ui.storeTag ? ' on' : ''), type: 'button', onclick: () => { ui.storeTag = ''; draw(true); } }, t('store.all')),
+    storeTags().map(tag => h('button', { class: 'chip' + (ui.storeTag === tag ? ' on' : ''), type: 'button', onclick: () => { ui.storeTag = tag; draw(true); } }, tag)));
+  wrap.append(chips, h('div', { id: 'storeGrid', class: 'section' }, storeGrid()));
+  return wrap;
+}
+function openStore(id) { ui.view = 'storeDetail'; ui.storeId = id; ui.storeTab = 'about'; ui.reviews = null; ui.posts = null; ui.stars = 5; $('view').scrollTop = 0; draw(true); }
+async function loadReviews(gameId) { const r = await bridge.do('getReviews', { game: gameId }); if (r) { state = r; ui.reviews = { reviews: r.reviews || [], score: r.score || 0, count: r.count || 0, error: r.error || '' }; draw(true); } }
+async function loadPosts(gameId) { const r = await bridge.do('getPosts', { game: gameId }); if (r) { state = r; ui.posts = { posts: r.posts || [], error: r.error || '' }; draw(true); } }
+function reviewTab(g) {
+  const box = h('div');
+  if (!ui.reviews) { box.append(h('p', { class: 'muted' }, t('common.loading'))); loadReviews(g.id); return box; }
+  if (ui.reviews.error) box.append(h('p', { class: 'muted' }, ui.reviews.error));
+  box.append(h('div', { class: 'row' }, h('b', { class: 'stars', style: null }, stars(ui.reviews.score)), h('span', { class: 'muted' }, t('reviews.summary', { score: ui.reviews.score || '–', count: ui.reviews.count }))));
+  const form = h('form', { class: 'panel', onsubmit: async e => {
+    e.preventDefault();
+    const text = $('reviewText')?.value.trim() || '';
+    if (text.length < 3) return;
+    const r = await act('postReview', { game: g.id, stars: ui.stars, text });
+    if (!r.error) { ui.reviews = { reviews: r.reviews || [], score: r.score || 0, count: r.count || 0 }; draw(true); }
+  } });
+  const pick = h('div', { class: 'starpick' }, ...[1, 2, 3, 4, 5].map(n => h('button', { type: 'button', class: n <= ui.stars ? 'on' : '', 'aria-label': t('reviews.nStars', { n }), onclick: () => { ui.stars = n; draw(true); } }, icon('star'))));
+  form.append(h('h3', null, t('reviews.write')), pick, h('textarea', { id: 'reviewText', maxlength: '600', placeholder: t('reviews.placeholder') }), h('div', { class: 'row end' }, h('button', { class: 'main', type: 'submit' }, t('reviews.post'))));
+  box.append(form);
+  const list = ui.reviews.reviews.slice().sort((a, b) => b.at - a.at);
+  if (!list.length) box.append(h('div', { class: 'empty section' }, t('reviews.none')));
+  for (const r of list) {
+    box.append(h('div', { class: 'review' },
+      h('div', { class: 'rhead' }, h('span', { class: 'stars' }, stars(r.stars)), h('b', null, r.by), h('span', { class: 'small' }, fmtDate(r.at)), h('span', { class: 'grow' }),
+        r.canHide ? h('button', { class: 'text sm', type: 'button', onclick: async () => { const n = await act('hideReview', { id: r.id, game: g.id }); if (!n.error) loadReviews(g.id); } }, t('community.hide')) : null,
+        h('button', { class: 'text sm', type: 'button', onclick: async () => { const why = await promptAsk({ title: t('community.report'), text: t('community.reportWhy') }); if (why == null) return; await act('reportReview', { id: r.id, reason: why }); } }, t('community.report'))),
+      h('p', null, r.text)));
+  }
+  return box;
+}
+function postNode(post, all, g, depth) {
+  const kids = all.filter(p => p.parent === post.id && !(p.hidden && !p.canHide));
+  const node = h('div', { class: 'post' },
+    h('div', { class: 'rhead row' }, h('b', null, post.by), h('span', { class: 'small' }, fmtDate(post.at)), h('span', { class: 'grow' }),
+      post.hidden ? h('span', { class: 'badge warn' }, t('community.hidden')) : null,
+      h('button', { class: 'text sm', type: 'button', onclick: () => { ui.replyTo = post.id; draw(true); setTimeout(() => $('postText')?.focus(), 30); } }, t('community.reply')),
+      post.canHide ? h('button', { class: 'text sm', type: 'button', onclick: async () => { const n = await act('hidePost', { id: post.id, game: g.id }); if (!n.error) loadPosts(g.id); } }, t('community.hide')) : null,
+      h('button', { class: 'text sm', type: 'button', onclick: async () => { const why = await promptAsk({ title: t('community.report'), text: t('community.reportWhy') }); if (why == null) return; await act('reportPost', { id: post.id, reason: why }); } }, t('community.report'))),
+    h('div', { class: 'pbody' }, post.text));
+  if (kids.length) node.append(h('div', { class: 'replies' }, kids.map(k => postNode(k, all, g, depth + 1))));
+  return node;
+}
+function discussTab(g) {
+  const box = h('div');
+  if (!ui.posts) { box.append(h('p', { class: 'muted' }, t('common.loading'))); loadPosts(g.id); return box; }
+  if (ui.posts.error) box.append(h('p', { class: 'muted' }, ui.posts.error));
+  const form = h('form', { class: 'panel', onsubmit: async e => {
+    e.preventDefault();
+    const text = $('postText')?.value.trim() || '';
+    if (!text) return;
+    const r = await act('postPost', { game: g.id, text, parent: ui.replyTo || null });
+    if (!r.error) { ui.posts = { posts: r.posts || [] }; ui.replyTo = null; draw(true); }
+  } });
+  form.append(h('h3', null, ui.replyTo ? t('community.replying') : t('community.newPost')),
+    h('textarea', { id: 'postText', maxlength: '1500', placeholder: t('community.placeholder') }),
+    h('div', { class: 'row end' }, ui.replyTo ? h('button', { type: 'button', onclick: () => { ui.replyTo = null; draw(true); } }, t('common.cancel')) : null, h('button', { class: 'main', type: 'submit' }, t('community.post'))));
+  box.append(form);
+  const all = ui.posts.posts || [];
+  const roots = all.filter(p => !p.parent && !(p.hidden && !p.canHide));
+  if (!roots.length) box.append(h('div', { class: 'empty section' }, t('community.none')));
+  for (const p of roots) box.append(postNode(p, all, g, 0));
+  return box;
+}
+function patchTab(g) {
+  const notes = (state.patches && state.patches[g.id]) || [];
+  if (!notes.length) return h('div', { class: 'empty' }, t('patches.none'));
+  return h('div', { class: 'panel' }, notes.map(n => h('div', { class: 'patchnote' },
+    h('div', { class: 'row' }, h('span', { class: 'badge brass' }, n.type === 'rollback' ? t('patches.rollback') : n.type === 'update' ? t('patches.update') : t('patches.install')), n.version ? h('b', null, n.version) : null, h('span', { class: 'small' }, fmtDate(Math.floor((n.at || 0) / 1000)))),
+    h('p', { class: 'muted' }, n.notes || ''))));
+}
+async function showLicense(g) {
+  let text = '';
+  try { if (g.licenseFile) text = await (await fetch(g.licenseFile)).text(); } catch { text = ''; }
+  showLog((g.name + ' — ' + g.license), text || t('store.licenseMissing', { url: g.licenseUrl || g.projectUrl }));
+}
+function viewStoreDetail() {
+  const g = state.store.find(x => x.id === ui.storeId);
+  if (!g) { ui.view = 'store'; return viewStore(); }
+  const lib = state.games.find(x => x.id === g.id);
+  const job = state.downloads.find(j => j.gameId === g.id && ['queued', 'downloading', 'paused'].includes(j.state));
+  const wrap = h('div');
+  wrap.append(h('button', { class: 'backbtn focusable', type: 'button', onclick: () => { ui.view = 'store'; draw(true); } }, icon('back'), t('common.back')));
+  wrap.append(h('section', { class: 'detailhero' },
+    h('img', { class: 'iconbg', src: g.icon || 'art/other.svg', alt: '' }),
+    h('img', { class: 'bg', src: (g.screenshots && g.screenshots[0]) || g.icon || 'art/other.svg', alt: '' }),
+    h('div', { class: 'shade' }),
+    h('div', { class: 'in' }, h('img', { class: 'ficon', src: g.icon || 'art/other.svg', alt: '' }),
+      h('div', null, h('span', { class: 'badge brass' }, t('store.free')), h('h1', null, g.name), h('div', { class: 'small' }, g.developer)))));
+  const actions = h('div', { class: 'actions' });
+  if (job) {
+    actions.append(h('span', { class: 'badge warn' }, job.state === 'paused' ? t('downloads.paused') : job.state === 'queued' ? t('downloads.queued') : t('downloads.downloading')));
+    if (job.state === 'downloading') actions.append(h('button', { class: 'focusable', onclick: () => act('downloadPause', { id: g.id }) }, t('downloads.pause')));
+    if (job.state === 'paused') actions.append(h('button', { class: 'main focusable', onclick: () => act('downloadResume', { id: g.id }) }, t('downloads.resume')));
+    actions.append(h('button', { class: 'focusable', onclick: () => act('downloadCancel', { id: g.id }) }, t('downloads.cancel')));
+  } else {
+    const playable = lib && (lib.run || lib.downloadState === 'installed');
+    const installerReady = lib && ['needsInstaller', 'installer-opened', 'error'].includes(lib.downloadState);
+    if (playable || installerReady) actions.append(h('button', { class: 'main big focusable', type: 'button', onclick: () => act('play', { id: g.id }) }, icon('play'), playable ? t('game.play') : t('store.openInstaller')));
+    if (!g.inLibrary) {
+      actions.append(h('button', { class: (g.downloadAvailable ? '' : 'main') + ' focusable', type: 'button', onclick: () => act('storeAdd', { id: g.id }) }, t('store.add')));
+    }
+    if (g.downloadAvailable) {
+      if (!g.inLibrary || !playable) actions.append(h('button', { class: (g.inLibrary ? '' : 'main') + ' big focusable', type: 'button', onclick: () => act('storeInstall', { id: g.id }) }, icon('down'), g.inLibrary ? t('store.install') : t('store.getInstall')));
+      else actions.append(h('button', { class: 'focusable', type: 'button', onclick: () => act('storeInstall', { id: g.id }) }, t('store.reinstall')));
+    } else {
+      actions.append(h('span', { class: 'badge warn' }, t('store.pendingBuild')));
+    }
+    if (g.inLibrary) { actions.append(h('button', { class: 'focusable', type: 'button', onclick: () => act('verify', { id: g.id }) }, t('game.verify')), h('button', { class: 'danger focusable', type: 'button', onclick: () => act('uninstall', { id: g.id }) }, t('game.remove'))); }
+  }
+  wrap.append(actions);
+  const info = g.downloadInfo || {};
+  if (!g.downloadAvailable) wrap.append(h('p', { class: 'muted', style: null }, t('store.pendingNote') + ' ' + (info.note || '')));
+  if (lib?.busy) wrap.append(h('p', { class: 'small' }, lib.busy));
+  const desc = h('div', null, h('p', { class: 'muted', style: null }, g.shortDescription), h('p', { style: null, class: 'section' }, g.description), h('div', { class: 'chips' }, (g.tags || []).map(tag => h('span', { class: 'badge' }, tag))));
+  desc.querySelectorAll('p').forEach(p => { p.style.whiteSpace = 'pre-wrap'; p.style.color = p.classList.contains('muted') ? '' : '#d7e1ef'; });
+  const shots = g.screenshots?.length ? h('div', { class: 'shots' }, g.screenshots.map((s, i) => h('img', { src: s, alt: g.name + ' ' + t('store.screenshot', { n: i + 1 }), loading: 'lazy', onclick: () => { $('shotImg').src = s; $('shotDialog').showModal(); } }))) : null;
+  if (shots) desc.append(h('h3', { style: null, class: 'section' }, t('store.screenshots')), shots);
+  const dl = (g.downloads && g.downloads[state.system]) || {};
+  const infoGrid = h('dl', { class: 'infogrid' });
+  const addInfo = (label, value) => { infoGrid.append(h('dt', null, label), h('dd', null, value)); };
+  addInfo(t('store.developer'), g.developer);
+  addInfo(t('store.authors'), g.authors || g.developer);
+  if (g.license) addInfo(t('store.license'), g.license);
+  addInfo(t('store.project'), h('a', { href: g.projectUrl, target: '_blank', rel: 'noopener' }, g.projectUrl));
+  if (g.sourceUrl) addInfo(t('store.source'), h('a', { href: g.sourceUrl, target: '_blank', rel: 'noopener' }, g.sourceUrl));
+  addInfo(t('store.controller'), t('support.' + (g.controllerSupport || 'unknown')));
+  addInfo('Steam Deck', t('deck.' + (g.steamDeck || 'unknown')));
+  const side = h('div', null,
+    h('div', { class: 'panel' }, h('h3', null, t('store.details')), infoGrid,
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'sm', type: 'button', onclick: () => showLicense(g) }, t('store.viewLicense')), g.licenseUrl ? h('a', { href: g.licenseUrl, target: '_blank', rel: 'noopener', class: 'small' }, t('store.licenseOnline')) : null)),
+    h('div', { class: 'panel' },
+      h('h3', null, t('store.platformBuild') + ' · ' + ({ mac: 'macOS', win: 'Windows', linux: 'Linux' }[state.system] || state.system)),
+      h('p', { class: 'small' }, dl.status === 'verified' ? (dl.label || '') : dl.status === 'flatpak' ? (dl.label || 'Flatpak') : t('store.pendingBuild')),
+      h('p', { class: 'small' }, t('store.credit', { dev: g.developer }))));
+  wrap.append(h('div', { class: 'detailcol' }, h('div', null, desc), side));
+  const tabs = [['about', t('tabs.about')], ['reviews', t('tabs.reviews')], ['discussion', t('tabs.discussion')], ['patches', t('tabs.patches')]];
+  wrap.append(h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label]) => h('button', { class: 'tab focusable' + (ui.storeTab === id ? ' on' : ''), role: 'tab', type: 'button', onclick: () => { ui.storeTab = id; draw(true); if (id === 'reviews' && !ui.reviews) loadReviews(g.id); if (id === 'discussion' && !ui.posts) loadPosts(g.id); } }, label))));
+  if (ui.storeTab === 'about') {
+    wrap.append(h('div', { class: 'panel' }, h('h3', null, t('store.aboutThis')), h('p', { class: 'muted', style: null }, g.description),
+      h('h3', { style: null, class: 'section' }, t('store.features')), h('ul', { class: 'chips' }, (g.features || []).map(f => h('li', { class: 'badge' }, f))),
+      h('p', { class: 'small section' }, t('store.licenceNotice', { license: g.license || '', dev: g.developer }))));
+  } else if (ui.storeTab === 'reviews') wrap.append(reviewTab(g));
+  else if (ui.storeTab === 'discussion') wrap.append(discussTab(g));
+  else wrap.append(patchTab(g));
+  return wrap;
+}
+
+/* ---------- library ---------- */
+function smartList() { try { return JSON.parse(localStorage.getItem('oasis.smart') || '[]'); } catch { return []; } }
+function matchRule(g, rule, value) {
+  const v = String(value || '').toLowerCase();
+  switch (rule) {
+    case 'all': return true;
+    case 'installed': return !!g.installed;
+    case 'controller': return ['full', 'partial'].includes(g.controllerSupport);
+    case 'deck': return ['verified', 'playable'].includes(g.steamDeck);
+    case 'playtime': return g.seconds >= (Number(value) || 0) * 60;
+    case 'tag': return (g.tags || []).some(x => x.toLowerCase().includes(v));
+    case 'source': return v === 'oasis' ? ['store', 'web', 'program', 'upcoming'].includes(g.kind) && g.source !== 'steam' && g.source !== 'epic' && g.source !== 'gog' && g.source !== 'itch' && g.source !== 'standalone' || (g.kind === 'store') || g.builtIn : g.source === v || (g.tags || []).some(x => x.toLowerCase() === v);
+    default: return true;
+  }
+}
+function filterLibrary() {
+  const games = state.games.slice();
+  const f = ui.libFilter;
+  let rule = 'all', value = '';
+  if (f.startsWith('tag:')) { rule = 'tag'; value = f.slice(4); }
+  else if (f.startsWith('smart:')) { const c = smartList()[Number(f.slice(6))]; if (c) { rule = c.rule; value = c.value; } }
+  else { const d = smartDefaults.find(x => x.id === f); if (d) { rule = d.rule; value = d.value || ''; } }
+  const list = games.filter(g => matchRule(g, rule, value));
+  if (f === 'playtime') list.sort((a, b) => b.seconds - a.seconds);
+  return list;
+}
+function openGame(id) {
+  if (String(id).startsWith('store-')) { openStore(id); return; }
+  ui.view = 'game'; ui.gameId = id; $('view').scrollTop = 0; draw(true);
+}
+function viewLibrary() {
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'pagehead' },
+    h('div', null, h('h1', null, t('library.title')), h('p', null, t('library.subtitle'))),
+    h('div', { class: 'row' },
+      h('button', { class: 'focusable', type: 'button', disabled: state.scanning, onclick: () => act('scan') }, icon('scan'), state.scanning ? t('library.scanning') : t('library.scan')),
+      h('button', { class: 'focusable', type: 'button', onclick: async () => { const p = await bridge.do('pickExternal', {}); if (!p || !p.pickedPath) return; state = p; const name = await promptAsk({ title: t('library.addFile'), text: t('library.addFileName'), value: p.pickedName }); if (name) await act('addExternal', { name, path: p.pickedPath }); } }, t('library.addFile')))));
+  if (state.scan) {
+    const results = state.scan.results || [];
+    wrap.append(h('section', { class: 'panel' },
+      h('div', { class: 'row' }, h('h3', { style: null }, t('library.scanResults', { n: results.length })), h('span', { class: 'grow' }), results.length ? h('button', { class: 'main sm focusable', type: 'button', onclick: () => act('addFound', { ids: 'all' }) }, t('library.addAll')) : null),
+      results.length ? h('div', null, results.map(r => h('div', { class: 'listrow' },
+        r.art ? h('img', { src: r.art, alt: '', width: '48', height: '27', style: 'border-radius:6px;object-fit:cover;background:#0a1526' }) : null,
+        h('div', { class: 'grow' }, h('b', null, r.name), h('span', { class: 'small' }, t('source.' + r.source) + (r.needsSteam ? ' · ' + t('library.needsSteam') : ''))),
+        h('span', { class: 'badge' }, t('source.' + r.source)),
+        state.games.some(g => g.id === r.id) ? h('span', { class: 'badge good' }, t('library.added')) : h('button', { class: 'sm focusable', type: 'button', onclick: () => act('addFound', { ids: [r.id] }) }, t('library.addThis')))))
+        : h('p', { class: 'muted' }, t('library.scanNone'))));
+  }
+  // smart collection chips
+  const tags = {};
+  for (const g of state.games) for (const tag of g.tags || []) if (!/^(free|caravan games)$/i.test(tag)) tags[tag] = (tags[tag] || 0) + 1;
+  const topTags = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+  const customs = smartList();
+  const chips = h('div', { class: 'chips' },
+    smartDefaults.map(d => h('button', { class: 'chip focusable' + (ui.libFilter === d.id ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = d.id; draw(true); } }, t('library.col.' + d.id))),
+    topTags.map(tag => h('button', { class: 'chip focusable' + (ui.libFilter === 'tag:' + tag ? ' on' : ''), type: 'button', onclick: () => { ui.libFilter = 'tag:' + tag; draw(true); } }, tag)),
+    customs.map((c, i) => h('button', { class: 'chip focusable' + (ui.libFilter === 'smart:' + i ? ' on' : ''), type: 'button', title: t('library.removeSmart'), onclick: async e => { if (e.altKey) { const list = smartList(); list.splice(i, 1); localStorage.setItem('oasis.smart', JSON.stringify(list)); ui.libFilter = 'all'; draw(true); } else { ui.libFilter = 'smart:' + i; draw(true); } } }, '★ ' + c.name)),
+    h('button', { class: 'chip focusable', type: 'button', onclick: () => $('smartDialog').showModal() }, '+ ' + t('library.newSmart')));
+  wrap.append(h('div', { class: 'section' }, chips, h('p', { class: 'small', style: 'margin-top:8px' }, t('library.smartTip'))));
+  const list = filterLibrary();
+  wrap.append(h('div', { class: 'section' }, list.length ? h('div', { class: 'grid' }, list.map(gameTile)) : h('div', { class: 'empty' }, t('library.empty'))));
+  return wrap;
+}
+$('smartCancel').onclick = () => $('smartDialog').close();
+$('smartForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('smartName').value.trim();
+  if (!name) return;
+  const list = smartList();
+  list.push({ name, rule: $('smartRule').value, value: $('smartValue').value.trim() });
+  localStorage.setItem('oasis.smart', JSON.stringify(list));
+  $('smartDialog').close();
+  ui.libFilter = 'smart:' + (list.length - 1);
+  draw(true);
+});
+
+/* ---------- one game ---------- */
+function viewGame() {
+  const g = state.games.find(x => x.id === ui.gameId);
+  if (!g) { ui.view = 'library'; return viewLibrary(); }
+  const wrap = h('div');
+  wrap.append(h('button', { class: 'backbtn focusable', type: 'button', onclick: () => { ui.view = 'library'; draw(true); } }, icon('back'), t('common.back')));
+  const bg = g.banner || g.art || 'art/other.svg';
+  wrap.append(h('section', { class: 'detailhero' },
+    h('img', { class: 'bg', src: bg, alt: '' }),
+    h('div', { class: 'shade' }),
+    h('div', { class: 'in' }, h('div', null,
+      h('span', { class: 'badge brass' }, g.studio || g.developer || t('source.' + (g.source || 'oasis'))),
+      h('h1', null, g.name),
+      h('div', { class: 'small' }, g.developer || g.studio || t('source.' + (g.source || 'oasis')))))));
+  const actions = h('div', { class: 'actions' });
+  if (g.kind === 'upcoming') {
+    actions.append(h('span', { class: 'badge warn' }, t('game.inDevelopment')));
+    actions.append(h('a', { class: 'small', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, t('game.studioSite')));
+  } else {
+    if (!g.open) actions.append(h('button', { class: 'main big focusable', type: 'button', disabled: !!g.busy, onclick: () => act('play', { id: g.id }) }, icon('play'), g.kind === 'external' || g.installed || g.kind === 'web' ? t('game.play') : t('game.install')));
+    if (g.open) actions.append(h('button', { class: 'big focusable', type: 'button', onclick: () => act('stop', { id: g.id }) }, t('game.stop')));
+    if (g.kind === 'external') {
+      actions.append(h('button', { class: 'danger focusable', type: 'button', onclick: () => act('uninstall', { id: g.id }) }, t('game.removeFromLibrary')));
+    } else {
+      actions.append(h('button', { class: 'focusable', type: 'button', disabled: !!g.busy || g.open, onclick: () => act('install', { id: g.id }) }, icon('down'), g.installed ? t('game.update') : t('game.download')));
+      if (g.installed) {
+        actions.append(h('button', { class: 'focusable', type: 'button', disabled: !!g.busy || g.open, onclick: () => act('verify', { id: g.id }) }, t('game.verify')));
+        actions.append(h('button', { class: 'focusable', type: 'button', disabled: !!g.busy || g.open, onclick: () => act('rollback', { id: g.id }) }, t('game.rollback')));
+        actions.append(h('button', { class: 'focusable', type: 'button', disabled: g.open, onclick: () => act('browse', { id: g.id }) }, t('game.browse')));
+        actions.append(h('button', { class: 'danger focusable', type: 'button', disabled: !!g.busy || g.open, onclick: () => act('uninstall', { id: g.id }) }, t('game.remove')));
+      }
+    }
+  }
+  wrap.append(actions);
+  const meta = h('div', { class: 'meta' });
+  if (g.busy) meta.append(h('span', { class: 'badge warn' }, g.busy));
+  if (g.seconds) meta.append(h('span', null, t('game.playedTime', { time: fmtTime(g.seconds) })));
+  if (g.lastPlayed) meta.append(h('span', null, t('game.lastPlayed', { date: fmtDate(g.lastPlayed) })));
+  if (g.kind === 'external') meta.append(h('span', { class: 'badge' }, t('source.' + (g.source || 'standalone'))));
+  if (g.kind === 'web' && g.offline) meta.append(h('span', { class: 'badge good' }, t('game.playsOffline')));
+  if (g.waiting) meta.append(h('span', { class: 'badge warn' }, t('game.waiting')));
+  wrap.append(meta);
+  wrap.append(h('div', { class: 'panel' }, h('p', { style: 'white-space:pre-wrap;color:#d7e1ef' }, g.description || g.blurb || ''), g.tags?.length ? h('div', { class: 'chips', style: 'margin-top:10px' }, g.tags.map(tag => h('span', { class: 'badge' }, tag))) : null,
+    g.kind === 'external' ? h('p', { class: 'small', style: 'margin-top:10px' }, g.path || '') : null));
+  if (g.kind === 'web' || g.kind === 'program') {
+    wrap.append(h('div', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, t('patches.title'))), patchTab(g)));
+  }
+  if (g.kind === 'store') wrap.append(h('button', { class: 'text', type: 'button', onclick: () => openStore(g.id) }, t('store.openStorePage')));
+  return wrap;
+}
+
+/* ---------- downloads ---------- */
+function jobRow(j) {
+  const pct = j.total ? Math.min(100, Math.round(j.received / j.total * 100)) : 0;
+  const stateLabel = t('downloads.' + j.state);
+  return h('div', { class: 'dljob', 'data-job': j.id },
+    h('div', { class: 'dlhead' }, h('b', null, j.name), h('span', { class: 'badge ' + (j.state === 'done' ? 'good' : j.state === 'error' ? 'warn' : 'brass') }, stateLabel), h('span', { class: 'small' }, j.kind || '')),
+    h('div', { class: 'progress' }, h('i', { class: 'bar', style: 'width:' + pct + '%' })),
+    h('div', { class: 'dlmeta' },
+      h('span', { class: 'amt' }, fmtBytes(j.received) + (j.total ? ' / ' + fmtBytes(j.total) : '') + (j.total ? ' · ' + pct + '%' : '')),
+      j.state === 'downloading' ? h('span', { class: 'spd' }, fmtBytes(j.speed) + '/s') : null,
+      j.error ? h('span', null, j.error) : null),
+    h('div', { class: 'row' },
+      j.state === 'downloading' ? h('button', { class: 'sm', type: 'button', onclick: () => act('downloadPause', { id: j.gameId }) }, t('downloads.pause')) : null,
+      ['paused', 'error'].includes(j.state) ? h('button', { class: 'sm main', type: 'button', onclick: () => act('downloadResume', { id: j.gameId }) }, j.state === 'error' ? t('downloads.retry') : t('downloads.resume')) : null,
+      ['downloading', 'queued', 'paused'].includes(j.state) ? h('button', { class: 'sm danger', type: 'button', onclick: () => act('downloadCancel', { id: j.gameId }) }, t('downloads.cancel')) : null,
+      ['done', 'error', 'cancelled'].includes(j.state) ? h('button', { class: 'sm', type: 'button', onclick: () => act('downloadRemove', { id: j.id, gameId: j.gameId }) }, t('downloads.remove')) : null,
+      h('span', { class: 'grow' }),
+      j.gameId ? h('button', { class: 'sm text', type: 'button', onclick: () => openStore(j.gameId) }, t('common.open')) : null));
+}
+function viewDownloads() {
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('downloads.title')), h('p', null, t('downloads.subtitle')))));
+  const speed = h('input', { id: 'speedInput', type: 'number', min: '0', max: '1048576', value: state.speedLimitKB || 0, style: 'width:140px' });
+  wrap.append(h('div', { class: 'panel row' },
+    h('label', { class: 'row' }, h('span', { class: 'muted' }, t('downloads.speedLimit')), speed, h('span', { class: 'small' }, 'KB/s (0 = ' + t('downloads.noLimit') + ')')),
+    h('button', { type: 'button', class: 'sm focusable', onclick: () => act('updateSettings', { speedLimitKB: $('speedInput').value }) }, t('common.apply')),
+    h('span', { class: 'grow' }),
+    h('button', { type: 'button', class: 'sm focusable', onclick: () => act('downloadsClear') }, t('downloads.clearFinished'))));
+  const order = { downloading: 0, queued: 1, paused: 2, error: 3, done: 4 };
+  const jobs = state.downloads.slice().sort((a, b) => (order[a.state] ?? 9) - (order[b.state] ?? 9) || a.addedAt - b.addedAt);
+  wrap.append(h('div', { class: 'section' },
+    jobs.length ? h('div', null, jobs.map(jobRow)) : h('div', { class: 'empty' }, t('downloads.none')),
+    h('p', { class: 'small', style: 'margin-top:10px' }, t('downloads.queueNote'))));
+  return wrap;
+}
+function updateDownloadBars() {
+  if (ui.view !== 'downloads') return;
+  const jobs = $('view').querySelectorAll('[data-job]');
+  for (const el of jobs) {
+    const j = state.downloads.find(x => x.id === el.dataset.job);
+    if (!j) continue;
+    const pct = j.total ? Math.min(100, Math.round(j.received / j.total * 100)) : 0;
+    const bar = el.querySelector('.bar'); if (bar) bar.style.width = pct + '%';
+    const amt = el.querySelector('.amt'); if (amt) amt.textContent = fmtBytes(j.received) + (j.total ? ' / ' + fmtBytes(j.total) + ' · ' + pct + '%' : '');
+    const spd = el.querySelector('.spd'); if (spd) spd.textContent = fmtBytes(j.speed) + '/s';
+  }
+}
+
+/* ---------- friends ---------- */
+function personRow(p, mine) {
+  const face = p.face || p.avatar || '';
+  return h('div', { class: 'listrow' }, avatar(p.name, face, 'rowavatar'),
+    h('div', { class: 'grow' }, h('b', null, p.name), h('span', { class: 'small' }, p.friends || p.addedYou ? (p.addedYou && !p.friends ? t('friends.addedYou') : p.online ? t('friends.online') : t('friends.friend')) : '')),
+    mine ? h('button', { class: 'sm', type: 'button', onclick: () => openChat(p.name) }, t('friends.message')) : null,
+    mine ? h('button', { class: 'sm', type: 'button', onclick: () => act('unfriend', { name: p.name }) }, t('friends.remove')) : h('button', { class: 'sm main', type: 'button', onclick: async () => { await act('friend', { name: p.name }); if (ui.friendQuery) act('search', { q: ui.friendQuery }); } }, p.friends ? t('common.added') : t('friends.add')));
+}
+function viewFriends() {
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('friends.title')), h('p', null, t('friends.subtitle')))));
+  const search = h('input', { type: 'search', placeholder: t('friends.search'), 'aria-label': t('friends.search'), value: ui.friendQuery || '', oninput: e => { ui.friendQuery = e.target.value; clearTimeout(typingTimer); typingTimer = setTimeout(() => { if ((ui.friendQuery || '').trim().length >= 2) act('search', { q: ui.friendQuery }); }, 300); } });
+  wrap.append(h('form', { class: 'panel row', onsubmit: e => { e.preventDefault(); act('search', { q: ui.friendQuery || '' }); } }, search, h('button', { class: 'main', type: 'submit' }, t('friends.searchBtn'))));
+  if (state.found) wrap.append(h('section', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, t('friends.results'))), state.found.length ? h('div', { class: 'panel' }, state.found.map(p => personRow(p, false))) : h('div', { class: 'empty' }, t('friends.nobody'))));
+  wrap.append(h('section', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, t('friends.yourFriends', { n: state.people.length }))),
+    state.people.length ? h('div', { class: 'panel' }, state.people.map(p => personRow(p, true))) : h('div', { class: 'empty' }, state.online ? t('friends.none') : t('friends.offline'))));
+  return wrap;
+}
+function openChat(name) {
+  $('chatNote').textContent = '';
+  $('chatText').value = '';
+  $('chat').showModal();
+  act('openChat', { name });
+}
+let drawnChat = '';
+function drawChat() {
+  if (!$('chat').open || !state) return;
+  const talk = state.chat;
+  if ((state.chatWith || '') !== $('chatName').textContent) { $('chatName').textContent = state.chatWith || ''; $('chatFace').replaceChildren(avatar(state.chatWith || '', state.people.find(p => p.name === state.chatWith)?.face || '')); drawnChat = ''; }
+  const key = JSON.stringify(talk);
+  if (key === drawnChat) return;
+  drawnChat = key;
+  const list = $('messages');
+  list.replaceChildren(...(!talk ? [h('li', { class: 'empty' }, t('common.loading'))] : talk.messages.length ? talk.messages.map(m => h('li', { class: m.mine ? 'mine' : '' }, h('p', null, m.text), h('small', null, new Date(m.at * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })))) : [h('li', { class: 'empty' }, t('friends.noMessages'))]));
+  list.scrollTop = list.scrollHeight;
+}
+
+/* ---------- profile ---------- */
+function unlockDefs(id) { return UNLOCKS[id] || UNLOCKS._default; }
+function unlockedMap() { return state.account.unlocked || {}; }
+function autoUnlock() {
+  const um = unlockedMap();
+  for (const g of state.games) {
+    if (g.kind === 'upcoming') continue;
+    const defs = unlockDefs(g.id);
+    for (const d of defs) {
+      if (g.seconds >= d.minutes * 60 && !(um[g.id] || []).includes(d.id) && !rooted.has(g.id + '/' + d.id)) {
+        rooted.add(g.id + '/' + d.id);
+        bridge.do('unlock', { game: g.id, item: d.id }).catch(() => {});
+      }
+    }
+  }
+}
+function unlockCard(g, d, unlocked) {
+  const equipped = state.account.equipped || {};
+  const inUse = equipped[g.id] === d.id || (d.type === 'background' && state.account.background === d.id);
+  const preview = d.type === 'avatar' ? h('span', { class: 'avpreview ' + (d.cls || '') }, d.label.split(' ').map(w => w[0]).slice(0, 2).join('')) : h('div', { class: 'bgpreview ' + (d.cls || '') });
+  const btag = unlocked ? h('button', { class: 'sm ' + (inUse ? '' : 'main'), type: 'button', disabled: inUse, onclick: async () => {
+      const eq = { ...(state.account.equipped || {}) };
+      if (d.type === 'avatar') { eq[g.id] = d.id; await act('setProfile', { equipped: eq }); }
+      else await act('setProfile', { background: d.id });
+    } }, inUse ? t('profile.inUse') : t('profile.use')) : h('span', { class: 'badge dim' }, icon('lock'), t('profile.locked'));
+  return h('div', { class: 'unlockcard' + (unlocked ? '' : ' locked') }, preview,
+    h('div', null, h('b', null, d.label), h('div', { class: 'small' }, unlocked ? t('profile.unlocked') : t('profile.unlockAt', { min: d.minutes }))),
+    btag);
+}
+function viewProfile() {
+  if (!state.account) return h('div');
+  autoUnlock();
+  const wrap = h('div');
+  const bgCls = state.account.background ? ' bg-' + state.account.background : '';
+  const bio = h('textarea', { maxlength: '300', placeholder: t('profile.bioPlaceholder'), id: 'bioInput' }, state.account.bio || '');
+  const header = h('div', { class: 'panel' + bgCls, style: state.account.background ? 'border-color:#4a6b9c' : '' },
+    h('div', { class: 'profilehead' },
+      avatar(state.account.name, state.account.face, 'xl'),
+      h('div', { class: 'col', style: 'flex:1;min-width:220px' },
+        h('div', { class: 'row' }, h('h1', { style: 'font-size:28px;color:#fff' }, state.account.name), state.account.owner ? h('span', { class: 'badge brass' }, t('profile.owner')) : null),
+        bio,
+        h('div', { class: 'row' },
+          h('button', { class: 'main sm focusable', type: 'button', onclick: () => act('setProfile', { bio: $('bioInput').value }) }, t('profile.saveBio')),
+          h('button', { class: 'sm', type: 'button', onclick: () => act('choosePicture') }, t('profile.choosePicture')),
+          state.account.face ? h('button', { class: 'sm', type: 'button', onclick: () => act('removePicture') }, t('profile.removePicture')) : null))));
+  wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('profile.title')), h('p', null, t('profile.subtitle')))), header);
+  // unlocks
+  const um = unlockedMap();
+  const flagshipIds = ['jerusalem', 'age-of-sail'];
+  const others = state.games.filter(g => !flagshipIds.includes(g.id) && g.kind !== 'upcoming' && g.seconds > 0 && g.source !== 'steam').slice(0, 8);
+  const sections = [...flagshipIds.map(id => state.games.find(g => g.id === id)).filter(Boolean), ...others];
+  const ugrid = h('div', { class: 'section' });
+  for (const g of sections) {
+    const defs = unlockDefs(g.id);
+    const have = um[g.id] || [];
+    const rows = h('div', { class: 'unlockgrid' });
+    for (const d of defs) {
+      const unlocked = g.seconds >= d.minutes * 60 || have.includes(d.id);
+      rows.append(unlockCard(g, d, unlocked));
+    }
+    ugrid.append(h('div', { class: 'section-head' }, h('h2', null, g.name), h('span', { class: 'small' }, t('profile.playedSoFar', { time: fmtTime(g.seconds) || '0 min' }))), rows);
+  }
+  wrap.append(h('div', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, t('profile.unlocksTitle'))), h('p', { class: 'small', style: 'margin-bottom:10px' }, t('profile.unlocksHint')), sections.length ? ugrid : h('div', { class: 'empty' }, t('profile.noUnlocks'))));
+  // hours
+  const rows = state.games.filter(g => g.seconds >= 60).sort((a, b) => b.seconds - a.seconds).map(g => h('div', { class: 'listrow' }, h('div', { class: 'grow' }, h('b', null, g.name)), h('span', { class: 'muted' }, fmtTime(g.seconds))));
+  wrap.append(h('div', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, t('profile.hoursTitle'))), rows.length ? h('div', { class: 'panel' }, rows) : h('div', { class: 'empty' }, t('profile.noHours'))));
+  return wrap;
+}
+
+/* ---------- settings ---------- */
+function checkRow(id, label, checked, onchange, disabled) {
+  const input = h('input', { type: 'checkbox', id, checked, disabled, onchange: e => onchange(e.target.checked) });
+  return h('label', { class: 'check' }, input, h('span', null, label));
+}
+function viewSettings() {
+  const s = state.settings, b = state.biometric || {}, o = state.overlay || {};
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'pagehead' }, h('div', null, h('h1', null, t('nav.settings')), h('p', null, t('settings.subtitle')))));
+  const langSel = h('select', { id: 'setLang', onchange: async e => { await act('updateSettings', { language: e.target.value }); await applyLanguage(); } });
+  fillLangSelect(langSel);
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.language')), h('label', { class: 'inline' }, h('span', null, t('settings.languageHint')), langSel),
+    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.rtlNote'))));
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.offline')), checkRow('setOffline', t('settings.offlineLabel'), !!s.offline, on => act('updateSettings', { offline: on })),
+    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.offlineHint'))));
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.biometrics')),
+    h('p', { class: 'small' }, b.available ? t('settings.bioAvailable', { label: b.label }) : t('settings.bioUnavailable', { label: b.label || t('settings.biometrics') })),
+    checkRow('setBio', t('settings.bioSignIn', { label: b.label || '' }), !!b.enabled, on => act('enableBiometric', { on }), !b.available),
+    checkRow('setBioConfirm', t('settings.bioConfirm'), !!b.confirm, on => act('updateSettings', { biometricConfirm: on }), !b.available || !b.enabled),
+    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.bioPrivacy'))));
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.overlay')),
+    checkRow('setOverlay', t('settings.overlayEnable'), !!s.overlay, on => act('updateSettings', { overlay: on })),
+    checkRow('setOverlaySafe', t('settings.overlaySafe'), !!o.safeMode, on => act('updateSettings', { overlaySafe: on })),
+    h('p', { class: 'small', style: 'margin-top:6px' }, t('settings.overlayHint', { keys: (state.platform === 'darwin' ? '⌘⇧O' : 'Ctrl+Shift+O') })),
+    h('p', { class: 'small' }, t('settings.overlaySafeHint')),
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm', type: 'button', disabled: !s.overlay, onclick: () => act('overlay') }, t('settings.overlayOpen')))));
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.input')),
+    h('p', { class: 'small' }, t('settings.keyboard', { layout: state.keyboard?.label || 'us', source: state.keyboard?.source || '' })),
+    h('p', { class: 'small' }, t('settings.controller')),
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm main', type: 'button', onclick: () => toggleBig() }, icon('tv'), t('nav.big')))));
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.updates')),
+    h('p', { class: 'small' }, t('settings.version', { v: state.version }) + ' · ' + t('settings.platform', { p: state.platform + ' ' + state.system })),
+    h('div', { class: 'row', style: 'margin-top:8px' },
+      state.update.version ? h('button', { class: 'main sm', type: 'button', disabled: state.update.busy, onclick: () => act('takeUpdate') }, t('settings.updateTo', { v: state.update.version })) : h('button', { class: 'sm', type: 'button', onclick: () => act('checkUpdate') }, t('settings.checkUpdates')),
+      h('button', { class: 'sm', type: 'button', onclick: () => act('rollbackLauncher') }, t('settings.rollbackLauncher')))));
+  wrap.append(h('div', { class: 'panel' }, h('h3', null, t('settings.about')),
+    h('p', null, t('settings.aboutLine', { v: state.version })),
+    h('p', { class: 'small', style: 'margin-top:4px' }, t('settings.aboutText')),
+    h('div', { class: 'row', style: 'margin-top:8px' },
+      h('a', { class: 'small', href: 'https://caravan-game.onrender.com', target: '_blank', rel: 'noopener' }, 'caravan-game.onrender.com'),
+      h('a', { class: 'small', href: 'https://github.com/cadetman11/caravan-games-launcher', target: '_blank', rel: 'noopener' }, 'github.com/cadetman11/caravan-games-launcher'),
+      h('button', { class: 'sm', type: 'button', onclick: async () => { const r = await bridge.do('log', {}); showLog(t('settings.logTitle'), r?.log || ''); } }, t('settings.showLog')))));
+  return wrap;
+}
+function showLog(title, text) { $('logTitle').textContent = title; $('logText').textContent = text || ''; $('logDialog').showModal(); }
+$('logClose').onclick = () => $('logDialog').close();
+$('logCopy').onclick = async () => { if (window.oasis?.copy) await window.oasis.copy($('logText').textContent); else try { await navigator.clipboard.writeText($('logText').textContent); } catch { /* ignore */ } $('logCopy').textContent = t('crash.copied'); setTimeout(() => { $('logCopy').textContent = t('crash.copy'); }, 1500); };
+
+/* ---------- chat wiring ---------- */
+$('chatClose').onclick = () => $('chat').close();
+$('chat').addEventListener('close', () => { drawnChat = ''; act('closeChat'); });
+$('chatForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('chatText').value.trim();
+  if (!text) return;
+  $('chatText').value = '';
+  const r = await act('send', { text });
+  if (r?.error) { $('chatNote').textContent = r.error; if (!$('chatText').value) $('chatText').value = text; }
+};
+
+/* ---------- what's new ---------- */
+function maybeWhatsNew() {
+  const list = state.whatsNew || [];
+  const key = JSON.stringify(list.map(e => e.version));
+  if (!list.length || key === whatsShownKey) return;
+  whatsShownKey = key;
+  $('whatsBody').replaceChildren(...list.map(e => h('div', { class: 'entry' }, h('h3', null, e.title + ' · ' + e.version), h('p', { class: 'small' }, e.date || ''), h('ul', null, (e.changes || []).map(c => h('li', null, c))))));
+  if (!$('whatsNew').open) $('whatsNew').showModal();
+}
+$('whatsClose').onclick = () => { $('whatsNew').close(); act('dismissWhatsNew'); };
+$('shotClose').onclick = () => $('shotDialog').close();
+
+/* ---------- big picture / controller ---------- */
+function ensureBigBars() {
+  let bar = document.querySelector('.bigbar'), hint = document.querySelector('.bighint');
+  if (!bigMode) { bar?.remove(); hint?.remove(); return; }
+  if (!bar) {
+    bar = h('div', { class: 'bigbar' },
+      h('span', { class: 'brand' }, h('img', { src: 'art/caravan-logo.png', alt: '' }), 'Oasis'),
+      ...['home', 'library', 'store', 'downloads'].map(id => h('button', { class: 'sm focusable' + (ui.view === id ? ' main' : ''), type: 'button', onclick: () => navTo(id) }, t('nav.' + id))),
+      h('span', { class: 'spacer' }),
+      h('button', { class: 'sm focusable', type: 'button', onclick: () => toggleBig() }, t('big.exit')));
+    hint = h('div', { class: 'bighint' }, h('span', null, t('big.hintMove')), h('span', null, t('big.hintSelect')), h('span', null, t('big.hintBack')));
+    document.body.append(bar, hint);
+  } else {
+    bar.querySelectorAll('button').forEach((b, i) => { const id = ['home', 'library', 'store', 'downloads'][i]; if (id) b.className = 'sm focusable' + (ui.view === id ? ' main' : ''); });
+  }
+}
+function toggleBig() {
+  bigMode = !bigMode;
+  document.body.classList.toggle('big', bigMode);
+  if (bigMode && !['home', 'library', 'store', 'downloads'].includes(ui.view)) ui.view = 'home';
+  ensureBigBars(); draw(true);
+  setTimeout(focusFirst, 60);
+}
+function focusables() { return [...document.querySelectorAll('#view .focusable, .bigbar .focusable, #nav .focusable')].filter(el => !el.disabled && el.offsetParent !== null); }
+function focusFirst() { const f = focusables(); if (f.length && !document.activeElement?.closest('#view')) f[0].focus(); }
+function moveFocus(dir) {
+  const list = focusables();
+  if (!list.length) return;
+  const i = list.indexOf(document.activeElement);
+  let next = i < 0 ? 0 : i + (dir > 0 ? 1 : -1);
+  if (next < 0) next = list.length - 1;
+  if (next >= list.length) next = 0;
+  list[next].focus();
+}
+function bigBack() {
+  if ($('whatsNew').open) { $('whatsNew').close(); act('dismissWhatsNew'); return; }
+  if ($('shotDialog').open) { $('shotDialog').close(); return; }
+  if (ui.view === 'storeDetail') { ui.view = 'store'; draw(true); return; }
+  if (ui.view === 'game') { ui.view = 'library'; draw(true); return; }
+  if (ui.view !== 'home') { ui.view = 'home'; draw(true); }
+  else toggleBig();
+}
+function gamepadTick() {
+  if (!bigMode || typeof navigator.getGamepads !== 'function') return;
+  const pads = navigator.getGamepads();
+  const pad = [...pads].find(p => p && p.connected);
+  if (!pad) { padPrev = []; return; }
+  const pressed = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+  const stateNow = [pressed(12), pressed(13), pressed(14), pressed(15), pressed(0), pressed(1), pad.axes[0] < -0.6, pad.axes[0] > 0.6, pad.axes[1] < -0.6, pad.axes[1] > 0.6];
+  const edge = i => stateNow[i] && !padPrev[i];
+  if (edge(12) || edge(8)) moveFocus(-1);
+  if (edge(13) || edge(9)) moveFocus(1);
+  if (edge(14) || edge(7)) moveFocus(-1);
+  if (edge(15) || edge(6)) moveFocus(1);
+  if (edge(0)) { const a = document.activeElement; if (a && a.click) a.click(); }
+  if (edge(1)) bigBack();
+  padPrev = stateNow;
+}
+setInterval(gamepadTick, 90);
+document.addEventListener('keydown', e => {
+  if (!bigMode) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  if (['ArrowDown', 'ArrowRight'].includes(e.key)) { e.preventDefault(); moveFocus(1); }
+  else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); moveFocus(-1); }
+  else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); bigBack(); }
+});
+window.addEventListener('error', e => { try { bridge.do('reportError', { message: String(e.message || e.error), stack: (e.error && e.error.stack) || '' }); } catch { /* ignore */ } });
+window.addEventListener('unhandledrejection', e => { try { bridge.do('reportError', { message: 'Promise: ' + String(e.reason?.message || e.reason), stack: e.reason?.stack || '' }); } catch { /* ignore */ } });
+
+/* ---------- language switching ---------- */
+async function applyLanguage() {
+  const code = lang();
+  await loadStrings(code);
+  LANG = code;
+  const st = $('doorLang'); if (st && st.offsetParent !== null) fillLangSelect(st);
+  applyStatic(); drawShell(); draw(true);
+}
+
+/* ---------- start ---------- */
+$('me').onclick = () => { ui.view = 'profile'; draw(true); };
+bridge.watch(next => { if (!next) return; const changedLang = (next.settings?.language || '') !== (state?.settings?.language || ''); state = next; if (next.error || next.said) { note = next.error || next.said; shownNote = note; } if (changedLang) { loadStrings(lang()).then(() => { applyStatic(); drawShell(); draw(true); }); } else draw(); });
+(async () => {
+  try { EN = (await window.oasis.i18n('en')) || {}; } catch { EN = {}; }
+  STR = EN;
+  const first = await bridge.do('state', {});
+  if (first) {
+    state = first;
+    await loadStrings(lang());
+    applyStatic();
+    draw(true);
+    if (note) $('doorNote').textContent = note;
+    setInterval(() => { if (state && state.account) draw(); }, 1500);
+  }
+})();

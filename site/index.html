@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oasis by Caravan Games</title>
+<meta name="description" content="Oasis by Caravan Games: the free launcher and store for Road to Jerusalem, Age of Sail and 20 free open-source games. For Mac, Windows and Linux.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'">
+<meta name="theme-color" content="#241911">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="icon.png" alt="" width="34" height="34"><span>Oasis <small>by Caravan Games</small></span></a>
+  <nav aria-label="Main">
+    <a href="#games">Games</a>
+    <a href="#store">Store</a>
+    <a href="#download">Download</a>
+    <a href="#account" class="pill" id="navAccount">Sign in</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Featured games">
+    <div class="hero-copy">
+      <p class="eyebrow">Caravan Games studio</p>
+      <h1>Two worlds, one launcher.</h1>
+      <p class="lede">Road to Jerusalem and Age of Sail, made by Caravan Games, sit at the top of Oasis. Play them, add free games from the store, and bring your friends.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#download">Get Oasis free</a>
+        <a class="btn ghost" href="#store">Browse the free store</a>
+      </div>
+    </div>
+    <div class="featured">
+      <article class="flagship" id="flagship-jerusalem">
+        <img src="art/jerusalem.svg" alt="The walls and golden dome of Jerusalem at sunset, with a camel caravan on the road">
+        <div class="flag-text">
+          <span class="tag">Caravan Games</span>
+          <h2>Road to Jerusalem</h2>
+          <p>A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Plays online or offline.</p>
+        </div>
+      </article>
+      <article class="flagship" id="flagship-age">
+        <img src="art/age-of-sail.svg" alt="A tall sailing ship on a golden sea at sunset">
+        <div class="flag-text">
+          <span class="tag">Caravan Games</span>
+          <h2>Age of Sail</h2>
+          <p>Command a tall ship on golden waters. Coming to Oasis from Caravan Games.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="store" class="section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Free store</p>
+        <h2>Twenty free games. No cost, open source.</h2>
+      </div>
+      <label class="search"><span class="sr">Search the store</span><input id="storeSearch" type="search" placeholder="Search games, genres, tags" autocomplete="off"></label>
+    </div>
+    <div id="storeFilters" class="chips" role="group" aria-label="Filter by tag"></div>
+    <div id="storeGrid" class="grid" aria-live="polite"><p class="empty">Loading the store...</p></div>
+    <p id="storeNote" class="note" role="status"></p>
+  </section>
+
+  <section class="section points">
+    <div><h3>One account</h3><p>The same name and password work in the launcher, on this site and in the phone app.</p></div>
+    <div><h3>Built for your computer</h3><p>Oasis runs on Mac, Windows and Linux. Touch ID and Windows Hello keep your account safe.</p></div>
+    <div><h3>Your library</h3><p>Download games once and play offline. Your hours and unlocks follow your account.</p></div>
+  </section>
+
+  <section id="download" class="section">
+    <div class="section-head"><div><p class="eyebrow">Download</p><h2>Oasis for Mac, Windows and Linux</h2></div></div>
+    <div class="systems">
+      <article data-os="mac"><h3>Mac</h3><p>Apple chip, M1 or newer</p><a class="btn primary" href="https://github.com/cadetman11/caravan-games-download/raw/main/CaravanGames-Setup.dmg">Download for Mac</a><ol><li>Open the file and drag <b>Oasis</b> onto Applications.</li><li>Open it from Applications.</li><li>If the Mac blocks it: System Settings, Privacy &amp; Security, Open Anyway.</li></ol></article>
+      <article data-os="windows"><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p><a class="btn primary" href="https://github.com/cadetman11/caravan-games-download/raw/main/CaravanGames-Windows.7z">Download for Windows</a><ol><li>Unpack the file with Extract All or 7-Zip.</li><li>Open the folder and double-click the Oasis app.</li><li>If Windows warns you: More info, then Run anyway.</li></ol></article>
+      <article data-os="linux"><h3>Linux</h3><p>64-bit</p><a class="btn primary" href="https://github.com/cadetman11/caravan-games-download/raw/main/CaravanGames-Linux.tar.xz">Download for Linux</a><ol><li>Unpack it: <b>tar -xf CaravanGames-Linux.tar.xz</b></li><li>In the folder, run <b>./oasis</b>.</li><li>Or run <b>sh install.sh</b> once to add it to your menu.</li></ol></article>
+    </div>
+    <p class="note">Oasis builds are published from the <code>caravan-games-download</code> repository. Until Lincoln publishes the new Oasis builds there, these buttons point to the current launcher downloads. Oasis is free and not signed with a paid developer certificate, so your computer warns you once. Only download it from this page.</p>
+  </section>
+
+  <section id="account" class="section account">
+    <div class="section-head"><div><p class="eyebrow">Account</p><h2>Sign in to Oasis</h2></div></div>
+    <div class="account-grid">
+      <div id="authPanel" class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab on" id="tabSignin" role="tab" aria-selected="true">Sign in</button>
+          <button class="tab" id="tabRegister" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="authForm">
+          <label>Name <input id="authName" maxlength="16" autocomplete="username" required></label>
+          <label>Password <input id="authPassword" type="password" maxlength="64" autocomplete="current-password" required></label>
+          <p class="hint" id="authHint">Use the same name and password as the launcher.</p>
+          <button class="btn primary" id="authSubmit" type="submit">Sign in</button>
+          <p id="authNote" class="note" role="status"></p>
+        </form>
+      </div>
+      <div id="profilePanel" class="card" hidden>
+        <div class="profile-head">
+          <span id="profileAvatar" class="avatar big"></span>
+          <div><h3 id="profileName"></h3><p id="profileMeta" class="hint"></p></div>
+        </div>
+        <label>Profile picture <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <label>About you <textarea id="profileBio" maxlength="300" rows="3" placeholder="Tell other players a little about yourself"></textarea></label>
+        <div class="row"><button class="btn primary" id="saveProfile" type="button">Save profile</button><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
+        <div id="profileStats" class="stats"></div>
+        <div id="profileUnlocks" class="unlocks"></div>
+        <p id="profileNote" class="note" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Oasis by Caravan Games</span>
+  <span>Made by Caravan Games. Free games stay free, under their own licences.</span>
+  <a href="/app/">Open the phone app</a>
+</footer>
+
+<dialog id="gameDialog" class="game-dialog">
+  <div class="dialog-top">
+    <div class="dialog-title"><img id="dlgIcon" alt=""><div><h2 id="dlgName"></h2><p id="dlgDev" class="hint"></p></div></div>
+    <button class="btn ghost icon" id="dlgClose" aria-label="Close">Close</button>
+  </div>
+  <div class="dialog-body">
+    <div id="dlgShots" class="shots"></div>
+    <p id="dlgDesc" class="desc"></p>
+    <div id="dlgTags" class="chips"></div>
+    <div class="dlg-cols">
+      <div>
+        <h3>Download</h3>
+        <div id="dlgDownloads" class="downloads"></div>
+        <h3>Licence and credits</h3>
+        <p id="dlgLicense" class="hint"></p>
+        <details><summary>Licence text</summary><pre id="dlgLicenseText" class="license"></pre></details>
+        <p class="hint"><a id="dlgProject" href="#" target="_blank" rel="noopener">Official website</a> &middot; <a id="dlgSource" href="#" target="_blank" rel="noopener">Source code</a></p>
+      </div>
+      <div>
+        <h3>Player reviews <span id="dlgScore" class="score"></span></h3>
+        <form id="reviewForm" class="review-form">
+          <label>Stars
+            <select id="reviewStars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+          </label>
+          <label>Your review <textarea id="reviewText" maxlength="600" rows="2" placeholder="What do you like about this game?"></textarea></label>
+          <button class="btn primary" type="submit">Post review</button>
+          <p id="reviewNote" class="note" role="status"></p>
+        </form>
+        <ul id="dlgReviews" class="reviews"></ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>

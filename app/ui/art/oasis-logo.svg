@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Oasis by Caravan Games">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16325a"/><stop offset=".55" stop-color="#0b1626"/><stop offset="1" stop-color="#060d19"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d891"/><stop offset=".5" stop-color="#c9a45c"/><stop offset="1" stop-color="#8a6a34"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".7" stop-color="#e2a44c"/><stop offset="1" stop-color="#b3702e"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#brass)" stroke-width="10" opacity=".85"/>
+  <circle cx="256" cy="256" r="148" fill="none" stroke="url(#brass)" stroke-width="26"/>
+  <circle cx="256" cy="256" r="118" fill="#0d1c32"/>
+  <circle cx="256" cy="286" r="62" fill="url(#sun)"/>
+  <path d="M138 322 Q196 292 256 322 T374 322 L374 340 Q314 316 256 340 T138 340 Z" fill="#c9a45c" opacity=".9"/>
+  <path d="M170 352 Q213 330 256 352 T342 352 L342 366 Q299 346 256 366 T170 366 Z" fill="#8a6a34" opacity=".85"/>
+  <path d="M256 150 c22 0 34 18 34 44 0 18 -10 30 -10 46 h-48 c0 -16 -10 -28 -10 -46 0 -26 12 -44 34 -44z" fill="#c9a45c"/>
+  <path d="M232 240 h48 l6 32 h-60z" fill="#8a6a34"/>
+  <path d="M256 170 v58 M226 200 h60" stroke="#0d1c32" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>
