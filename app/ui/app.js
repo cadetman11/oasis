@@ -222,7 +222,8 @@ function draw(force) {
   if (!state.account && !state.settings.guest) { applyStatic(); if ($('doorServer')) $('doorServer').title = state.server?.address || ''; if (note) $('doorNote').textContent = note; return; }
   const active = document.activeElement;
   const typing = active && $('view').contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
-  if (typing && !force) { drawShell(); drawNote(); updateDownloadBars(); return; }
+  const inServerPanel = active && active.closest && active.closest('.serverpanel');
+  if ((typing || inServerPanel) && !force) { drawShell(); drawNote(); updateDownloadBars(); return; }
   const viewFocus = () => [...document.querySelectorAll('#view .focusable')].filter(el => !el.disabled && el.offsetParent !== null);
   const focusIdx = active && $('view').contains(active) ? viewFocus().indexOf(active) : -1;
   drawShell();
@@ -1231,13 +1232,16 @@ function checkRow(id, label, checked, onchange, disabled) {
   const input = h('input', { type: 'checkbox', id, checked, disabled, onchange: e => onchange(e.target.checked) });
   return h('label', { class: 'check' }, input, h('span', null, label));
 }
+let serverStatus = { key: '', kind: '' };
 function connectionPanel() {
   const srv = state.server || { address: '', defaultAddress: '', custom: false, publicDefault: false };
   const input = h('input', { type: 'text', id: 'setServer', value: srv.address || '', placeholder: srv.defaultAddress || '', dir: 'ltr', autocomplete: 'off', spellcheck: 'false' });
-  const status = h('p', { id: 'serverStatus', class: 'small', role: 'status', style: 'margin-top:6px' }, '');
-  const setStatus = (text, kind) => { status.textContent = text || ''; status.style.color = kind === 'good' ? 'var(--good)' : kind === 'bad' ? 'var(--bad)' : 'var(--muted)'; };
+  const statusText = () => serverStatus.key ? t(serverStatus.key) : '';
+  const status = h('p', { id: 'serverStatus', class: 'small', role: 'status', style: 'margin-top:6px;color:' + (serverStatus.kind === 'good' ? 'var(--good)' : serverStatus.kind === 'bad' ? 'var(--bad)' : 'var(--muted)') }, statusText());
+  const setStatus = (key, kind) => { serverStatus = { key: key || '', kind: kind || '' }; status.textContent = statusText(); status.style.color = kind === 'good' ? 'var(--good)' : kind === 'bad' ? 'var(--bad)' : 'var(--muted)'; };
   const afterSave = async r => {
-    if (!r || r.errorKey) { setStatus(t((r && r.errorKey) || 'settings.serverInvalid'), 'bad'); return; }
+    if (!r || r.errorKey) { setStatus((r && r.errorKey) || 'settings.serverInvalid', 'bad'); return; }
+    serverStatus = { key: '', kind: '' };
     let next = null; try { next = await bridge.do('state', {}); } catch { next = null; }
     if (next) { state = next; draw(true); }
     if (!r.changed) showToast(t('settings.serverSaved'));
@@ -1245,13 +1249,13 @@ function connectionPanel() {
     $('serverDialogBody').replaceChildren();
   };
   const testBtn = h('button', { class: 'sm focusable', type: 'button', id: 'testServer', onclick: async () => {
-    testBtn.disabled = true; setStatus(t('settings.serverTesting'), 'muted');
+    testBtn.disabled = true; setStatus('settings.serverTesting', 'muted');
     let r = null; try { r = await bridge.do('testServer', { address: input.value }); } catch { r = null; }
     testBtn.disabled = false;
-    if (!r) return setStatus(t('settings.serverOffline'), 'bad');
-    if (r.status === 'connected') setStatus(t('settings.serverConnected'), 'good');
-    else if (r.status === 'offline') setStatus(t('settings.serverOffline'), 'bad');
-    else setStatus(t(r.messageKey || 'settings.serverWrong'), 'bad');
+    if (!r) return setStatus('settings.serverOffline', 'bad');
+    if (r.status === 'connected') setStatus('settings.serverConnected', 'good');
+    else if (r.status === 'offline') setStatus('settings.serverOffline', 'bad');
+    else setStatus(r.messageKey || 'settings.serverWrong', 'bad');
   } }, t('settings.serverTest'));
   const saveBtn = h('button', { class: 'sm main focusable', type: 'button', id: 'saveServer', onclick: async () => {
     let r = null; try { r = await bridge.do('setServer', { address: input.value }); } catch { r = null; }

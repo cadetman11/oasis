@@ -605,19 +605,19 @@ const mock = `
       await cp.selectOption('#doorLang', code); await cp.waitForTimeout(500);
       await cp.click('#doorServer'); await cp.waitForSelector('#serverDialog[open]');
       await cp.fill('#setServer', 'http://127.0.0.1:8787');
-      await cp.click('#testServer'); await cp.waitForTimeout(350);
-      const status = await cp.textContent('#serverStatus');
+      await cp.click('#testServer'); await cp.waitForTimeout(500);
+      const status = await cp.locator('#serverStatus').textContent();
       if (!status || status.includes('settings.')) { errors.push('R13 door status ' + code + ' ' + size + ': ' + status); console.log('R13 BAD STATUS', code, size, status); }
       console.log('shot', '104-' + size + '-' + code + '-door-server.png'); await cp.screenshot({ path: path.join(OUT, '104-' + size + '-' + code + '-door-server.png') });
       await cp.click('#saveServer'); await cp.waitForTimeout(450);
       await cp.fill('#name', 'lincoln'); await cp.fill('#password', 'caravan123'); await cp.click('#signButton');
       await cp.waitForSelector('#shell:not([hidden])'); await cp.waitForTimeout(450);
       await cp.click('.navbtn >> nth=8'); await cp.waitForTimeout(450);
-      await cp.locator('#setServer').scrollIntoViewIfNeeded();
+      for (let i = 0; i < 6; i++) { try { await cp.locator('#setServer').scrollIntoViewIfNeeded({ timeout: 1200 }); break; } catch { await cp.waitForTimeout(200); } }
       console.log('shot', '105-' + size + '-' + code + '-settings-connection.png'); await cp.screenshot({ path: path.join(OUT, '105-' + size + '-' + code + '-settings-connection.png') });
       await cp.fill('#setServer', 'https://caravan-game.onrender.com');
-      await cp.click('#testServer'); await cp.waitForTimeout(350);
-      const st2 = await cp.textContent('#serverStatus');
+      await cp.click('#testServer'); await cp.waitForTimeout(500);
+      const st2 = await cp.locator('#serverStatus').textContent();
       if (!st2 || st2.includes('settings.')) { errors.push('R13 notdeployed ' + code + ' ' + size + ': ' + st2); console.log('R13 BAD NOTDEPLOYED', code, size, st2); }
       await cctx.close();
     }

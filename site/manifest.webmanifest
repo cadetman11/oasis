@@ -1,0 +1,35 @@
+{
+  "name": "Oasis by Caravan Games",
+  "short_name": "Oasis",
+  "description": "The free Oasis launcher and store: Road to Jerusalem, Age of Sail and 20 free open-source games for Mac, Windows and Linux.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17100b",
+  "theme_color": "#241911",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "app/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

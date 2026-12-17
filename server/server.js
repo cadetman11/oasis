@@ -659,6 +659,19 @@ function pipeFile(res, file, options, headers, status) {
   res.writeHead(status, headers);
   stream.pipe(res);
 }
+function sendNotFound(req, res, base) {
+  if (base === SITE_DIR && (req.method === 'GET' || req.method === 'HEAD')) {
+    const page = safeJoin(SITE_DIR, '404.html');
+    let stat = null;
+    try { stat = page ? fs.statSync(page) : null; } catch { stat = null; }
+    if (page && stat && stat.isFile() && insideReal(SITE_DIR, page)) {
+      const headers = { 'Content-Type': MIME['.html'], 'Content-Length': stat.size, 'Cache-Control': 'no-store' };
+      if (req.method === 'HEAD') { res.writeHead(404, headers); return res.end(); }
+      return pipeFile(res, page, {}, headers, 404);
+    }
+  }
+  return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+}
 function serveStatic(req, res, url) {
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { return send(res, 400, 'Bad path.', { 'Content-Type': 'text/plain' }); }
@@ -677,10 +690,10 @@ function serveStatic(req, res, url) {
       let altStat = null;
       try { altStat = alt ? fs.statSync(alt) : null; } catch { altStat = null; }
       if (alt && altStat && altStat.isFile()) { file = alt; stat = altStat; }
-      else return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
-    } else return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+      else return sendNotFound(req, res, base);
+    } else return sendNotFound(req, res, base);
   }
-  if (!stat.isFile() || !insideReal(base, file)) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+  if (!stat.isFile() || !insideReal(base, file)) return sendNotFound(req, res, base);
   const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
   const headers = { 'Content-Type': type, 'Cache-Control': /\.(png|jpg|jpeg|webp|svg|woff2)$/i.test(file) ? 'public, max-age=86400' : 'no-store' };
   if (path.basename(file) === 'sw.js') headers['Service-Worker-Allowed'] = '/app/';

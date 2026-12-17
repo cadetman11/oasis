@@ -9,7 +9,7 @@ Oasis is the game launcher and free store from Caravan Games. Caravan Games is t
 | Website + phone app | `site/`, `site/app/` | Public website and the installable Oasis PWA |
 | Store catalogue | `store/` | `games.json`, art, real licence texts |
 | Mac admin app | `admin/` | Electron app for downloads, accounts and uploads |
-| Tests | `tests/` | `node tests/run-tests.js` (42 checks) and UI screenshot scripts |
+| Tests | `tests/` | `node tests/run-tests.js` (43 checks) and UI screenshot scripts |
 | Builders | `build.py`, `src/installer.nsi`, `publish-update.py` | Installers and launcher updates |
 
 ## Quick start
@@ -25,6 +25,7 @@ Run these from the project folder. Node 18 or newer is enough for the server and
 | Deploy the server + website | Push to `main` or follow [DEPLOY.md](DEPLOY.md) for Render | See "Website and deployment" below |
 
 Details for each step are below. On a local server, the first account becomes the owner unless `OASIS_OWNER` names one.
+**New here?** Open [WHAT_TO_TRY.md](WHAT_TO_TRY.md) for the first ten things to click, what needs real hardware, and the one thing waiting on Lincoln (Render deploy).
 
 ## Download the launcher
 
@@ -142,6 +143,7 @@ UI checks (need Playwright + Chromium):
 - `node tests/ui/site-lang-check.js <base> [out-dir]`: all 11 languages on website, phone site and phone app.
 - `node tests/ui/site-auth-check.js <base>`: website and phone app accounts against a running server.
 - `node tests/ui/server-address-check.js <playwright> [out-dir]`: starts two real servers and checks the Connection card on the website and phone app: current server, Test (connected, wrong address, offline, public site not deployed), Save, reload, Use default.
+- `node tests/ui/pwa-install-check.js [base] [playwright]`: checks the phone app installability in Chromium (service worker, no installability errors, manifest, 192/512/maskable icons), the website share preview and manifest, the 404 page and the `/app/` redirect.
 - `node tests/ui/site-sweep.js <base> <out-dir> <playwright>`: website and phone app Connection card in English, Arabic and Hebrew at 1280, 940 and 390 widths; fails on overflow, clipped text, raw keys, page errors or wrong-language notes.
 - `node tests/ui/site-round10-check.js <base> [out-dir]`: real-server profile, friends, reviews, discussion, reports, owner-only admin, Arabic/Hebrew store, phone sign-in and offline errors.
 - `node tests/ui/e2e-journey.js [out-dir]`: starts a fresh real server with a clean data folder and runs the whole new-player journey: website register, store search, game page, review post/edit, helpful from a second player, discussion post/report/hide, library add, friend search/add, avatar upload, Arabic and back, then phone app sign-in with the same account.
@@ -479,3 +481,15 @@ Rockstar Launcher and Nintendo eShop:
 - **Short DEPLOY.md for Lincoln:** checklist for the Render Blueprint (`caravan-game`, Free plan, `OASIS_DATA`, `OASIS_OWNER=lincoln`, first account `lincoln` becomes owner), GitHub connection, the optional `RENDER_API_KEY` in Freebuff secrets, live-site page checklist, failure notes and free-plan storage limits.
 - **Bug sweep:** launcher in English, Arabic and Hebrew at 1280x820, 940x620 and 1920x1080 (63 final shots), plus door dialog and Settings Connection shots at 1280 and 940 (115 `shoot.js` shots). Website and phone app Connection card in English, Arabic and Hebrew at 1280, 940 and 390 widths (`tests/ui/site-sweep.js`, 0 problems). Fixed a leftover status note in the old language when the website language changes, and cleared the door dialog body on close so the page never has two `#setServer` fields.
 - **Checks:** `node tests/run-tests.js` 42 passed, 0 failed; `shoot.js` 115 shots, no errors; `lang-check.js` 11 languages, 0 problems; `final-shots.js` 63 images, no errors; `site-lang-check.js` 11 languages, 0 problems; `site-auth-check.js` 0 problems; `site-round10-check.js` 0 problems; `site-shot.js` no errors; `server-address-check.js` 26 checks, 0 problems; `site-sweep.js` 0 problems; `e2e-journey.js` 0 problems; `launcher-e2e.js` 0 problems. Not run: Electron window, native folder dialog, real installers on Windows/Mac, physical controller, Render deploy, live newer-release download, real phone.
+
+
+## Round 14: web polish, install check, Lincoln guide and final tidy (round 14)
+
+- **Page titles and share preview:** the website title is now “Oasis by Caravan Games — free launcher and game store”, with a fuller description, Open Graph and Twitter card tags, and a 1200x630 share image `site/share.png` built from the Caravan camel logo. The phone app has its own title, description and share tags.
+- **Icons and manifests:** `site/favicon.png` (64), `site/favicon-32.png` (32) and `site/apple-touch-icon.png` (180) come from the Caravan logo. The website has `site/manifest.webmanifest` with 192, 512 and maskable icons and theme colour `#241911`. The phone app manifest now has `id`, `lang`, `dir`, categories and explicit `any` / `maskable` icon purposes. The PWA cache is `oasis-pwa-v10`.
+- **404 page:** `site/404.html` is a small page with the logo and buttons back to the store (`/#store`), the home page and the phone app. `server/server.js` serves it with status 404 for missing website pages; missing API routes still return JSON.
+- **Install check:** `tests/ui/pwa-install-check.js` uses Chromium to check the service worker, installability errors, manifest and real icon sizes, plus the website share preview, both manifests, favicons, 404 page and `/app/` redirect. Chromium reports no installability errors for the phone app.
+- **Launcher Connection status keeps its text:** Settings refreshes every 1.5 seconds; the Connection panel now keeps the Test/Save result and the typed address while focus is in the panel, so the result no longer disappears.
+- **WHAT_TO_TRY.md:** new guide at the top of the repo for Lincoln: the first ten things to click, the short list that needs real hardware, the one thing waiting on him (Render deploy in `DEPLOY.md`), and known limits.
+- **Final tidy:** removed local temporary scripts and caches (`tools/_round10_*.py`, `__pycache__`, `tools/__pycache__`, `store/parts`); the remote repo has 307 files and about 16.6 MB of source, art, fonts and tests. Every test script named in this README exists and ran.
+- **Checks:** `node tests/run-tests.js` 43 passed, 0 failed; `shoot.js` 115 shots, no errors; `lang-check.js` 11 languages, 0 problems; `final-shots.js` 63 images, no errors; `site-lang-check.js` 11 languages, 0 problems; `site-auth-check.js` 0 problems; `site-round10-check.js` 0 problems; `site-shot.js` no errors; `server-address-check.js` 0 problems; `site-sweep.js` 0 problems; `pwa-install-check.js` 0 problems; `e2e-journey.js` 0 problems; `launcher-e2e.js` 0 problems; `admin-shot.js` and `overlay-shot.js` completed without errors. Not run: Electron window, native folder dialog, real installers on Windows/Mac, physical controller, Render deploy, live newer-release download, real phone.
