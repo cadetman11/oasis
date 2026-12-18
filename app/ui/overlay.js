@@ -110,7 +110,7 @@ $('chatForm').onsubmit = async e => {
 };
 
 /* achievements */
-const GAME_NAMES = { jerusalem: 'Road to Jerusalem', 'age-of-sail': 'Age of Sail' };
+const GAME_NAMES = { jerusalem: 'Arabian Nights', 'age-of-sail': 'Age of Sail' };
 const DEFS = {
   jerusalem: [['pilgrim', 'Pilgrim picture', 10], ['knight', 'Knight of the Holy Sepulchre picture', 60], ['dome', 'Dome at Dusk background', 300]],
   'age-of-sail': [['deckhand', 'Deckhand picture', 5], ['captain', 'Captain picture', 60], ['tallship', 'Tall Ship at Sunset background', 180]],

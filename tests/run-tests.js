@@ -1,6 +1,6 @@
 'use strict';
 /* Oasis test suite (no packages needed):  node tests/run-tests.js
-   Covers the catalogue, translations, the Oasis server, the download manager, the Road to Jerusalem
+   Covers the catalogue, translations, the Oasis server, the download manager, the Arabian Nights
    incremental sync, installers, launcher updates and rollback, the library scan and data migration. */
 const fs = require('fs');
 const path = require('path');
@@ -253,7 +253,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   dlServer.close();
 
-  console.log('\nRoad to Jerusalem incremental sync (existing behaviour)');
+  console.log('\nArabian Nights incremental sync (existing behaviour)');
   await test('site-manifest.json sync downloads only changed files and falls back on a bad hash', async () => {
     const games = app('games.js');
     const v1 = { '/index.html': '<script src="game.js"></script><link rel="stylesheet" href="ui.css">', '/game.js': 'console.log(1)', '/ui.css': 'body{color:red}' };
@@ -657,7 +657,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(/[\u0600-\u06FF]/.test(stkLong) && stkLong !== cat.games.find(g => g.slug === 'supertuxkart').description, 'Arabic long description from the server');
     const jr = ar.data.caravan.find(g => g.id === 'jerusalem');
     assert.ok(jr && /[\u0600-\u06FF]/.test(jr.description), 'Arabic Caravan description from the server');
-    assert.strictEqual(jr.name, 'Road to Jerusalem', 'game name stays the same');
+    assert.strictEqual(jr.name, 'Arabian Nights', 'game name is Arabian Nights');
     assert.strictEqual(jr.developer, 'Caravan Games', 'studio name stays the same');
     const he = await call('GET', '/api/oasis/store?lang=he');
     assert.ok(/[\u0590-\u05FF]/.test(he.data.games.find(g => g.slug === 'supertuxkart').shortDescription), 'Hebrew via query language');
@@ -1112,8 +1112,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const deploy = fs.readFileSync(path.join(ROOT, 'DEPLOY.md'), 'utf8');
     for (const word of ['Blueprint', 'caravan-game', 'Free', 'OASIS_DATA', 'OASIS_OWNER', 'lincoln', 'RENDER_API_KEY', 'healthz']) assert.ok(deploy.includes(word), 'DEPLOY.md missing ' + word);
     const log = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/changelog.json'), 'utf8'));
-    assert.strictEqual(log[0].version, '3.0.0');
-    assert.ok(log[0].changes.some(c => c.includes('Connection settings')), '3.0.0 notes mention Connection settings');
+    assert.strictEqual(log[0].version, '3.0.1');
+    assert.ok(log[0].changes.some(c => c.includes('Arabian Nights')), '3.0.1 notes mention Arabian Nights');
+    const v300 = log.find(e => e.version === '3.0.0');
+    assert.ok(v300 && v300.changes.some(c => c.includes('Connection settings')), '3.0.0 notes mention Connection settings');
     assert.ok(!log.some(e => parseFloat(e.version) > 3), 'no unreleased version is listed');
   });
 

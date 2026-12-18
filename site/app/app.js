@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
 const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 'עברית', es: 'Español', ru: 'Русский', zh: '中文', ja: '日本語', it: 'Italiano', mc: 'Monégasque (best effort)', de: 'Deutsch' };
 const RTL = new Set(['ar', 'he']);
-const PLAYERS = { jerusalem: 'Road to Jerusalem', 'age-of-sail': 'Age of Sail', casino: 'Play Chip Casino' };
+const PLAYERS = { jerusalem: 'Arabian Nights', 'age-of-sail': 'Age of Sail', casino: 'Play Chip Casino' };
 const S = {
   session: localStorage.getItem('oasis.session') || '',
   name: localStorage.getItem('oasis.name') || '',
@@ -118,7 +118,7 @@ function avatar(name, face, cls = 'avatar') {
 }
 function myPlaytime(gameId) { return S.account?.playtime?.[gameId] || 0; }
 function builtin(id) {
-  if (id === 'jerusalem') return { id, name: 'Road to Jerusalem', dev: 'Caravan Games', art: '../art/jerusalem.svg', cover: '../art/covers/jerusalem.svg', icon: '../art/covers/jerusalem.svg', note: t('web.flagship') };
+  if (id === 'jerusalem') return { id, name: 'Arabian Nights', dev: 'Caravan Games', art: '../art/jerusalem.svg', cover: '../art/covers/jerusalem.svg', icon: '../art/covers/jerusalem.svg', note: t('web.flagship') };
   if (id === 'age-of-sail') return { id, name: 'Age of Sail', dev: 'Caravan Games', art: '../art/age-of-sail.svg', cover: '../art/covers/age-of-sail.svg', icon: '../art/covers/age-of-sail.svg', note: t('web.flagship') };
   return null;
 }
@@ -264,8 +264,8 @@ function viewLibrary() {
   ensureLibrary();
   const box = [];
   const studio = el('div', { class: 'hero-card' },
-    el('img', { src: '../art/jerusalem.svg', alt: 'Road to Jerusalem' }),
-    el('div', { class: 'over' }, el('h2', { text: 'Road to Jerusalem' }), el('p', { text: t('web.phoneSubtitle') })));
+    el('img', { src: '../art/jerusalem.svg', alt: 'Arabian Nights' }),
+    el('div', { class: 'over' }, el('h2', { text: 'Arabian Nights' }), el('p', { text: t('web.phoneSubtitle') })));
   box.push(studio);
   box.push(el('h2', { text: t('web.acctLibrary') }));
   box.push(el('p', { class: 'hint', text: S.account ? t('web.playOnComputer') : t('web.libraryLocalHint') }));
@@ -425,7 +425,7 @@ function discussionBox(gameId) {
 function viewReviews() {
   const box = [el('h2', { text: t('tabs.reviews') }), el('p', { class: 'hint', text: t('web.reviewsHint') })];
   if (!S.games.length) return [...box, el('p', { class: 'empty', text: t('web.loadingStore') })];
-  const choices = [{ id: 'jerusalem', name: 'Road to Jerusalem' }, { id: 'age-of-sail', name: 'Age of Sail' }, ...S.games.map(g => ({ id: g.id, name: g.name }))];
+  const choices = [{ id: 'jerusalem', name: 'Arabian Nights' }, { id: 'age-of-sail', name: 'Age of Sail' }, ...S.games.map(g => ({ id: g.id, name: g.name }))];
   const picker = el('select', { 'aria-label': t('web.chooseGame'), onchange: e => { S.reviewGame = e.target.value; render(); } }, ...choices.map(c => el('option', { value: c.id, text: c.name, selected: (S.reviewGame || 'jerusalem') === c.id })));
   box.push(el('label', {}, t('web.gameLabel'), picker));
   const id = S.reviewGame || 'jerusalem';
@@ -512,7 +512,7 @@ function viewProfile() {
 async function openDetail(id) {
   await loadStore();
   const fallback = {
-    jerusalem: { id: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', description: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Play it online or offline in the Oasis launcher.', tags: ['Adventure', 'Action', 'Caravan Games'], projectUrl: 'https://road-to-jerusalem.onrender.com/', iconUrl: '../art/covers/jerusalem.svg', coverUrl: '../art/covers/jerusalem.svg', bannerUrl: '../art/jerusalem.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' },
+    jerusalem: { id: 'jerusalem', name: 'Arabian Nights', developer: 'Caravan Games', description: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy and quests with friends. Play it online or offline in the Oasis launcher.', tags: ['Adventure', 'Action', 'Caravan Games'], projectUrl: 'https://road-to-jerusalem.onrender.com/', iconUrl: '../art/covers/jerusalem.svg', coverUrl: '../art/covers/jerusalem.svg', bannerUrl: '../art/jerusalem.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' },
     'age-of-sail': { id: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', description: 'Command a tall ship on golden waters. Age of Sail is a Caravan Games flagship title coming to Oasis.', tags: ['Adventure', 'Caravan Games'], projectUrl: 'https://caravan-game.onrender.com/', iconUrl: '../art/covers/age-of-sail.svg', coverUrl: '../art/covers/age-of-sail.svg', bannerUrl: '../art/age-of-sail.svg', screenshotUrls: [], downloads: {}, license: 'Caravan Games' },
   };
   const art = {

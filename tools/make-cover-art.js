@@ -402,7 +402,7 @@ GAMES.push({
   },
 });
 
-/* 21. Road to Jerusalem (Caravan Games) */
+/* 21. Arabian Nights (Caravan Games) */
 GAMES.push({
   slug: 'jerusalem', dir: 'app/ui/art/covers', pal: { a: '#0b1626', b: '#1d3150', c: '#d98b4f', ink: '#2a1810', accent: '#d9a94a', light: '#ffe7a6' },
   back: (w, h) => `${lin('sky', [[0, '#0b1626'], [.32, '#1d3150'], [.58, '#7a4a45'], [.78, '#d98b4f'], [1, '#f3c06a']])}<rect width="${w}" height="${h}" fill="url(#sky)"/>${stars(22, w, h * .3, '#fff7dc', 71)}${glow(w * .55, h * .62, h * .42, 'sun')}<defs>${rad('sun', [[0, '#ffe2a0', .9], [.35, '#ffd27a', .5], [1, '#ffb347', 0]])}</defs><circle cx="${w * .55}" cy="${h * .62}" r="${h * .075}" fill="#ffe7a6" opacity=".95"/><path d="M0 ${h * .68} Q${w * .2} ${h * .6} ${w * .45} ${h * .68} T${w} ${h * .64} L${w} ${h} L0 ${h} Z" fill="#3b2434" opacity=".6"/><path d="M0 ${h * .78} Q${w * .28} ${h * .72} ${w * .55} ${h * .8} T${w} ${h * .76} L${w} ${h} L0 ${h} Z" fill="#8f5a33"/><path d="M0 ${h * .88} Q${w * .3} ${h * .82} ${w * .62} ${h * .9} T${w} ${h * .86} L${w} ${h} L0 ${h} Z" fill="#3a2418"/>`,

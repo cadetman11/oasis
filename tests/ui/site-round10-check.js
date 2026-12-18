@@ -236,7 +236,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok(/[\u0590-\u05FF]/.test(pwaStore), 'phone app store cards are translated in Hebrew');
   ok(pwaStore.includes(storeHe.games.jerusalem.shortDescription.slice(0, 18)), 'phone app Caravan card uses Hebrew text');
   if (OUT) await ap.screenshot({ path: path.join(OUT, 'pwa-store-he.png'), fullPage: true });
-  await ap.locator('.cover-card:has-text("Road to Jerusalem")').first().click(); await ap.waitForTimeout(800);
+  await ap.locator('.cover-card:has-text("Arabian Nights")').first().click(); await ap.waitForTimeout(800);
   const detail = await ap.locator('#detailBody').innerText();
   ok(detail.includes(storeHe.games.jerusalem.description.slice(0, 24)), 'phone app Caravan game page uses Hebrew description');
   await ap.click('#closeDetail'); await ap.waitForTimeout(300);

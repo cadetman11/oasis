@@ -150,7 +150,7 @@ function catalog() {
   return catalogCache;
 }
 function gameById(id) {
-  if (id === 'jerusalem' || id === 'age-of-sail' || id === 'casino') return { id, name: id === 'jerusalem' ? 'Road to Jerusalem' : id === 'age-of-sail' ? 'Age of Sail' : 'Play Chip Casino' };
+  if (id === 'jerusalem' || id === 'age-of-sail' || id === 'casino') return { id, name: id === 'jerusalem' ? 'Arabian Nights' : id === 'age-of-sail' ? 'Age of Sail' : 'Play Chip Casino' };
   return (catalog().games || []).find(g => g.id === id || g.slug === id);
 }
 
@@ -170,9 +170,9 @@ function pickLang(req, url) {
   return pick;
 }
 const CARAVAN_BASE = [
-  { id: 'jerusalem', slug: 'jerusalem', name: 'Road to Jerusalem', developer: 'Caravan Games', studio: 'Caravan Games', flagship: true, free: true,
+  { id: 'jerusalem', slug: 'jerusalem', name: 'Arabian Nights', developer: 'Caravan Games', studio: 'Caravan Games', flagship: true, free: true,
     shortDescription: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.',
-    description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.',
+    description: 'Ride into the Holy Land of about 1170. Arabian Nights is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.',
     tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'] },
   { id: 'age-of-sail', slug: 'age-of-sail', name: 'Age of Sail', developer: 'Caravan Games', studio: 'Caravan Games', flagship: true, free: true,
     shortDescription: 'Command a tall ship on the golden seas of the age of sail. The next flagship from Caravan Games.',

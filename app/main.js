@@ -1,6 +1,6 @@
 'use strict';
 /* Oasis by Caravan Games: launcher, library and free game store.
-   Keeps the old launcher's Road to Jerusalem downloads (incremental site-manifest.json sync) and updates. */
+   Keeps the old launcher's Arabian Nights downloads (incremental site-manifest.json sync) and updates. */
 const { app, BrowserWindow, ipcMain, net, protocol, session, shell, Menu, dialog, nativeImage, Notification, clipboard, systemPreferences } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -29,9 +29,9 @@ if (config.DATA_ENV) app.setPath('userData', config.DATA_ENV);
 
 // The studio's own games. Only these are ever signed in for the player.
 const BUILT_IN = [
-  { id: 'jerusalem', kind: 'web', name: 'Road to Jerusalem', url: 'https://road-to-jerusalem.onrender.com/', offline: true, flagship: true, studio: 'Caravan Games',
+  { id: 'jerusalem', kind: 'web', name: 'Arabian Nights', url: 'https://road-to-jerusalem.onrender.com/', offline: true, flagship: true, studio: 'Caravan Games',
     blurb: 'A 3D sword-fighting adventure around Jerusalem, about 1170. Errands, a long story, houses to buy, and quests with friends.',
-    description: 'Ride into the Holy Land of about 1170. Road to Jerusalem is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.',
+    description: 'Ride into the Holy Land of about 1170. Arabian Nights is a 3D open-world adventure: take errands from the people of the city, fight with sword and shield, follow a long story, buy a house, and join quests with friends. It runs on Three.js, downloads once, then plays offline.',
     tags: ['Adventure', 'Open World', 'Sword Fighting', 'Story', 'Free'], controllerSupport: 'partial', steamDeck: 'unknown',
     art: 'art/jerusalem.svg', cover: 'art/covers/jerusalem.svg', banner: 'art/banners/jerusalem.svg', license: 'Caravan Games', licenseFile: 'Caravan Games studio game' },
   { id: 'age-of-sail', kind: 'upcoming', name: 'Age of Sail', url: '', offline: false, flagship: true, studio: 'Caravan Games',
@@ -55,6 +55,18 @@ const read = (name, otherwise) => { try { return JSON.parse(fs.readFileSync(file
 const write = (name, value) => { fs.mkdirSync(path.dirname(file(name)), { recursive: true }); fs.writeFileSync(file(name), JSON.stringify(value), { mode: 0o600 }); };
 
 const logger = system.makeLogger(file('logs', 'main.log'));
+// Launcher updates made before 3.0.1 cannot carry the UI font files, so copy them from the installed app once.
+function restoreFonts() {
+  try {
+    const from = path.join(process.resourcesPath || '', 'app', 'ui', 'fonts');
+    const to = path.join(__dirname, 'ui', 'fonts');
+    if (!process.resourcesPath || from === to || !fs.existsSync(from)) return;
+    fs.mkdirSync(to, { recursive: true });
+    for (const name of fs.readdirSync(from))
+      if (name.endsWith('.woff2') && !fs.existsSync(path.join(to, name))) fs.copyFileSync(path.join(from, name), path.join(to, name));
+  } catch { /* the UI falls back to the system fonts */ }
+}
+restoreFonts();
 let win = null, crashWin = null;
 let ticket = null, online = false;
 let account = null;        // { name, key, session }

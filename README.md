@@ -1,6 +1,6 @@
 # Oasis by Caravan Games
 
-Oasis is the game launcher and free store from Caravan Games. Caravan Games is the studio: **Road to Jerusalem** and **Age of Sail** sit at the top. The Oasis Store adds 20 free, open-source games. The launcher, website and phone app keep the original Caravan Games camel logo, and the website and phone app use the old Caravan Games red and yellow colours.
+Oasis is the game launcher and free store from Caravan Games. Caravan Games is the studio: **Arabian Nights** and **Age of Sail** sit at the top. The Oasis Store adds 20 free, open-source games. The launcher, website and phone app keep the original Caravan Games camel logo, and the website and phone app use the old Caravan Games red and yellow colours.
 
 | Part | Folder | What it is |
 |---|---|---|
@@ -84,7 +84,7 @@ python3 build.py linux   # dist/Oasis-Linux.zip + Oasis-Linux.tar.xz
 
 `build.py` copies `store/` inside the packaged app, so the store works offline from the first start.
 The Mac app is **Oasis by Caravan Games.app** (`games.caravan.oasis`). Existing Caravan Games data
-(account, installed Road to Jerusalem copy, settings) is copied once at first start.
+(account, installed Arabian Nights copy, settings) is copied once at first start.
 
 ## Website and deployment
 
@@ -127,7 +127,7 @@ node tests/run-tests.js
 
 Covers the catalogue, all 11 language files (same keys, same placeholders, every key the launcher
 uses), system language picking, old-data migration, downloads (pause/resume, speed limit, cancel),
-Road to Jerusalem's incremental `site-manifest.json` sync, installers, launcher updates and rollback,
+Arabian Nights's incremental `site-manifest.json` sync, installers, launcher updates and rollback,
 the library scan, and the Oasis server API: hashed passwords, sessions, sign-in rate limiting,
 reports (one per person, three different players hide an item), owner-only admin endpoints, draft
 uploads, and static path safety (dot-dot, hidden files, null bytes, symlinks).
@@ -184,7 +184,7 @@ Rockstar Launcher and Nintendo eShop:
 - **Big picture:** TV layout with a top tab bar and LB / RB shoulder hints, shoulder buttons change
   tabs (Q / E, Page Up / Page Down, gamepad LB / RB), arrow keys and the D-pad move focus by
   screen position, and the bottom bar shows controller hints. Focus survives the 1.5 second refresh.
-- **Own-game pages:** Road to Jerusalem and Age of Sail now use a large banner hero with tagline,
+- **Own-game pages:** Arabian Nights and Age of Sail now use a large banner hero with tagline,
   a single main action, version (from installed patch notes), play time, What's new and a
   two-column layout (story and updates | details and studio panel). Age of Sail is marked
   In development and offers the studio follow link. A screenshot gallery appears when a game
@@ -214,7 +214,7 @@ Rockstar Launcher and Nintendo eShop:
   English UI text. RTL for log text stays left-to-right; dialog buttons, inputs and headings line
   up right-to-left. Monégasque is marked "best effort" in the language list and in Settings, with
   a note when some text falls back to English.
-- **Own-game pages:** checked `holy-land-game` (Road to Jerusalem) and `caravan-games-download`
+- **Own-game pages:** checked `holy-land-game` (Arabian Nights) and `caravan-games-download`
   for real gameplay screenshots. The repo holds only icons, a UI banner and a minimap preview;
   there is no Age of Sail repository. No gallery was added; the pages keep the clean single banner.
 - **Checks:** `node tests/run-tests.js` 22 passed, 0 failed. 40 launcher screenshots, 11 website
@@ -285,7 +285,7 @@ Rockstar Launcher and Nintendo eShop:
 
 - **Cover art:** every store game (20) has a hand-drawn SVG cover (600x800) and a wide banner
   (1280x720) in `store/art/<slug>/cover.svg` and `banner.svg`, in that game's own colours and
-  motif. Road to Jerusalem and Age of Sail get matching covers in `app/ui/art/covers/` and keep
+  motif. Arabian Nights and Age of Sail get matching covers in `app/ui/art/covers/` and keep
   their Caravan bans. `tools/make-cover-art.js` redraws all 42 files. No bitmaps, no borrowed logos.
   `store/games.json` lists `cover` and `banner`; the catalogue, server store API and launcher use
   them.

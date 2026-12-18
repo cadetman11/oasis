@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const LIVE = 'https://raw.githubusercontent.com/cadetman11/caravan-games-download/main/update/';
 // another address can only be named for testing, and only one on this computer
 const FROM = /^http:\/\/127\.0\.0\.1:\d+\/$/.test(process.env.CARAVAN_UPDATES || '') ? process.env.CARAVAN_UPDATES : LIVE;
-const NAME = /^(?:[\w-]+\/)*[\w-]+\.(?:js|json|html|css|svg|png)$/;
+const NAME = /^(?:[\w-]+\/)*[\w-]+\.(?:js|json|html|css|svg|png|woff2)$/;
 
 const sum = data => crypto.createHash('sha256').update(data).digest('hex');
 const numbers = v => String(v).split('.').map(Number);

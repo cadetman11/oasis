@@ -1,5 +1,13 @@
 [
  {
+  "version": "3.0.1",
+  "date": "2026-12-18",
+  "title": "Arabian Nights",
+  "changes": [
+   "The game Road to Jerusalem is now called Arabian Nights. The launcher, the website, the phone app and the store show the new name."
+  ]
+ },
+ {
   "version": "3.0.0",
   "date": "2026-12-17",
   "title": "Oasis by Caravan Games",
@@ -18,6 +26,6 @@
   "version": "2.3.1",
   "date": "2026-01-01",
   "title": "Caravan Games launcher (now Oasis)",
-  "changes": ["Incremental game updates from a versioned manifest, with a full-copy fallback.", "Road to Jerusalem and Play Chip Casino."]
+  "changes": ["Incremental game updates from a versioned manifest, with a full-copy fallback.", "Arabian Nights and Play Chip Casino."]
  }
 ]

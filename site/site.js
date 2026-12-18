@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const LANGS = ['en', 'pt', 'ar', 'he', 'es', 'ru', 'zh', 'ja', 'it', 'mc', 'de'];
 const LANG_NAMES = { en: 'English', pt: 'Português', ar: 'العربية', he: 'עברית', es: 'Español', ru: 'Русский', zh: '中文', ja: '日本語', it: 'Italiano', mc: 'Monégasque (best effort)', de: 'Deutsch' };
 const RTL = new Set(['ar', 'he']);
-const PLAYERS = { jerusalem: 'Road to Jerusalem', 'age-of-sail': 'Age of Sail', casino: 'Play Chip Casino' };
+const PLAYERS = { jerusalem: 'Arabian Nights', 'age-of-sail': 'Age of Sail', casino: 'Play Chip Casino' };
 const store = {
   session: localStorage.getItem('oasis.session') || '',
   name: localStorage.getItem('oasis.name') || '',
@@ -17,7 +17,7 @@ let TR = {}, EN = {}, LANG = 'en';
 let reviewEditing = false;
 const PLATFORMS = { mac: 'macOS', win: 'Windows', linux: 'Linux' };
 const UNLOCK_INFO = [
-  ['jerusalem', 'First Steps', 'Play Road to Jerusalem once'],
+  ['jerusalem', 'First Steps', 'Play Arabian Nights once'],
   ['age-of-sail', 'Deckhand', 'Play Age of Sail once'],
 ];
 
